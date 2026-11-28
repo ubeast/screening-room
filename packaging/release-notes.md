@@ -1,0 +1,23 @@
+## Download
+
+| Your computer | File |
+|---|---|
+| Mac with an Apple chip (M1 or later) | `Screening-Room-…-mac-apple-silicon.zip` |
+| Mac with an Intel chip | `Screening-Room-…-mac-intel.zip` |
+| Windows 10 or 11 | `Screening-Room-…-windows.zip` |
+
+Not sure which Mac you have? Apple menu → About This Mac: "Chip" means Apple, "Processor" means Intel.
+
+## First start
+
+The app isn't signed with a paid Apple or Microsoft certificate yet, so your computer warns you the first time.
+
+**Mac:** unzip, drag **Screening Room** to Applications and double-click it. When macOS says it can't check the app, click **Done**, open **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to "Screening Room", then confirm. After that it opens normally.
+
+**Windows:** unzip the whole folder (right-click → Extract All), open it and double-click **Screening Room.exe**. If "Windows protected your PC" appears, click **More info → Run anyway**.
+
+## Using it
+
+The app opens the catalog in your browser and shows a small window with these buttons: **Open catalog**, **Rebuild catalog**, **Open my films folder** and **Quit**. Closing the window stops the catalog.
+
+Your films live in **Documents/Screening Room**, outside the app, so installing a newer version never touches them. It starts with a sample shelf of 17 public-domain classics. `READ ME.txt` in that folder explains how to add your own discs.

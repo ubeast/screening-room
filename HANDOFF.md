@@ -9,7 +9,7 @@ _Last updated: 2026-11-28. Rewritten at the end of each work session; history go
 ## Where things stand (checked 2026-11-28)
 
 - **Version 1.0 is finished and public:** https://github.com/ubeast/screening-room (MIT license, tag `v1.0`). GitHub's CI (lint, tests, site scripts) passed on the first push. Dependabot is on and will open update pull requests.
-- **Checks:** `uv run pytest -q`: 59 passed. `uv run ruff check`: clean. Run both outside the Claude Code sandbox, which blocks `uv`'s cache, the local port three tests need, and writes to `.git/config`. mypy is not set up.
+- **Checks:** `uv run pytest -q`: 66 passed on `desktop-apps` (59 on `main`). `uv run ruff check`: clean. Run both outside the Claude Code sandbox, which blocks `uv`'s cache, the local port three tests need, and writes to `.git/config`. mypy is not set up.
 - **Git:**
   - `main` tracks `origin/main`. It starts from one clean commit, "Screening Room 1.0", because the old history held the user's own shelf and Gmail address. Local `main` is **2 commits ahead** (handoff notes only): push them with the user's yes.
   - **Local-only, never push:** branches `history-before-github` and `mockup-changes`, and tag `v1.0-local`. They hold the old history.
@@ -35,12 +35,12 @@ _Last updated: 2026-11-28. Rewritten at the end of each work session; history go
 ## Next steps
 
 1. **Next version: the add-barcodes screen**, as in the approved Plan below, on a new branch `add-barcodes` from `main`. Plan on Opus. Discs are added the old way until then: `data/upcs.txt`, an AI with `docs/ai-curation-prompt.md`, then `dvd-build`.
-2. **Mac and Windows apps** (the user asked to remember this, 2026-11-28). What was agreed:
-   - Keep Python (a Go rewrite was considered and rejected: days of work, same result for the user). Package with PyInstaller: a `.app` for Mac that runs on both Apple-chip and Intel Macs, and an `.exe` for Windows.
-   - The Mac one is built locally, the Windows one by a GitHub Actions workflow (no Windows PC needed). Both are attached as downloads to a GitHub Release for each version tag.
-   - Double-clicking starts the server and opens the catalog in the browser, so in-page trailers work. Each person's data lives in a normal folder outside the app (e.g. `Documents/Screening Room`), starting with the sample shelf, so updating the app never touches their films. Nothing Mac-only: Windows and Linux must keep working.
-   - Unsigned at first: Mac and Windows warn on first open (instructions go on the download page). Signing costs money (Apple $99/year): ask before paying.
-   - Most useful together with step 1: without it, adding discs means editing two text files and clicking a "Rebuild catalog" button. A Mac app just for the user (`~/Applications`, "make it an app") can come sooner if they ask.
+2. **Mac and Windows apps: built on branch `desktop-apps` (2026-11-28), not merged or pushed.**
+   - **Built:** launcher window (`src/dvd_catalog/desktop.py`), data folder `Documents/Screening Room`, PyInstaller packaging (`packaging/`), release workflow (`.github/workflows/release.yml`), version 1.1.0. README "Desktop app" has the details.
+   - **Checked:** the Apple-chip Mac app builds locally and passes its self-test (`output/Screening-Room-1.1.0-mac-apple-silicon.zip`), and a real launch served the catalog. The user hasn't tried the window yet. Windows and Intel Mac builds have **not run yet**: they only run on GitHub.
+   - **Changed from the plan:** two Mac downloads (Apple chip, Intel), not one app for both, because Pillow has no universal2 wheel. Windows is a zipped folder holding `Screening Room.exe` (a single-file .exe starts slower and antivirus flags it more often). All three are built on GitHub; the Mac one can also be built locally.
+   - **To release (each step needs the user's yes):** the user tries `output/dist/Screening Room.app`, merge into `main`, push, then `git tag v1.1 && git push origin v1.1`. GitHub builds the three zips into a **draft** release; check it, then publish. If the `macos-15-intel` runner name is refused, look up GitHub's current Intel runner label.
+   - Unsigned: Apple signing costs $99/year. Ask before paying.
 3. **Smaller, any time:** turn the "No catalog found" screen into a friendly start (`docs/sharing-plan.md`, blocker 3); a "Release 1.0" page on GitHub (offered, not asked for yet); the user may want their real name instead of `ubeast` in `LICENSE`.
 4. User to review the remaining ideas (blank Decision cells in `docs/improvement-ideas.md`).
 

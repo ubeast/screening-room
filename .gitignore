@@ -8,3 +8,6 @@ __pycache__/
 data/enrich_cache.json
 data/tmdb_ids.json
 .claude/
+
+# Desktop app builds (packaging/build.py)
+output/

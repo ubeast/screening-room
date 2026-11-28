@@ -1,13 +1,41 @@
 """Central settings for the DVD catalog pipeline.
 
 Everything tunable lives here so the lookup/enrich/build scripts stay free of
-magic values. Paths are resolved relative to the project root.
+magic values. Paths are resolved relative to PROJECT_ROOT: the repository
+when run with `uv run`, or the person's own data folder in the desktop app.
 """
 
 import os
+import sys
 from pathlib import Path
 
-PROJECT_ROOT: Path = Path(__file__).resolve().parents[2]
+APP_NAME: str = "Screening Room"
+# True inside the PyInstaller-built desktop app (Mac .app / Windows .exe).
+FROZEN: bool = bool(getattr(sys, "frozen", False))
+# The program's own read-only files: the repository, or the folder PyInstaller
+# unpacks the app into. The desktop app copies the sample shelf from here.
+BUNDLE_ROOT: Path = Path(getattr(sys, "_MEIPASS", "")) if FROZEN else Path(__file__).resolve().parents[2]
+# Environment variable that moves the data folder (tests, or a person who
+# keeps their catalog somewhere other than Documents).
+HOME_ENV_VAR: str = "SCREENING_ROOM_HOME"
+
+
+def _project_root() -> Path:
+    """Where data/ and site/ are read and written.
+
+    The desktop app keeps each person's films in a normal folder outside the
+    app (Documents/Screening Room on every OS), so replacing the app with a
+    newer version never touches them.
+    """
+    override = os.environ.get(HOME_ENV_VAR)
+    if override:
+        return Path(override).expanduser()
+    if FROZEN:
+        return Path.home() / "Documents" / APP_NAME
+    return BUNDLE_ROOT
+
+
+PROJECT_ROOT: Path = _project_root()
 DATA_DIR: Path = PROJECT_ROOT / "data"
 SITE_DIR: Path = PROJECT_ROOT / "site"
 ENV_FILE: Path = PROJECT_ROOT / ".env"
@@ -161,7 +189,7 @@ PORTRAIT_JPEG_QUALITY: int = 84
 # default is generic so no personal details leave your machine.
 USER_AGENT: str = os.environ.get(
     "DVD_CATALOG_USER_AGENT",
-    "DvdCatalog/1.0 (personal home-media catalog; https://www.mediawiki.org/wiki/API:Etiquette) python-httpx",
+    "DvdCatalog/1.1 (personal home-media catalog; https://www.mediawiki.org/wiki/API:Etiquette) python-httpx",
 )
 
 # Release dates: Wikidata lists many (festival premieres, each country).

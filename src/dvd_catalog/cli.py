@@ -11,22 +11,30 @@ from typing import Any
 from dvd_catalog import config, enrich, lookup, people, posters, streaming
 
 
-def build() -> None:
-    """Run the full pipeline: barcodes -> metadata -> covers/palettes -> people -> streaming."""
-    parser = argparse.ArgumentParser(prog="dvd-build", description=build.__doc__)
-    parser.add_argument("--refresh", action="store_true",
-                        help="ignore saved Wikipedia/Wikidata results and fetch every film again")
-    args = parser.parse_args()
+def run_pipeline(refresh: bool = False) -> None:
+    """Barcodes -> metadata -> covers/palettes -> people -> streaming.
+
+    Shared by `dvd-build` and the desktop app's "Rebuild catalog" button.
+    """
     print("1/5 Looking up barcodes")
     lookup.main()
     print("2/5 Fetching film metadata")
-    enrich.main(refresh=args.refresh)
+    enrich.main(refresh=refresh)
     print("3/5 Caching posters + extracting palettes")
     posters.main()
     print("4/5 Building cast & crew index + portraits")
     people.main()
     print("5/5 Checking where films stream (optional)")
     streaming.main()
+
+
+def build() -> None:
+    """Run the full pipeline: barcodes -> metadata -> covers/palettes -> people -> streaming."""
+    parser = argparse.ArgumentParser(prog="dvd-build", description=build.__doc__)
+    parser.add_argument("--refresh", action="store_true",
+                        help="ignore saved Wikipedia/Wikidata results and fetch every film again")
+    args = parser.parse_args()
+    run_pipeline(refresh=args.refresh)
     print(f"Done. Run `uv run dvd-serve` or open {config.SITE_DIR / 'index.html'}")
 
 
@@ -87,6 +95,17 @@ def lan_address() -> str | None:
         return None
 
 
+def make_server(host: str, port: int, hosts: frozenset[str]) -> http.server.ThreadingHTTPServer:
+    """A server for site/ that answers only to the given host names.
+
+    Raises OSError when the port is taken. Used by `dvd-serve` and the
+    desktop app.
+    """
+    SiteHandler.allowed_hosts = frozenset(h.lower() for h in hosts)
+    handler = functools.partial(SiteHandler, directory=str(config.SITE_DIR))
+    return http.server.ThreadingHTTPServer((host, port), handler)
+
+
 def serve() -> None:
     """Serve site/ over http so embedded YouTube trailers can play.
 
@@ -107,10 +126,8 @@ def serve() -> None:
         # ("my-mac" and "my-mac.local").
         name = socket.gethostname().lower()
         hosts |= {h for h in (ip, name, name.removesuffix(".local") + ".local") if h}
-    SiteHandler.allowed_hosts = frozenset(h.lower() for h in hosts)
-    handler = functools.partial(SiteHandler, directory=str(config.SITE_DIR))
     local_url = f"http://{config.SERVE_HOST}:{config.SERVE_PORT}/"
-    with http.server.ThreadingHTTPServer((host, config.SERVE_PORT), handler) as httpd:
+    with make_server(host, config.SERVE_PORT, frozenset(hosts)) as httpd:
         print(f"Catalog live at {local_url}  (Ctrl+C to stop)")
         if args.lan:
             if ip:

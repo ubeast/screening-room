@@ -1,0 +1,45 @@
+Screening Room: your films folder
+==================================
+
+This folder holds your catalog. The Screening Room app reads it and never
+changes anything here except what a rebuild writes. Replacing the app with
+a newer version leaves this folder alone.
+
+It starts with a sample shelf of 17 public-domain films so you can look around.
+
+
+Adding a disc
+-------------
+1. Open data/upcs.txt in a text editor (TextEdit on a Mac: Format > Make
+   Plain Text; Notepad on Windows). Add the number under the barcode on the
+   case, one per line. A comment after # is fine:
+       012345678905  # Charade (1963)
+
+2. Open data/overrides.json and add the film's title and year under the
+   same number, so the right film is found:
+       "012345678905": {"title": "Charade", "year": 1963},
+   Entries are separated by commas; the last one before the closing } has
+   no comma after it. If the rebuild reports a problem with this file, a
+   missing or extra comma is the usual cause.
+
+3. In the Screening Room window, click "Rebuild catalog". New barcodes are
+   looked up slowly (the free barcode service allows about 6 a minute), so
+   a long list takes a while. Then reload the page in your browser.
+
+To drop the sample films, delete their lines from data/upcs.txt and rebuild.
+
+
+Streaming ("Watch without the disc")
+------------------------------------
+Optional. Get a free key at https://www.themoviedb.org/settings/api, copy
+.env.example to a file named .env in this folder, and put the key after
+TMDB_API_KEY= . Then rebuild.
+
+
+What's what
+-----------
+data/   your barcodes, titles and saved lookups (yours: back these up)
+site/   the catalog page. You can also open site/index.html directly; the
+        app is only needed for trailers that play inside the page.
+
+Full documentation: https://github.com/ubeast/screening-room

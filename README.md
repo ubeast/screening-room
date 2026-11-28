@@ -9,6 +9,11 @@ in-page trailers, trivia, and printable shelf QR stickers.
 The repository ships with a ready-built sample shelf of 17 public-domain films, so you can
 look around before adding anything.
 
+0. **Easiest: the desktop app.** Download it for Mac (Apple chip or Intel) or Windows from
+   the [Releases page](https://github.com/ubeast/screening-room/releases); the release notes
+   say how to open it the first time. It opens the catalog in your browser and shows a small
+   window with **Rebuild catalog** and **Open my films folder**. Your films live in
+   `Documents/Screening Room`, outside the app. See [Desktop app](#desktop-app).
 1. **Just look:** download the code (green **Code** button → **Download ZIP**), unzip it
    and double-click `site/index.html`. No install needed.
 2. **Run it properly** (in-page trailers, and building your own shelf): install
@@ -209,6 +214,39 @@ Put these in a git-ignored `.env` (copy `.env.example`); real environment variab
 | `DVD_CATALOG_REGION` | `US` | Country for streaming availability. |
 | `DVD_CATALOG_USER_AGENT` | generic | Wikimedia rejects requests without a descriptive UA containing a URL. Put your own contact URL here if you run this a lot. |
 | `DVD_CATALOG_PORT` | `8765` | Port for `dvd-serve`. |
+
+## Desktop app
+
+`src/dvd_catalog/desktop.py` is a small launcher window (tkinter, part of Python) that starts
+the same server as `dvd-serve`, opens the browser, and has **Open catalog**, **Rebuild
+catalog** (runs the `dvd-build` pipeline and shows its progress), **Open my films folder**
+and **Quit**. Try it from the repository with `uv run screening-room`; there it uses the
+repository's own `data/` and `site/`.
+
+The built app keeps each person's films in `Documents/Screening Room` (or wherever the
+`SCREENING_ROOM_HOME` environment variable points). The first start copies the sample shelf
+there, with a `READ ME.txt` on adding discs. Every start refreshes the page's program files
+(`app.js`, styles, fonts...) from the app but never the person's `data/` or the files a
+build writes (`catalog.js`, `posters/`, `people/`...), so a newer app never touches their films.
+
+Building (PyInstaller, for the computer you're on):
+
+```
+uv run --group app python packaging/build.py
+```
+
+It draws the icon, builds `output/dist/Screening Room.app` (Mac) or
+`output/dist/Screening Room/Screening Room.exe` (Windows), runs the app's `--self-test` in a
+throwaway folder, and zips it to `output/Screening-Room-<version>-<platform>.zip`. Only files
+tracked by git go into the app, so local caches and `.env` never do.
+
+**Releases:** pushing a tag such as `v1.1` (it must match the version in `pyproject.toml`)
+runs `.github/workflows/release.yml`. It builds on an Apple-chip Mac, an Intel Mac and
+Windows, checks each build, and attaches the three zips to a *draft* GitHub Release with
+`packaging/release-notes.md` as its text. Nothing is public until you publish the draft.
+There are two Mac downloads because Pillow has no single wheel for both chips. The apps are
+unsigned for now, so Mac and Windows warn on first open (the release notes explain the
+click-through).
 
 ## Development
 

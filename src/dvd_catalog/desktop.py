@@ -1,0 +1,285 @@
+"""Desktop app: a small control window that serves the catalog and rebuilds it.
+
+This is what the Mac .app and the Windows .exe run (built by
+`packaging/build.py`). It can also be started from the repository with
+`uv run screening-room`.
+
+What happens on start:
+1. The person's data folder (config.PROJECT_ROOT, normally
+   Documents/Screening Room) is created from the sample shelf the first time,
+   and the page's program files are refreshed from the app on every start, so
+   a newer app brings a newer page without touching anyone's films.
+2. The catalog is served on this computer only (the same server and
+   protections as `dvd-serve`) and opened in the browser, so in-page trailers
+   work.
+3. A window offers: open the catalog again, rebuild it after editing the
+   barcode files, open the data folder, quit.
+
+Why a window at all: an app with no window can't be quit cleanly on a Mac,
+and the rebuild needs somewhere to show its progress. tkinter ships with
+Python, so it costs no extra dependency and works on Mac, Windows and Linux.
+"""
+
+import argparse
+import contextlib
+import filecmp
+import http.server
+import os
+import queue
+import shutil
+import subprocess
+import sys
+import threading
+import urllib.request
+import webbrowser
+from collections.abc import Callable
+from pathlib import Path
+
+from dvd_catalog import cli, config
+
+# Pages and pictures the build writes into site/. They belong to the person's
+# own shelf, so an app update must never overwrite them; the app's copies
+# (the sample shelf) are only used to fill a new data folder.
+GENERATED_SITE_NAMES: frozenset[str] = frozenset({
+    config.SITE_DATA_FILE.name, config.PEOPLE_DATA_FILE.name, config.STREAMING_DATA_FILE.name,
+    config.POSTER_DIR.name, config.PEOPLE_DIR.name, config.PROVIDER_LOGO_DIR.name,
+})
+# Extra files put at the top of a new data folder (path in the app -> name):
+# how to add discs, and where an optional TMDB key goes.
+HOME_EXTRAS: dict[str, str] = {
+    "packaging/READ ME.txt": "READ ME.txt",
+    ".env.example": ".env.example",
+}
+# How often the window checks for new log lines from the rebuild thread (ms).
+LOG_POLL_MS: int = 150
+SELF_TEST_TIMEOUT_S: float = 10.0
+WINDOW_SIZE: str = "640x420"
+
+
+def _copy_if_changed(src: Path, dest: Path) -> bool:
+    """Copy src over dest unless they're already identical. True if copied."""
+    if dest.exists() and filecmp.cmp(src, dest, shallow=False):
+        return False
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(src, dest)
+    return True
+
+
+def prepare_home(bundle: Path, home: Path) -> None:
+    """Create or refresh the data folder `home` from the app's files in `bundle`.
+
+    * data/ (barcodes, titles, saved lookups): copied only when missing. These
+      are the person's files from the first start onwards.
+    * site/ program files (app.js, styles.css, fonts, ...): always refreshed,
+      so updating the app updates the page.
+    * site/ generated files (catalog.js, posters/, people/, ...): copied only
+      when missing, so the sample shelf shows on the first start and a rebuilt
+      shelf is never replaced by the sample.
+
+    Running the app from the repository (home is the repository) does nothing.
+    """
+    if bundle.resolve() == home.resolve():
+        return
+    for src in sorted((bundle / "data").rglob("*")):
+        dest = home / "data" / src.relative_to(bundle / "data")
+        if src.is_file() and not dest.exists():
+            _copy_if_changed(src, dest)
+    site_home = home / "site"
+    # Decided before copying anything: once a generated file or folder exists,
+    # all of it belongs to the person's shelf (no sample portraits mixed in).
+    theirs = {name for name in GENERATED_SITE_NAMES if (site_home / name).exists()}
+    for src in sorted((bundle / "site").rglob("*")):
+        rel = src.relative_to(bundle / "site")
+        if src.is_file() and rel.parts[0] not in theirs:
+            _copy_if_changed(src, site_home / rel)
+    for src_rel, dest_name in HOME_EXTRAS.items():
+        src = bundle / src_rel
+        if src.is_file() and not (home / dest_name).exists():
+            _copy_if_changed(src, home / dest_name)
+
+
+def start_server() -> tuple[http.server.ThreadingHTTPServer, str]:
+    """Serve site/ on this computer only; return the server and its address.
+
+    Uses the usual port so the browser keeps the page's saved settings (they
+    belong to the address, port included). If something else already uses
+    it, the computer picks a free one instead.
+    """
+    hosts = frozenset(config.SERVE_LOCAL_NAMES)
+    try:
+        httpd = cli.make_server(config.SERVE_HOST, config.SERVE_PORT, hosts)
+    except OSError:
+        httpd = cli.make_server(config.SERVE_HOST, 0, hosts)
+    port = httpd.server_address[1]
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    return httpd, f"http://{config.SERVE_HOST}:{port}/"
+
+
+def open_folder(path: Path) -> None:
+    """Show a folder in Finder / Explorer / the Linux file manager."""
+    if sys.platform == "win32":
+        os.startfile(path)  # type: ignore[attr-defined]  # Windows-only function
+    elif sys.platform == "darwin":
+        subprocess.run(["open", str(path)], check=False)
+    else:
+        subprocess.run(["xdg-open", str(path)], check=False)
+
+
+class QueueWriter:
+    """A file-like object that hands each write to a queue.
+
+    The pipeline reports progress with print(). The window shows those lines
+    by reading the queue from tkinter's own thread (tkinter must not be
+    touched from the rebuild thread). Also stands in for the missing console
+    of a windowed Windows app, where sys.stdout is None and print() fails.
+    """
+
+    def __init__(self, q: "queue.Queue[str]") -> None:
+        self.q = q
+
+    def write(self, text: str) -> int:
+        if text:
+            self.q.put(text)
+        return len(text)
+
+    def flush(self) -> None:
+        pass
+
+
+def self_test() -> int:
+    """Check a built app works without opening a window; return an exit code.
+
+    Run by packaging/build.py right after building (and in GitHub Actions),
+    so a missing bundled file or module fails the build, not a person's first
+    double-click. Expects SCREENING_ROOM_HOME to point at an empty folder.
+    """
+    import tkinter  # noqa: F401
+
+    import PIL.Image  # noqa: F401  # the rebuild needs these; make sure they're bundled
+
+    from dvd_catalog import enrich, lookup, people, posters, streaming  # noqa: F401
+
+    prepare_home(config.BUNDLE_ROOT, config.PROJECT_ROOT)
+    if not (config.SITE_DIR / "index.html").exists() or not config.SITE_DATA_FILE.exists():
+        return 2
+    httpd, url = start_server()
+    try:
+        with urllib.request.urlopen(url, timeout=SELF_TEST_TIMEOUT_S) as resp:  # our own server
+            ok = resp.status == 200 and b"<html" in resp.read().lower()
+    finally:
+        httpd.shutdown()
+    return 0 if ok else 3
+
+
+class ControlWindow:
+    """The app's window: where the catalog is, and its buttons."""
+
+    def __init__(self, url: str, stop_server: Callable[[], None]) -> None:
+        import tkinter as tk
+        from tkinter import scrolledtext
+
+        self.url = url
+        self.stop_server = stop_server
+        self.log_q: queue.Queue[str] = queue.Queue()
+        self.busy = False
+
+        self.root = tk.Tk()
+        self.root.title(config.APP_NAME)
+        self.root.geometry(WINDOW_SIZE)
+        self.root.protocol("WM_DELETE_WINDOW", self.quit)
+        if sys.platform == "darwin":
+            # Cmd+Q and the Dock's Quit should stop the server too.
+            self.root.createcommand("::tk::mac::Quit", self.quit)
+
+        frame = tk.Frame(self.root, padx=14, pady=12)
+        frame.pack(fill="both", expand=True)
+        tk.Label(frame, text=f"{config.APP_NAME} is running", font=("TkDefaultFont", 15, "bold")).pack(anchor="w")
+        tk.Label(frame, text=f"Catalog: {url}\nYour films: {config.PROJECT_ROOT}", justify="left").pack(
+            anchor="w", pady=(2, 10))
+
+        buttons = tk.Frame(frame)
+        buttons.pack(fill="x")
+        tk.Button(buttons, text="Open catalog", command=self.open_catalog).pack(side="left")
+        self.rebuild_btn = tk.Button(buttons, text="Rebuild catalog", command=self.rebuild)
+        self.rebuild_btn.pack(side="left", padx=6)
+        tk.Button(buttons, text="Open my films folder",
+                  command=lambda: open_folder(config.PROJECT_ROOT)).pack(side="left")
+        tk.Button(buttons, text="Quit", command=self.quit).pack(side="right")
+
+        tk.Label(frame, justify="left", wraplength=600, text=(
+            "To add discs: put their barcodes in data/upcs.txt (one per line) and their titles in "
+            "data/overrides.json, then click Rebuild catalog. \"READ ME.txt\" in your films folder "
+            "explains more. Closing this window stops the catalog.")).pack(anchor="w", pady=(10, 6))
+        self.log = scrolledtext.ScrolledText(frame, height=10, state="disabled")
+        self.log.pack(fill="both", expand=True)
+
+    def append(self, text: str) -> None:
+        self.log.configure(state="normal")
+        self.log.insert("end", text)
+        self.log.see("end")
+        self.log.configure(state="disabled")
+
+    def poll_log(self) -> None:
+        with contextlib.suppress(queue.Empty):
+            while True:
+                self.append(self.log_q.get_nowait())
+        self.root.after(LOG_POLL_MS, self.poll_log)
+
+    def open_catalog(self) -> None:
+        webbrowser.open(self.url)
+
+    def rebuild(self) -> None:
+        """Run the build pipeline in the background; the server keeps serving."""
+        if self.busy:
+            return
+        self.busy = True
+        self.rebuild_btn.configure(state="disabled")
+        self.append("\nRebuilding the catalog (looking up new barcodes can take a while)...\n")
+
+        def work() -> None:
+            try:
+                cli.run_pipeline()
+                print("Done. Reload the catalog page in your browser to see the changes.")
+            # Show any failure in the window rather than lose it. SystemExit too:
+            # some steps stop with a message (e.g. a rejected TMDB key).
+            except (Exception, SystemExit) as exc:  # noqa: BLE001
+                print(f"Rebuild failed: {exc}")
+            finally:
+                self.root.after(0, self.rebuild_done)
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def rebuild_done(self) -> None:
+        self.busy = False
+        self.rebuild_btn.configure(state="normal")
+
+    def quit(self) -> None:
+        self.stop_server()
+        self.root.destroy()
+
+    def run(self) -> None:
+        sys.stdout = sys.stderr = QueueWriter(self.log_q)  # type: ignore[assignment]  # duck-typed file
+        self.poll_log()
+        self.root.mainloop()
+
+
+def main() -> None:
+    """Start the desktop app (or, with --self-test, check a built one)."""
+    parser = argparse.ArgumentParser(prog="screening-room", description=main.__doc__)
+    parser.add_argument("--self-test", action="store_true", help="check the app works, without a window")
+    parser.add_argument("--no-browser", action="store_true", help="don't open the catalog in a browser")
+    # parse_known_args: macOS may pass its own arguments (e.g. -psn_...) to apps.
+    args, _unknown = parser.parse_known_args()
+    if args.self_test:
+        sys.exit(self_test())
+
+    prepare_home(config.BUNDLE_ROOT, config.PROJECT_ROOT)
+    httpd, url = start_server()
+    window = ControlWindow(url, httpd.shutdown)
+    if not args.no_browser:
+        webbrowser.open(url)
+    window.run()
+
+
+if __name__ == "__main__":
+    main()

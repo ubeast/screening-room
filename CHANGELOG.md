@@ -6,6 +6,23 @@ its version (standard §1, "App versions"). Never rewrite old entries.
 
 ---
 
+## 2026-11-28: desktop apps for Mac and Windows, version 1.1.0 (branch `desktop-apps`)
+
+- New launcher window (`desktop.py`, `uv run screening-room`): serves the catalog, opens the
+  browser, and has Open catalog / Rebuild catalog / Open my films folder / Quit. tkinter, so no
+  new dependency, and it gives the app a real window to quit on a Mac.
+- The built app keeps each person's films in `Documents/Screening Room` (`config.PROJECT_ROOT`;
+  `SCREENING_ROOM_HOME` overrides it), filled from the sample shelf on first start. App updates
+  refresh the page code but never the person's data or built catalog.
+- Packaging with PyInstaller (`packaging/`): spec, icon drawn in code, a build script that
+  self-tests the app before zipping it. Only git-tracked files are bundled.
+- `.github/workflows/release.yml`: version tags build Apple-chip Mac, Intel Mac and Windows zips
+  into a draft GitHub Release. Two Mac builds instead of one universal app, because Pillow has
+  no universal2 wheel. Unsigned; `packaging/release-notes.md` explains the first-open warnings.
+- `cli.py`: the pipeline and the server setup are now functions the app reuses
+  (`run_pipeline`, `make_server`); `dvd-build` and `dvd-serve` behave as before.
+- Version 1.1.0 (User-Agent too). 7 new tests (66 in all).
+
 ## 2026-11-28: public on GitHub
 
 - Published at https://github.com/ubeast/screening-room under the MIT license (`LICENSE`).
