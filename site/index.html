@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Content-Security-Policy: a second line of defence behind the escaping
+       in app.js. Film data comes from Wikipedia/Wikidata, which anyone can
+       edit; if a name ever slipped through unescaped, the browser still
+       refuses to run any script that isn't one of this folder's own files.
+       style-src needs 'unsafe-inline' for the style="--i:…" attributes the
+       views use. Keep script-src free of 'unsafe-inline'. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://www.youtube-nocookie.com">
+  <title>Screening Room — A Private DVD Collection</title>
+  <meta name="description" content="A cinematic catalog of a personal DVD collection.">
+  <!-- Fonts are bundled in fonts/ (see styles.css) so the page works fully offline. -->
+  <link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- "?v=2": browsers had cached older copies of these files before
+       dvd-serve began sending "Cache-Control: no-cache". A new URL forces
+       one fresh download; after that every load checks for changes. -->
+  <link rel="stylesheet" href="styles.css?v=14">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23d4a873'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23060608'/%3E%3C/svg%3E">
+</head>
+<body>
+  <a class="skip" href="#library">Skip to collection</a>
+
+  <header class="topbar" id="topbar">
+    <a class="brand" href="#" aria-label="Screening Room home">
+      <span class="brand-disc" aria-hidden="true"></span>
+      <span class="brand-word">Screening<em>Room</em></span>
+    </a>
+    <nav class="views" role="tablist" aria-label="Collection view">
+      <!-- The small number on each tab is its keyboard shortcut. -->
+      <button role="tab" data-view="wall" aria-selected="true" aria-keyshortcuts="1">Wall<kbd aria-hidden="true">1</kbd></button>
+      <button role="tab" data-view="shelf" aria-selected="false" aria-keyshortcuts="2">Shelf<kbd aria-hidden="true">2</kbd></button>
+      <button role="tab" data-view="reel" aria-selected="false" aria-keyshortcuts="3">Reel<kbd aria-hidden="true">3</kbd></button>
+      <button role="tab" data-view="list" aria-selected="false" aria-keyshortcuts="4">List<kbd aria-hidden="true">4</kbd></button>
+      <button role="tab" data-view="people" aria-selected="false" aria-keyshortcuts="5">Cast<kbd aria-hidden="true">5</kbd></button>
+      <button role="tab" data-view="links" aria-selected="false" aria-keyshortcuts="6">Links<kbd aria-hidden="true">6</kbd></button>
+    </nav>
+    <div class="top-actions">
+      <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input id="search" type="search" placeholder="Search film, actor, character…" autocomplete="off" aria-label="Search the collection">
+        <kbd>/</kbd>
+      </label>
+      <button class="btn-ghost" id="triviaBtn" title="Trivia (G)" aria-keyshortcuts="g">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle class="ring" cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6" stroke-linecap="round"/><circle cx="12" cy="17" r="1.1"/></svg>
+        <span>Trivia</span><kbd aria-hidden="true">G</kbd>
+      </button>
+      <button class="btn-ghost" id="surprise" title="Surprise me (R)" aria-keyshortcuts="r">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.3"/><circle cx="15.5" cy="15.5" r="1.3"/><circle cx="15.5" cy="8.5" r="1.3"/><circle cx="8.5" cy="15.5" r="1.3"/><circle cx="12" cy="12" r="1.3"/></svg>
+        <span>Surprise me</span><kbd aria-hidden="true">R</kbd>
+      </button>
+      <!-- "More" menu: things you need now and then (printing, shortcut list). -->
+      <div class="menu-wrap">
+        <button class="btn-ghost icon-only" id="moreBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="moreMenu" aria-label="More options" title="More options">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+        </button>
+        <div class="menu" id="moreMenu" role="menu" aria-labelledby="moreBtn" hidden>
+          <p class="menu-h" aria-hidden="true">More</p>
+          <a role="menuitem" href="print.html">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></svg>
+            <span>Print catalog &amp; shelf QR stickers</span>
+          </a>
+          <button role="menuitem" type="button" data-shortcuts>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>
+            <span>Keyboard shortcuts</span><kbd>?</kbd>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="hero" aria-label="Now showing">
+      <div class="hero-bg" id="heroBg" aria-hidden="true"></div>
+      <div class="hero-inner">
+        <div class="hero-copy" id="heroCopy"></div>
+        <div class="hero-art" id="heroArt" aria-hidden="true"></div>
+      </div>
+      <div class="hero-progress" id="heroProgress" role="tablist" aria-label="Featured films"></div>
+    </section>
+
+    <section class="stats" id="stats" aria-label="Collection statistics"></section>
+
+    <section class="library" id="library" aria-label="The collection">
+      <!-- "On this day": release anniversaries + cast/crew birthdays (filled
+           by app.js). One closed line above the filters so every view shows
+           it (at the bottom of the page, long views hid it). Inside the
+           library so switching views, which scrolls here, keeps it in sight. -->
+      <section class="almanac" id="almanac" aria-label="Birthdays and anniversaries this week" hidden></section>
+      <!-- Zero-height marker: when it scrolls away, the toolbar below is "stuck" under the top bar. -->
+      <div class="toolbar-sentinel" id="toolbarSentinel" aria-hidden="true"></div>
+      <div class="toolbar" id="toolbar">
+        <div class="chips" id="chips" role="group" aria-label="Filter by genre"></div>
+        <div class="toolbar-right">
+        <div class="facets" role="group" aria-label="Filter by year or person">
+          <button class="facet-btn" data-facet="year" aria-expanded="false">Year</button>
+          <button class="facet-btn" data-facet="director" aria-expanded="false">Director</button>
+          <button class="facet-btn" data-facet="actor" aria-expanded="false">Actor</button>
+          <!-- Only shown when site/streaming.js has data (uv run dvd-streaming). -->
+          <button class="facet-btn facet-toggle" id="freeToggle" aria-pressed="false" hidden>Free to stream</button>
+        </div>
+        <!-- Cover size for the Wall view (remembered on this device). -->
+        <div class="size-ctl" id="sizeCtl" role="group" aria-label="Cover size">
+          <span>Size</span>
+          <button type="button" data-size="s" aria-pressed="false" aria-label="Small covers">S</button>
+          <button type="button" data-size="m" aria-pressed="true" aria-label="Medium covers">M</button>
+          <button type="button" data-size="l" aria-pressed="false" aria-label="Large covers">L</button>
+        </div>
+        <label class="sort">
+          <span>Sort</span>
+          <select id="sort" aria-label="Sort films">
+            <option value="added">Order added</option>
+            <option value="title">Title A–Z</option>
+            <option value="year-desc">Newest first</option>
+            <option value="year-asc">Oldest first</option>
+            <option value="runtime">Longest first</option>
+            <option value="box">Box office</option>
+          </select>
+        </label>
+        <!-- Print lives here as well as in the ⋯ menu: this toolbar is always
+             on screen, whatever the window width. -->
+        <a class="print-link" href="print.html" title="Print a catalog booklet or shelf QR stickers">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></svg>
+          <span>Print</span>
+        </a>
+        </div>
+      </div>
+      <div class="facet-panel" id="facetPanel" hidden></div>
+      <div class="active-filters" id="activeFilters" aria-live="polite"></div>
+      <p class="result-count" id="resultCount" aria-live="polite"></p>
+      <div id="view" class="view"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Cataloged from <span id="footCount">20</span> UPC barcodes · Metadata from Wikipedia &amp; Wikidata · Cover scans via UPCitemdb retailers · Trailers on YouTube</p>
+    <p class="keys">Press <kbd>?</kbd> for keyboard shortcuts</p>
+    <p class="foot-links"><a href="print.html">Print catalog &amp; shelf QR stickers ↗</a></p>
+    <p class="foot-attrib" id="footAttrib" hidden></p>
+  </footer>
+
+  <!-- Film detail -->
+  <div class="detail" id="detail" role="dialog" aria-modal="true" aria-labelledby="detailTitle" hidden>
+    <div class="detail-bg" id="detailBg" aria-hidden="true"></div>
+    <button class="icon-btn detail-close" data-close aria-label="Close">✕</button>
+    <button class="icon-btn detail-nav prev" id="detailPrev" aria-label="Previous film">‹</button>
+    <button class="icon-btn detail-nav next" id="detailNext" aria-label="Next film">›</button>
+    <div class="detail-body" id="detailBody"></div>
+  </div>
+
+  <!-- Person profile drawer -->
+  <div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerName" hidden>
+    <div class="drawer-scrim" data-drawer-close></div>
+    <div class="drawer-panel" id="drawerPanel"></div>
+  </div>
+
+  <!-- Theater (trailer) -->
+  <div class="theater" id="theater" role="dialog" aria-modal="true" aria-label="Trailer" hidden>
+    <div class="theater-label" id="theaterLabel"></div>
+    <button class="icon-btn theater-close" id="theaterClose" aria-label="Lights up (close trailer)">✕</button>
+    <!-- Atmosphere: audience silhouettes + dust drifting through the beam -->
+    <canvas class="dust" id="dust" aria-hidden="true"></canvas>
+    <div class="seats" id="seats" aria-hidden="true"></div>
+    <div class="screen" id="screen"></div>
+    <!-- After the trailer: watch the full film free, or where the disc is -->
+    <div class="theater-foot" id="theaterFoot"></div>
+  </div>
+
+  <!-- Keyboard shortcuts (press ? or use the More menu) -->
+  <div class="shortcuts" id="shortcuts" role="dialog" aria-modal="true" aria-labelledby="shortcutsTitle" hidden>
+    <div class="sc-card">
+      <button class="icon-btn sc-close" data-shortcuts-close aria-label="Close keyboard shortcuts">✕</button>
+      <h2 class="sc-title" id="shortcutsTitle">Keyboard shortcuts</h2>
+      <div class="sc-groups">
+        <section aria-labelledby="scAnywhere">
+          <h3 id="scAnywhere">Anywhere</h3>
+          <dl>
+            <div><dt><kbd>/</kbd></dt><dd>Search</dd></div>
+            <div><dt><kbd>1</kbd>–<kbd>6</kbd></dt><dd>Wall, Shelf, Reel, List, Cast, Links</dd></div>
+            <div><dt><kbd>R</kbd></dt><dd>Surprise me</dd></div>
+            <div><dt><kbd>G</kbd></dt><dd>Trivia</dd></div>
+            <div><dt><kbd>?</kbd></dt><dd>This list</dd></div>
+            <div><dt><kbd>Esc</kbd></dt><dd>Close whatever is open</dd></div>
+          </dl>
+        </section>
+        <section aria-labelledby="scFilm">
+          <h3 id="scFilm">In a film's details</h3>
+          <dl>
+            <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Previous / next film</dd></div>
+            <div><dt><kbd>T</kbd></dt><dd>Play the trailer</dd></div>
+          </dl>
+        </section>
+        <section aria-labelledby="scHero">
+          <h3 id="scHero">At the top of the page</h3>
+          <dl>
+            <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Previous / next featured film</dd></div>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trivia game (trivia.js) -->
+  <div class="trivia" id="trivia" role="dialog" aria-modal="true" aria-label="Trivia" hidden>
+    <button class="icon-btn trivia-close" data-trivia-close aria-label="Close trivia">✕</button>
+    <div class="trivia-card" id="triviaCard"></div>
+  </div>
+
+  <!-- Idle screensaver (screensaver.js) -->
+  <div class="screensaver" id="screensaver" aria-hidden="true" hidden>
+    <div class="ss-logo" id="ssLogo"><div class="ss-disc" id="ssDisc"></div><div class="ss-word">Screening<em>Room</em></div></div>
+    <p class="ss-corners" id="ssCorners"></p>
+    <p class="ss-hint">Move the mouse or press any key to return</p>
+  </div>
+
+  <!-- Roulette (surprise me) -->
+  <div class="roulette" id="roulette" aria-hidden="true" hidden>
+    <p class="roulette-label">Spinning the reel…</p>
+    <div class="roulette-window">
+      <div class="roulette-track" id="rouletteTrack"></div>
+      <div class="roulette-gate"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="catalog.js?v=3"></script>
+  <script src="people.js?v=2"></script>
+  <script src="streaming.js?v=2"></script>
+  <!-- Feature modules register themselves on window.SR_MODULES; app.js boots them. -->
+  <script src="connections.js?v=4"></script>
+  <script src="trivia.js?v=2"></script>
+  <script src="screensaver.js?v=2"></script>
+  <script src="app.js?v=11"></script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+"""Central settings for the DVD catalog pipeline.
+
+Everything tunable lives here so the lookup/enrich/build scripts stay free of
+magic values. Paths are resolved relative to the project root.
+"""
+
+import os
+from pathlib import Path
+
+PROJECT_ROOT: Path = Path(__file__).resolve().parents[2]
+DATA_DIR: Path = PROJECT_ROOT / "data"
+SITE_DIR: Path = PROJECT_ROOT / "site"
+ENV_FILE: Path = PROJECT_ROOT / ".env"
+
+
+def _load_env_file(path: Path) -> None:
+    """Load KEY=VALUE lines from a git-ignored .env into os.environ.
+
+    A ten-line parser instead of a python-dotenv dependency: we only need
+    plain assignments. Real environment variables win over the file.
+    """
+    if not path.exists():
+        return
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        os.environ.setdefault(key.strip(), value.strip().strip("'\""))
+
+
+_load_env_file(ENV_FILE)
+
+UPC_FILE: Path = DATA_DIR / "upcs.txt"
+# Raw barcode -> product-title results (cached so we don't burn API quota).
+UPC_CACHE_FILE: Path = DATA_DIR / "upc_lookup.json"
+# Hand-editable overrides: fix titles/years the barcode DB got wrong.
+OVERRIDES_FILE: Path = DATA_DIR / "overrides.json"
+# Film metadata written by `dvd-enrich` (step 2). Only that step writes it.
+CATALOG_FILE: Path = DATA_DIR / "catalog.json"
+# Cover/palette results written by `dvd-posters` (step 3). Only that step
+# writes it. Keeping it separate means re-running enrich can't wipe covers.
+COVERS_FILE: Path = DATA_DIR / "covers.json"
+# Which Commons photo each portrait was cut from, so a changed Wikidata
+# photo is noticed and re-downloaded (written by `dvd-people`, step 4).
+PORTRAITS_FILE: Path = DATA_DIR / "portraits.json"
+# Saved Wikipedia/Wikidata/iTunes results per film, so a build only fetches
+# films that are new or whose title/year override changed. Regenerable, so
+# git-ignored. `dvd-build --refresh` (or `dvd-enrich --refresh`) ignores it.
+ENRICH_CACHE_FILE: Path = DATA_DIR / "enrich_cache.json"
+# Bump when enrich.build_record changes what it extracts, so old cached
+# records are refetched instead of silently lacking the new fields.
+ENRICH_CACHE_VERSION: int = 1
+# What the page loads: catalog.json + covers.json merged (see site_data.py).
+SITE_DATA_FILE: Path = SITE_DIR / "catalog.js"
+
+# UPCitemdb free "trial" tier: no key needed, but throttled (~6 req/min,
+# 100/day). The delay keeps us under the per-minute cap.
+UPC_API_URL: str = "https://api.upcitemdb.com/prod/trial/lookup"
+UPC_REQUEST_DELAY_S: float = 11.0
+# When throttled anyway, wait out the per-minute window before retrying.
+UPC_THROTTLE_WAIT_S: float = 65.0
+
+# iTunes Search API: free, keyless, returns poster art + an official trailer
+# preview (.m4v) for most films.
+ITUNES_API_URL: str = "https://itunes.apple.com/search"
+ITUNES_COUNTRY: str = "US"
+
+# Local poster cache (served by the site) + palette extraction tuning.
+POSTER_DIR: Path = SITE_DIR / "posters"
+POSTER_MAX_W: int = 700          # px; crisp for a ~350px card on retina
+POSTER_JPEG_QUALITY: int = 86
+PALETTE_COLORS: int = 8          # median-cut buckets considered for the accent
+
+# A standard DVD keep-case cover is 7.25" x 10.25" -> height/width ~1.414.
+COVER_RATIO: float = 1.414
+# Accept as a front cover; 1.25 admits wider collector's-edition slipcovers,
+# which crop_to_ratio then trims at the sides.
+COVER_RATIO_RANGE: tuple[float, float] = (1.25, 1.47)
+# Covers wider than COVER_RATIO minus this get padded rather than side-cropped.
+COVER_PAD_TOLERANCE: float = 0.06
+COVER_MIN_W: int = 450                                   # reject thumbnails
+COVER_FETCH_PX: int = 1400                               # retailer rendition size
+WHITE_TRIM_THRESHOLD: int = 18                           # 0-255 diff from pure white
+# Retailer CDNs block obvious script UAs; a plain browser UA is enough.
+BROWSER_UA: str = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)"
+
+# `uv run dvd-serve` — YouTube embeds refuse to play from file:// pages
+# (no Referer -> "Error 153"), so trailers need the site served over http.
+SERVE_HOST: str = "127.0.0.1"
+SERVE_PORT: int = int(os.environ.get("DVD_CATALOG_PORT", "8765"))
+# `dvd-serve --lan` binds every interface so phones on the same Wi-Fi can
+# open the catalog (that's what the printed shelf QR stickers point at).
+SERVE_LAN_HOST: str = "0.0.0.0"
+# Used only to discover this machine's LAN address (no packets are sent:
+# connecting a UDP socket just picks the outgoing interface).
+LAN_PROBE_ADDR: tuple[str, int] = ("192.0.2.1", 80)   # TEST-NET-1, never routed
+# Host names the server always answers to; with --lan it adds this
+# machine's LAN address and name. Anything else is refused (see
+# cli.SiteHandler: it stops "DNS rebinding" pages reading your catalog).
+SERVE_LOCAL_NAMES: frozenset[str] = frozenset({"127.0.0.1", "localhost", "::1"})
+# Sent with every file. nosniff: browsers must trust the declared file type
+# rather than guess. frame-ancestors / X-Frame-Options: other sites can't
+# show the catalog inside their own pages. Referrer-Policy: outbound links
+# don't reveal your LAN address; YouTube still gets the origin it needs to
+# play embeds.
+SERVE_SECURITY_HEADERS: dict[str, str] = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Content-Security-Policy": "frame-ancestors 'none'",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+}
+
+HTTP_TIMEOUT_S: float = 20.0
+HTTP_RETRIES: int = 5
+HTTP_RETRY_BACKOFF_S: float = 3.0
+# Never wait longer than this for a server's Retry-After header.
+HTTP_MAX_RETRY_AFTER_S: float = 120.0
+# Status codes that mean "try again later" rather than "no such thing".
+HTTP_RETRY_STATUSES: frozenset[int] = frozenset({429, 500, 502, 503, 504})
+# Query parameters that hold secrets: replaced with "***" in error messages
+# so a failed request can't print your TMDB key to the terminal.
+SECRET_QUERY_PARAMS: frozenset[str] = frozenset({"api_key"})
+# Refuse image downloads bigger than this (a misbehaving CDN or a huge
+# original shouldn't eat memory). Real covers/portraits are well under 5 MB.
+MAX_DOWNLOAD_BYTES: int = 25 * 1024 * 1024
+# Refuse images with more pixels than this before decoding them (a small
+# compressed file can expand to gigabytes). 40 MP is far beyond any real
+# cover or portrait; Pillow's own guard only errors at ~179 MP.
+MAX_IMAGE_PIXELS: int = 40_000_000
+
+# Wikipedia / Wikidata / Commons endpoints.
+WIKIPEDIA_SUMMARY_URL: str = "https://en.wikipedia.org/api/rest_v1/page/summary/"
+WIKIPEDIA_API_URL: str = "https://en.wikipedia.org/w/api.php"
+WIKIPEDIA_PAGE_URL: str = "https://en.wikipedia.org/wiki/"
+WIKIDATA_ENTITY_URL: str = "https://www.wikidata.org/wiki/Special:EntityData/{qid}.json"
+WIKIDATA_API_URL: str = "https://www.wikidata.org/w/api.php"
+COMMONS_API_URL: str = "https://commons.wikimedia.org/w/api.php"
+WIKIDATA_BATCH: int = 50              # API maximum ids/titles per request
+# Wikidata time precision: 11 = day. Lower values (year, month) lack a day.
+WIKIDATA_DAY_PRECISION: int = 11
+# Pauses between requests, to stay polite with Wikimedia's free APIs.
+WIKI_REQUEST_DELAY_S: float = 0.3
+PORTRAIT_DOWNLOAD_DELAY_S: float = 0.15   # upload.wikimedia.org
+
+# Film matching: how far a Wikipedia/Wikidata year may differ from the year
+# in overrides.json and still count as the same film (festival premieres
+# often land the year before the wide release).
+YEAR_TOLERANCE: int = 1
+GENRE_LIMIT: int = 3                  # Wikidata genres kept per film
+
+# People: how many billed cast members to keep per film, and portrait sizing.
+CAST_LIMIT: int = 10
+PEOPLE_DIR: Path = SITE_DIR / "people"
+PEOPLE_DATA_FILE: Path = SITE_DIR / "people.js"
+PORTRAIT_FETCH_W: int = 500      # a Wikimedia "standard" thumb width (others get throttled)
+PORTRAIT_SIZE: tuple[int, int] = (400, 500)   # 4:5 card portrait
+PORTRAIT_JPEG_QUALITY: int = 84
+# Wikimedia rejects User-Agents without a contact URL (403 "robot policy").
+# Set DVD_CATALOG_USER_AGENT to include your own site/email if you like; the
+# default is generic so no personal details leave your machine.
+USER_AGENT: str = os.environ.get(
+    "DVD_CATALOG_USER_AGENT",
+    "DvdCatalog/1.0 (personal home-media catalog; https://www.mediawiki.org/wiki/API:Etiquette) python-httpx",
+)
+
+# Release dates: Wikidata lists many (festival premieres, each country).
+# We prefer the one whose "place of publication" is this country, so
+# "On this day" anniversaries match the release you remember.
+RELEASE_COUNTRY_QID: str = "Q30"   # United States of America
+
+# --------------------------------------------------------- streaming ---
+# "Watch without the disc": where each film streams, via TMDB's watch-
+# provider data (supplied by JustWatch). Needs a free TMDB key in .env;
+# without one the step is skipped and the site simply hides the feature.
+TMDB_API_KEY: str = os.environ.get("TMDB_API_KEY", "")
+TMDB_API_URL: str = "https://api.themoviedb.org/3"
+TMDB_LOGO_URL: str = "https://image.tmdb.org/t/p/w92"
+STREAMING_REGION: str = os.environ.get("DVD_CATALOG_REGION", "US")
+STREAMING_DATA_FILE: Path = SITE_DIR / "streaming.js"
+TMDB_ID_CACHE_FILE: Path = DATA_DIR / "tmdb_ids.json"   # upc -> TMDB id
+PROVIDER_LOGO_DIR: Path = SITE_DIR / "providers"
+# Services that are free with a public-library card. TMDB files them under
+# "free" or "flatrate" depending on the region; we pull them into their own
+# bucket because "free with your library card" is the useful framing.
+LIBRARY_PROVIDERS: frozenset[str] = frozenset({"Kanopy", "Hoopla"})
+TMDB_REQUEST_DELAY_S: float = 0.25   # TMDB allows ~40 req/s; stay far below

@@ -1,0 +1,109 @@
+# Changelog: dvd-catalog
+
+What changed in this project and why, newest first. Add a dated entry at the end of each work
+session that changed something. A Mac app build or an artifact publish also gets a line with
+its version (standard §1, "App versions"). Never rewrite old entries.
+
+---
+
+## 2026-11-28: public on GitHub
+
+- Published at https://github.com/ubeast/screening-room under the MIT license (`LICENSE`).
+  The public history starts from one clean 1.0 commit: the earlier history held the owner's
+  own shelf and personal email address, so it stays on a local-only branch.
+- README: a "Getting started" section for Mac, Windows and Linux, and a License section.
+
+## 2026-11-28: version 1.0 (tag `v1.0`)
+
+- The first finished version, tagged at the user's request. `pyproject.toml` and the User-Agent
+  sent to Wikimedia now say 1.0. The add-barcodes screen is planned for the next version.
+
+## 2026-11-28: `mockup-changes` merged into `main`
+
+- The user tried the branch in a browser and said everything looks good, so the shorter top,
+  the ticket details, the filter fixes and the new birthdays line are now the main version.
+
+## 2026-11-28: birthdays & anniversaries above the filters (branch `mockup-changes`)
+
+- The strip moved from the bottom of the page to one closed line above the genre buttons,
+  which opens to show the cards. At the bottom, long views (List, Cast, a big Wall) pushed it
+  out of sight. It sits inside the collection section so switching views keeps it on screen.
+
+## 2026-11-28: genre buttons reset every filter (branch `mockup-changes`)
+
+- Clicking All or a genre now also clears an actor/director, year or "without the disc"
+  filter, not just the search. The user picked an actor, then clicked a genre, and nothing
+  changed.
+
+## 2026-11-28: plan for the add-barcodes screen
+
+- Wrote the plan for the add-barcodes screen (C1) in `HANDOFF.md` with the user's answers:
+  samples are hidden (not deleted), saving needs `dvd-serve`, the 13-digit ticket barcode is
+  left alone, and only the computer running the server may add discs. The app will be offered
+  to anyone, so it must not be Mac-only. Nothing built yet.
+- The user approved the plan and parked it for the next version: the first version is to be
+  finished and made available first.
+- The user wants the first version finished locally, then put on GitHub once it's done.
+
+## 2026-11-28: naming for mockup images
+
+- Added naming rules to `AGENTS.md` and a built / not built table to `HANDOFF.md`, because
+  calling pictures and the app by similar names confused the user.
+
+## 2026-11-28: film page design locked
+
+- The user locked the film detail page as it stands in commit `6dec5be`; the rule is in
+  `AGENTS.md`. The compact film detail (L5, L11) is on hold because it would change the page.
+
+## 2026-11-28: genre buttons clear the search (branch `mockup-changes`)
+
+- Clicking All or a genre now empties the search. Before, the search stayed applied, so the
+  user could not get back to the collection that way.
+
+## 2026-11-28: copy details back on the ticket (branch `mockup-changes`)
+
+- The ticket shows picture shape and edition name again, plus a non-DVD format, on their own
+  line when known: the user wants to see them. The year is not repeated (it is in the date).
+
+## 2026-11-28: new ticket stub (branch `mockup-changes`)
+
+- Restyled the film page's ticket as in mockup 2 (upright paper ticket: Admit one, title,
+  release date, wider barcode), because the user liked it better.
+- The ticket no longer lists picture format or edition (both are in "your copy" when filled
+  in); it still names a format other than DVD.
+
+## 2026-11-28: shorter hero (branch `mockup-changes`)
+
+- Shortened the top of the page (smaller title, case and stats; header on one row from
+  1280 px) so covers show on a laptop's first screen, as in mockup 1.
+- Moved "Birthdays & anniversaries" below the collection; the mockup leaves it out.
+- README: removed a claim that the strip folds into one line (no such code exists).
+
+## 2026-11-28: improvement ideas recorded
+
+- Added `docs/improvement-ideas.md` so the ideas from the OpenBot and Gemini reviews and
+  the `images/` mockups can be reviewed later. No code changed.
+- Recorded the owner's review of the six mockups in that file.
+- Corrected the Git line in `HANDOFF.md`: it listed merged branches that no longer exist.
+
+## 2026-11-28: changelog started
+
+Added because every project now keeps its own changelog (workspace standard §1). The entries
+below were rebuilt from the git commit messages, so they say what changed but rarely why. Work before its first commit isn't in git.
+
+## 2026-11-28 (from git)
+
+- Update HANDOFF.md with commit state
+- Bring into ~/dev workspace: add AGENTS.md, CLAUDE.md, HANDOFF.md; ignore .claude/
+
+## 2026-11-27 (from git)
+
+- Harden security and robustness from two review passes
+- Replace the shelf with a public-domain sample shelf and polish the UI
+- Add List view, shortcut badges, More menu and collection navigation polish
+- Fix review findings: reliable fetching, safe links, single-writer data files, tests
+
+## 2026-11-25 (from git)
+
+- Add Links view, trivia, almanac, print/QR, streaming and theater polish
+- Baseline: Screening Room catalog before the improvement batch

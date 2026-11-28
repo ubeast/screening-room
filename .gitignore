@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.DS_Store
+
+# Regenerable caches (rebuilt by `uv run dvd-build`)
+data/enrich_cache.json
+data/tmdb_ids.json
+.claude/

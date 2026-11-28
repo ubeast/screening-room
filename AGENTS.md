@@ -1,0 +1,39 @@
+# dvd-catalog: notes for AI coding tools
+
+Workspace rules: follow `~/dev/AGENTS.md` (and the standard it points to). This file only adds
+what's specific to this project. Where things stand and what's next: `HANDOFF.md`.
+
+- **What it is:** "Screening Room", a cinematic offline HTML catalog of a DVD shelf, built from UPC barcodes (`data/upcs.txt` + `data/overrides.json`). Python pipeline in `src/dvd_catalog/`, static page in `site/`.
+- **Run:** `uv run dvd-build` (add `--refresh` to re-fetch), then `uv run dvd-serve` (or open `site/index.html`).
+- **Test:** `uv run pytest -q` (59 tests) and `uv run ruff check`. Three tests in `tests/test_hardening.py` start a local server: inside the Claude Code sandbox they error with a permission error on bind unless local binding is allowed. That is the sandbox, not a bug.
+- **Settings:** Python settings in `src/dvd_catalog/config.py`, page settings in the `SETTINGS` block at the top of `site/app.js`; optional `.env` (git-ignored) for `TMDB_API_KEY` etc., documented in `.env.example`.
+- **Don't touch:** the sample shelf is chosen to be public domain in the US; don't add retail cover scans to it. `data/enrich_cache.json` and `data/tmdb_ids.json` are regenerable caches (git-ignored).
+- **Network:** the build calls Wikipedia/Wikidata/Wikimedia Commons (and TMDB if a key is set).
+
+## Locked design: the film page
+
+The user locked this on 2026-11-28: the film detail page (opened by clicking a film,
+`#film/<upc>`) stays as it looked in commit `6dec5be`.
+
+- **Do not change how it looks or what it shows.** If a request, idea or fix would change it,
+  even indirectly, first remind the user it is locked and ask them to confirm. Change nothing
+  there until they say yes. An earlier "yes" to an idea doesn't count.
+- **Direct:** `openDetail` and its helpers in `site/app.js` (ticket, "your copy" list,
+  streaming block); the detail, cast and `.ticket` rules in `site/styles.css`.
+- **Indirect:** code and styles shared with other screens (`titleHTML`, `caseHTML`, `.kicker`,
+  `.title-pre`, `.meta`, `.badge`, `.btn`, `.case-stage`, `.disc`), and build changes that
+  alter the synopsis, cast or credits text.
+- **Known ideas that would change it** (`docs/improvement-ideas.md`): L5, L6, L11, C7, P4, and
+  the 13-digit ticket barcode fix.
+
+## Naming: say what is built and what isn't
+
+The user asked for this on 2026-11-28: talking about pictures as if they were the app was
+confusing. Use these words in replies and notes.
+
+- **Mockup image N**: a picture in `images/`. It is not the app. Never call it a page or a
+  version.
+- **Built page** / **current version**: what the app really does now. Say which branch if
+  it isn't `main`.
+- **Original version**: the app on `main`, before the `mockup-changes` work.
+- Whenever you mention a design, say **Built**, **Partly built** or **Not built**.
