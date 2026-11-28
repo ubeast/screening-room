@@ -103,6 +103,28 @@ uses retail cover scans, keep it out of any public repository (see Notes).
 
 ## Adding a DVD
 
+**The easy way: "+ My Collection"** (top bar of the catalog, served by `uv run dvd-serve` or
+the desktop app):
+
+1. Paste barcodes (12-digit UPC or 13-digit EAN, separated any way you like). Each is marked
+   *Valid UPC*, *Valid EAN*, *Wrong check digit (typo?)*, *Already in your collection* or
+   *Not a barcode* as you type.
+2. **Look up & match**: for each barcode the panel asks "Is this *Charade* (1963)?" with the
+   film's picture, director, runtime and genres. **Confirm & Add**, or **No, search for it**
+   (type a title, year optional), **Copy prompt for your AI**, or **Skip**. The free barcode
+   database allows about 6 lookups a minute and 100 a day, so long lists are slow.
+3. The catalog rebuilds in the background a few seconds after your last change, then the
+   page reloads with the new films. **Your discs** lists them, each with **Remove** (and Undo).
+4. **Remove samples** hides the 17 sample films (and **Show them again** brings them back);
+   nothing is deleted.
+
+The panel writes the same files you would by hand (a line in `data/upcs.txt`, a
+`title`/`year` in `data/overrides.json`), so everything below still works. Only the computer
+running the server can add or remove discs: phones on the Wi-Fi (`--lan`) can look, not
+change. Opened straight from disk, the panel explains that the server is needed.
+
+**By hand:**
+
 1. Add its 12-digit UPC to `data/upcs.txt`.
 2. Add an entry to `data/overrides.json` with at least a clean `title` and `year`
    (barcode databases return messy product names like
@@ -163,8 +185,10 @@ own file, so re-running one step never wipes another's results.
 
 | File | Who writes it | What it's for |
 |---|---|---|
-| `data/upcs.txt` | **You** | One barcode per line (`#` comments allowed). Duplicates, and typos (wrong length or a check digit that doesn't add up), are skipped with a warning. |
-| `data/overrides.json` | **You** | Clean title + year per barcode, plus any corrections. Always wins over fetched data. |
+| `data/upcs.txt` | **You** (or the panel) | Your discs: one barcode per line (`#` comments allowed). Duplicates, and typos (wrong length or a check digit that doesn't add up), are skipped with a warning. |
+| `data/samples.txt` | Shipped | The 17-film sample shelf, kept apart so it can be hidden. |
+| `data/library.json` | The panel | *Git-ignored.* `{"show_samples": true}`. Missing means samples shown. Created the first time it's needed; in an older data folder that listed the samples in `upcs.txt`, that first time also moves them out. |
+| `data/overrides.json` | **You** (or the panel) | Clean title + year per barcode, plus any corrections. Always wins over fetched data. |
 | `data/upc_lookup.json` | `dvd-lookup` | Saved barcode lookups. Barcodes the database didn't know (`null`) are asked about again each run. |
 | `data/catalog.json` | `dvd-enrich` | Film metadata with your overrides applied. |
 | `data/covers.json` | `dvd-posters` | Cover image, palette, and which overrides each cover was made from. |
@@ -287,6 +311,7 @@ If you host the `site/` folder somewhere else, enter that URL instead.
 | File | What it does |
 |---|---|
 | `index.html`, `styles.css`, `app.js` | The page, its styles, and the core app (hero, views, filters, detail, theater, roulette). |
+| `collection.js`, `collection.css` | The "+ My Collection" panel (its own file and `coll-*` classes, so the locked film page's styles are untouched). |
 | `connections.js`, `trivia.js`, `screensaver.js` | Feature modules. Each registers on `window.SR_MODULES`; `app.js` boots them with the helpers they need. |
 | `print.html`, `print.css`, `print.js` | Catalog booklet + QR sticker layouts. |
 | `fonts/` | Fraunces, Inter, JetBrains Mono (variable woff2, Latin subset) with their SIL Open Font License files. |
@@ -294,7 +319,7 @@ If you host the `site/` folder somewhere else, enter that URL instead.
 
 ## Future plans
 
-- [Sharing the app with other people](docs/sharing-plan.md): sample shelf + "My collection" page where users paste their own UPCs. Discussion notes, not started.
+- [Sharing the app with other people](docs/sharing-plan.md): the "My Collection" page and the desktop apps are built; the notes there cover what's left.
 
 ## Notes
 

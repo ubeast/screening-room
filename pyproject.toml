@@ -14,7 +14,7 @@ dvd-posters = "dvd_catalog.posters:main"
 dvd-people = "dvd_catalog.people:main"
 dvd-streaming = "dvd_catalog.streaming:main"
 dvd-build = "dvd_catalog.cli:build"
-dvd-serve = "dvd_catalog.cli:serve"
+dvd-serve = "dvd_catalog.server:serve"
 # The desktop app's launcher window (what the Mac .app / Windows .exe run).
 screening-room = "dvd_catalog.desktop:main"
 

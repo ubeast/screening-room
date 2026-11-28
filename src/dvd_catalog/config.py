@@ -59,7 +59,14 @@ def _load_env_file(path: Path) -> None:
 
 _load_env_file(ENV_FILE)
 
+# Your own discs, one barcode per line (the add-barcodes panel writes here too).
 UPC_FILE: Path = DATA_DIR / "upcs.txt"
+# The 17-film public-domain sample shelf, kept apart from your discs so the
+# panel can hide it ("Remove samples") without deleting anything.
+SAMPLES_FILE: Path = DATA_DIR / "samples.txt"
+# Collection settings the panel changes: {"show_samples": true}. Missing
+# means the defaults (samples shown).
+LIBRARY_FILE: Path = DATA_DIR / "library.json"
 # Raw barcode -> product-title results (cached so we don't burn API quota).
 UPC_CACHE_FILE: Path = DATA_DIR / "upc_lookup.json"
 # Hand-editable overrides: fix titles/years the barcode DB got wrong.
@@ -213,3 +220,41 @@ PROVIDER_LOGO_DIR: Path = SITE_DIR / "providers"
 # bucket because "free with your library card" is the useful framing.
 LIBRARY_PROVIDERS: frozenset[str] = frozenset({"Kanopy", "Hoopla"})
 TMDB_REQUEST_DELAY_S: float = 0.25   # TMDB allows ~40 req/s; stay far below
+
+# ------------------------------------------------- add-barcodes panel ---
+# After a disc is added or removed, wait this long for more changes before
+# rebuilding, so pasting ten films means one rebuild, not ten.
+REBUILD_DELAY_S: float = 4.0
+# Film choices offered by "No, search for it" and by a barcode lookup.
+MATCH_LIMIT: int = 5
+# Wikipedia pages fetched per search before keeping only films (many hits
+# are actors, novels or soundtracks).
+MATCH_SEARCH_POOL: int = 12
+MATCH_THUMB_PX: int = 240
+# Film pictures in the panel come through the server (the page's security
+# policy allows only its own images), and only from Wikimedia's image hosts.
+THUMB_HOSTS: frozenset[str] = frozenset({"upload.wikimedia.org", "thumb.wikimedia.org"})
+THUMB_CACHE_ITEMS: int = 200
+# Words retailers put in product titles that aren't part of the film's
+# title. Matched as whole words, case-insensitive, after edition.py's own
+# edition/format patterns.
+SHOP_TITLE_NOISE: tuple[str, ...] = (
+    r"dvd", r"blu-?\s*ray", r"digital video disc", r"ntsc", r"pal", r"region\s*\d",
+    r"new", r"sealed", r"factory sealed", r"brand new", r"used", r"r\d",
+)
+# Studio names retailers put in front of a title ("Paramount - Gladiator").
+# Only dropped when followed by a dash, so a title like "Universal Soldier"
+# is left alone.
+SHOP_TITLE_STUDIOS: tuple[str, ...] = (
+    "paramount", "universal", "warner bros", "warner home video", "warner", "disney",
+    "walt disney", "sony pictures", "sony", "columbia", "mgm", "lionsgate", "lions gate",
+    "20th century fox", "fox", "criterion", "kino lorber", "kino", "miramax", "dreamworks",
+)
+# Wikipedia descriptions that mention "film" but aren't one ("2000
+# soundtrack album", "1993 novel adapted into a film").
+MATCH_NOT_FILM_WORDS: tuple[str, ...] = (
+    "soundtrack", "album", "song", "score", "novel", "book", "video game", "character",
+    "franchise", "series", "festival", "studio", "company", "actor", "actress", "director",
+)
+# Largest JSON body the panel's API accepts (a title search is tiny).
+API_MAX_BODY_BYTES: int = 16 * 1024

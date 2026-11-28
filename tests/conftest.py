@@ -37,7 +37,8 @@ def data_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """Point every data/site path in config at a temp folder."""
     for name, filename in {
         "UPC_FILE": "upcs.txt", "CATALOG_FILE": "catalog.json", "COVERS_FILE": "covers.json",
-        "SITE_DATA_FILE": "catalog.js",
+        "SITE_DATA_FILE": "catalog.js", "SAMPLES_FILE": "samples.txt", "LIBRARY_FILE": "library.json",
+        "OVERRIDES_FILE": "overrides.json", "UPC_CACHE_FILE": "upc_lookup.json",
     }.items():
         monkeypatch.setattr(config, name, tmp_path / filename)
     return tmp_path

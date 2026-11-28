@@ -6,6 +6,29 @@ its version (standard §1, "App versions"). Never rewrite old entries.
 
 ---
 
+## 2026-11-28: "+ My Collection", the add-barcodes screen (branch `add-barcodes`)
+
+- New panel (`site/collection.js`, `site/collection.css`, `#collection`): paste barcodes, each
+  checked as you type; "Look up & match" shows "Is this <film> (year)?" with picture, director,
+  runtime and genres; Confirm & Add, search by title, copy a prompt for your AI, or skip. Your
+  discs list with Remove and Undo; Remove samples / Show them again. The catalog rebuilds in
+  the background and the page reloads with the panel still open.
+- `server.py` (moved out of `cli.py`): JSON API for the panel. Changes only from this computer:
+  loopback client, localhost Host, the server's own Origin, JSON body; everything else 403.
+  One background rebuild worker, shared with the desktop app's button. Film pictures pass
+  through `/api/thumb`, only from Wikimedia's image hosts.
+- `match.py`: shop title -> clean title and year guess (edition.py's patterns, noise words,
+  studio prefixes) -> Wikipedia search + Wikidata facts, three requests per search.
+- `collection.py`: writes `upcs.txt`/`overrides.json` like a person would, keeping comments.
+  Samples moved to `data/samples.txt`; `data/library.json` (git-ignored) says whether they show.
+  Older data folders are migrated once.
+- The page's security policy allows talking to its own server (`connect-src 'self'`). An empty
+  shelf now shows "Your screening room is empty · + Add your discs" instead of "No catalog
+  found". The locked film page is unchanged (checked with `git diff v1.0`).
+- Desktop window text points to the panel. Version stays 1.1.0 (not released yet). 30 new
+  tests (96 in all). Checked in headless Chrome against a live server in a throwaway folder:
+  paste, match, search, add, rebuild and reload, remove, hide samples, empty shelf, opened from disk.
+
 ## 2026-11-28: desktop apps for Mac and Windows, version 1.1.0 (branch `desktop-apps`)
 
 - New launcher window (`desktop.py`, `uv run screening-room`): serves the catalog, opens the

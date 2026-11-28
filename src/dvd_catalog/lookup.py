@@ -8,6 +8,7 @@ because UPCitemdb adds products over time.
 
 import re
 import time
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -30,31 +31,51 @@ def check_digit_ok(code: str) -> bool:
     return (10 - total % 10) % 10 == check
 
 
-def load_upcs() -> list[str]:
-    """Read one UPC per line, ignoring blanks and # comments.
+def read_codes(path: Path, seen: set[str] | None = None) -> list[str]:
+    """Barcodes in one list file, ignoring blanks and # comments.
 
-    Duplicates are dropped (first one wins) and lines that aren't 12-13 digit
-    barcodes, or whose check digit is wrong, are skipped with a warning, so a
-    typo can't break the build.
+    Duplicates (within the file, or already in `seen`) are dropped, first one
+    wins, and lines that aren't 12-13 digit barcodes, or whose check digit is
+    wrong, are skipped with a warning, so a typo can't break the build.
+    A missing file is an empty list.
     """
-    seen: set[str] = set()
+    seen = set() if seen is None else seen
     upcs: list[str] = []
-    for n, raw in enumerate(files.read_text(config.UPC_FILE).splitlines(), start=1):
+    if not path.exists():
+        return upcs
+    for n, raw in enumerate(files.read_text(path).splitlines(), start=1):
         line = raw.split("#", 1)[0].strip()
         if not line:
             continue
         if not UPC_PATTERN.fullmatch(line):
-            print(f"  ! {config.UPC_FILE.name} line {n}: {line!r} isn't a 12-13 digit barcode, skipped")
+            print(f"  ! {path.name} line {n}: {line!r} isn't a 12-13 digit barcode, skipped")
             continue
         if not check_digit_ok(line):
-            print(f"  ! {config.UPC_FILE.name} line {n}: {line} has a wrong check digit (typo?), skipped")
+            print(f"  ! {path.name} line {n}: {line} has a wrong check digit (typo?), skipped")
             continue
         if line in seen:
-            print(f"  ! {config.UPC_FILE.name} line {n}: {line} is listed twice, skipped")
+            print(f"  ! {path.name} line {n}: {line} is listed twice, skipped")
             continue
         seen.add(line)
         upcs.append(line)
     return upcs
+
+
+def load_upcs() -> list[str]:
+    """Every disc the catalog shows: the sample shelf (unless hidden), then yours.
+
+    Every step reads this, so the wall, Links, Trivia and Print all agree on
+    what's in the collection.
+    """
+    from dvd_catalog import collection  # here, not at the top: collection imports this module
+
+    seen: set[str] = set()
+    samples = read_codes(config.SAMPLES_FILE, seen) if collection.read_library()["show_samples"] else []
+    if not samples:
+        # Hidden samples still count as "seen", so a sample code that is also
+        # in upcs.txt (an older data folder) doesn't sneak back in.
+        seen |= set(read_codes(config.SAMPLES_FILE))
+    return samples + read_codes(config.UPC_FILE, seen)
 
 
 def load_cache() -> dict[str, Any]:

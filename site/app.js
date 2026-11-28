@@ -1284,7 +1284,7 @@
       if (e.key === "/") { e.preventDefault(); $("#search").focus(); return; }
       if (shortcutsOpen()) return;
       if (e.key === "?") { openShortcuts(); return; }
-      if (!$("#theater").hidden || !$("#drawer").hidden || MODS.trivia?.isOpen()) return;
+      if (!$("#theater").hidden || !$("#drawer").hidden || MODS.trivia?.isOpen() || MODS.collection?.isOpen()) return;
       if (detailUpc) {
         if (e.key === "ArrowRight") stepDetail(1);
         if (e.key === "ArrowLeft") stepDetail(-1);
@@ -1333,7 +1333,17 @@
 
   function boot() {
     if (!TOTAL) {
-      document.body.innerHTML = `<p class="empty" style="padding:20vh 20px">No catalog found. Run <code>uv run dvd-build</code> first.</p>`;
+      // Empty shelf (samples hidden, no discs yet, or never built): a friendly
+      // start that opens "+ My Collection" instead of a dead end.
+      // style.display, not .hidden: these elements' own CSS sets display.
+      const hide = (el) => { if (el) el.style.display = "none"; };
+      hide($("main")); hide($(".views")); hide($(".footer"));
+      document.querySelectorAll(".top-actions > :not(#collectionBtn)").forEach(hide);
+      const start = document.createElement("section");
+      start.className = "coll-start";
+      start.innerHTML = `<p>Your screening room is empty.</p><button class="btn-ghost" type="button" data-coll-open>+ Add your discs</button>`;
+      $("main").after(start);
+      window.SR_MODULES?.collection?.({ FILMS: [], $, esc, toast });
       return;
     }
     $("#footCount").textContent = TOTAL;
@@ -1342,7 +1352,7 @@
       FILMS, PEOPLE, TOTAL, SETTINGS, STREAMING, NOW, $, esc, safeUrl, pad2, shuffle, avatar, tint, fmtRuntime,
       filmsOf, byDisc, roleOn, isFree, freeWays, reduceMotion, toast, splitTitle,
       openDetail, openPerson, playTrailer, hero,
-      isBusy: () => !$("#theater").hidden || !$("#detail").hidden || !$("#drawer").hidden || !$("#roulette").hidden || !!MODS.trivia?.isOpen() || shortcutsOpen(),
+      isBusy: () => !$("#theater").hidden || !$("#detail").hidden || !$("#drawer").hidden || !$("#roulette").hidden || !!MODS.trivia?.isOpen() || !!MODS.collection?.isOpen() || shortcutsOpen(),
       lock() { hero.pause(true); document.body.classList.add("locked"); },
       unlock() {
         if (detailUpc || !$("#drawer").hidden) return;

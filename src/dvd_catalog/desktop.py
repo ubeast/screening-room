@@ -35,7 +35,7 @@ import webbrowser
 from collections.abc import Callable
 from pathlib import Path
 
-from dvd_catalog import cli, config
+from dvd_catalog import config, server
 
 # Pages and pictures the build writes into site/. They belong to the person's
 # own shelf, so an app update must never overwrite them; the app's copies
@@ -107,9 +107,9 @@ def start_server() -> tuple[http.server.ThreadingHTTPServer, str]:
     """
     hosts = frozenset(config.SERVE_LOCAL_NAMES)
     try:
-        httpd = cli.make_server(config.SERVE_HOST, config.SERVE_PORT, hosts, log_requests=False)
+        httpd = server.make_server(config.SERVE_HOST, config.SERVE_PORT, hosts, log_requests=False)
     except OSError:
-        httpd = cli.make_server(config.SERVE_HOST, 0, hosts, log_requests=False)
+        httpd = server.make_server(config.SERVE_HOST, 0, hosts, log_requests=False)
     port = httpd.server_address[1]
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     return httpd, f"http://{config.SERVE_HOST}:{port}/"
@@ -181,7 +181,6 @@ class ControlWindow:
         self.url = url
         self.stop_server = stop_server
         self.log_q: queue.Queue[str] = queue.Queue()
-        self.busy = False
 
         self.root = tk.Tk()
         self.root.title(config.APP_NAME)
@@ -207,9 +206,9 @@ class ControlWindow:
         tk.Button(buttons, text="Quit", command=self.quit).pack(side="right")
 
         tk.Label(frame, justify="left", wraplength=600, text=(
-            "To add discs: put their barcodes in data/upcs.txt (one per line) and their titles in "
-            "data/overrides.json, then click Rebuild catalog. \"READ ME.txt\" in your films folder "
-            "explains more. Closing this window stops the catalog.")).pack(anchor="w", pady=(10, 6))
+            "To add discs: in the catalog, click \"+ My Collection\" and paste their barcodes. "
+            "The catalog updates by itself. Closing this window stops the catalog.")).pack(
+            anchor="w", pady=(10, 6))
         self.log = scrolledtext.ScrolledText(frame, height=10, state="disabled")
         self.log.pack(fill="both", expand=True)
         self.append("Rebuild progress appears here.\n")
@@ -224,35 +223,25 @@ class ControlWindow:
         with contextlib.suppress(queue.Empty):
             while True:
                 self.append(self.log_q.get_nowait())
+        # Greyed out while any rebuild is waiting or running (also those the
+        # panel started), so it can't be clicked twice.
+        idle = server.REBUILDER.status()["state"] == "idle"
+        self.rebuild_btn.configure(state="normal" if idle else "disabled")
         self.root.after(LOG_POLL_MS, self.poll_log)
 
     def open_catalog(self) -> None:
         webbrowser.open(self.url)
 
     def rebuild(self) -> None:
-        """Run the build pipeline in the background; the server keeps serving."""
-        if self.busy:
+        """Rebuild now, on the server's one background worker.
+
+        The same worker handles rebuilds the catalog's "+ My Collection"
+        panel asks for, so two rebuilds can never run at once.
+        """
+        if server.REBUILDER.status()["state"] != "idle":
             return
-        self.busy = True
-        self.rebuild_btn.configure(state="disabled")
         self.append("\nRebuilding the catalog (looking up new barcodes can take a while)...\n")
-
-        def work() -> None:
-            try:
-                cli.run_pipeline()
-                print("Done. Reload the catalog page in your browser to see the changes.")
-            # Show any failure in the window rather than lose it. SystemExit too:
-            # some steps stop with a message (e.g. a rejected TMDB key).
-            except (Exception, SystemExit) as exc:  # noqa: BLE001
-                print(f"Rebuild failed: {exc}")
-            finally:
-                self.root.after(0, self.rebuild_done)
-
-        threading.Thread(target=work, daemon=True).start()
-
-    def rebuild_done(self) -> None:
-        self.busy = False
-        self.rebuild_btn.configure(state="normal")
+        server.REBUILDER.request(delay_s=0)
 
     def quit(self) -> None:
         self.stop_server()

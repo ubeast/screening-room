@@ -20,4 +20,6 @@ The app isn't signed with a paid Apple or Microsoft certificate yet, so your com
 
 The app opens the catalog in your browser and shows a small window with these buttons: **Open catalog**, **Rebuild catalog**, **Open my films folder** and **Quit**. Closing the window stops the catalog.
 
-Your films live in **Documents/Screening Room**, outside the app, so installing a newer version never touches them. It starts with a sample shelf of 17 public-domain classics. `READ ME.txt` in that folder explains how to add your own discs.
+To add your discs, click **+ My Collection** in the catalog, paste their barcodes and confirm each film. The catalog updates by itself. **Remove samples** there hides the sample shelf.
+
+Your films live in **Documents/Screening Room**, outside the app, so installing a newer version never touches them. It starts with a sample shelf of 17 public-domain classics.

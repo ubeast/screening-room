@@ -23,6 +23,10 @@ the app and it builds their collection.
   2. It requires a terminal and `uv`.
   3. An empty catalog shows "No catalog found" instead of onboarding.
 
+  **Update 2026-11-28 (branch `add-barcodes`):** 1 is solved by the "+ My
+  Collection" panel, 2 by the desktop apps (`packaging/`), and 3 by a friendly
+  empty start ("Your screening room is empty · + Add your discs").
+
 ### Who does what today
 
 | Python pipeline (automatic) | Manual / AI assistant (judgment) |

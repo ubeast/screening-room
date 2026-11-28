@@ -1,18 +1,4 @@
-# Sample shelf: public-domain films with public-domain posters (see README).
-790594111724  # Night of the Living Dead (1968)
-025192117404  # Charade (1963)
-715515189514  # His Girl Friday (1940)
-738329069025  # Metropolis (1927)
-874757058894  # The General (1926)
-844503000569  # Plan 9 from Outer Space (1957)
-844503000545  # House on Haunted Hill (1959)
-715515227919  # Detour (1945)
-715515220514  # My Man Godfrey (1936)
-089859859922  # Meet John Doe (1941)
-715515168113  # The Kid (1921)
-715515095617  # The Gold Rush (1925)
-738329201388  # The Phantom of the Opera (1925)
-715515106610  # Safety Last! (1923)
-883929313020  # Wings (1927)
-025193236821  # All Quiet on the Western Front (1930)
-025192084706  # Animal Crackers (1930)
+# Your own discs: one barcode per line (the numbers under the barcode on the case).
+# A comment after # is fine, e.g.  012345678905  # Charade (1963)
+# Each one also needs a "title" and "year" in overrides.json. The "+ My Collection"
+# panel in the catalog writes both for you.

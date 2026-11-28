@@ -8,8 +8,10 @@
        edit; if a name ever slipped through unescaped, the browser still
        refuses to run any script that isn't one of this folder's own files.
        style-src needs 'unsafe-inline' for the style="--i:…" attributes the
-       views use. Keep script-src free of 'unsafe-inline'. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://www.youtube-nocookie.com">
+       views use. Keep script-src free of 'unsafe-inline'. connect-src 'self':
+       the "+ My Collection" panel talks to its own server (dvd-serve), and
+       to nothing else. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://www.youtube-nocookie.com">
   <title>Screening Room — A Private DVD Collection</title>
   <meta name="description" content="A cinematic catalog of a personal DVD collection.">
   <!-- Fonts are bundled in fonts/ (see styles.css) so the page works fully offline. -->
@@ -19,6 +21,7 @@
        dvd-serve began sending "Cache-Control: no-cache". A new URL forces
        one fresh download; after that every load checks for changes. -->
   <link rel="stylesheet" href="styles.css?v=14">
+  <link rel="stylesheet" href="collection.css?v=1">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23d4a873'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23060608'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -44,6 +47,10 @@
         <input id="search" type="search" placeholder="Search film, actor, character…" autocomplete="off" aria-label="Search the collection">
         <kbd>/</kbd>
       </label>
+      <button class="btn-ghost" id="collectionBtn" type="button" data-coll-open title="Add or remove your discs">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
+        <span>My Collection</span>
+      </button>
       <button class="btn-ghost" id="triviaBtn" title="Trivia (G)" aria-keyshortcuts="g">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle class="ring" cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6" stroke-linecap="round"/><circle cx="12" cy="17" r="1.1"/></svg>
         <span>Trivia</span><kbd aria-hidden="true">G</kbd>
@@ -209,6 +216,9 @@
     <div class="trivia-card" id="triviaCard"></div>
   </div>
 
+  <!-- "+ My Collection": add and remove your discs (collection.js) -->
+  <div class="coll" id="collection" role="dialog" aria-modal="true" aria-labelledby="collTitle" hidden></div>
+
   <!-- Idle screensaver (screensaver.js) -->
   <div class="screensaver" id="screensaver" aria-hidden="true" hidden>
     <div class="ss-logo" id="ssLogo"><div class="ss-disc" id="ssDisc"></div><div class="ss-word">Screening<em>Room</em></div></div>
@@ -234,6 +244,7 @@
   <script src="connections.js?v=4"></script>
   <script src="trivia.js?v=2"></script>
   <script src="screensaver.js?v=2"></script>
+  <script src="collection.js?v=1"></script>
   <script src="app.js?v=11"></script>
 </body>
 </html>

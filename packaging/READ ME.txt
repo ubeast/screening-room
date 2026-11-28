@@ -10,6 +10,12 @@ It starts with a sample shelf of 17 public-domain films so you can look around.
 
 Adding a disc
 -------------
+The easy way: in the catalog, click "+ My Collection" (top right), paste the
+barcodes (the numbers under the barcode on each case), click "Look up &
+match" and confirm each film. The catalog updates by itself. "Remove
+samples" there hides the 17 sample films.
+
+By hand, if you prefer:
 1. Open data/upcs.txt in a text editor (TextEdit on a Mac: Format > Make
    Plain Text; Notepad on Windows). Add the number under the barcode on the
    case, one per line. A comment after # is fine:
@@ -26,7 +32,6 @@ Adding a disc
    looked up slowly (the free barcode service allows about 6 a minute), so
    a long list takes a while. Then reload the page in your browser.
 
-To drop the sample films, delete their lines from data/upcs.txt and rebuild.
 
 
 Streaming ("Watch without the disc")

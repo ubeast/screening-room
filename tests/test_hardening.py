@@ -14,7 +14,8 @@ import httpx
 import pytest
 from PIL import Image
 
-from dvd_catalog import cli, config, enrich, files, lookup, net, people, posters
+from dvd_catalog import config, enrich, files, lookup, net, people, posters
+from dvd_catalog import server as dev_server
 
 MakeClient = Callable[[Callable[[httpx.Request], httpx.Response]], httpx.Client]
 
@@ -80,9 +81,9 @@ def server(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[str]:
     """The real dev-server handler on a free local port, serving a temp site."""
     (tmp_path / "catalog.js").write_text("window.CATALOG = [];", encoding="utf-8")
     (tmp_path / "posters").mkdir()
-    monkeypatch.setattr(cli.SiteHandler, "allowed_hosts", frozenset(config.SERVE_LOCAL_NAMES))
-    monkeypatch.setattr(cli.SiteHandler, "log_message", lambda *_a: None)
-    httpd = ThreadingHTTPServer(("127.0.0.1", 0), partial(cli.SiteHandler, directory=str(tmp_path)))
+    monkeypatch.setattr(dev_server.SiteHandler, "allowed_hosts", frozenset(config.SERVE_LOCAL_NAMES))
+    monkeypatch.setattr(dev_server.SiteHandler, "log_message", lambda *_a: None)
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), partial(dev_server.SiteHandler, directory=str(tmp_path)))
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     yield f"http://127.0.0.1:{httpd.server_address[1]}"
     httpd.shutdown()

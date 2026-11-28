@@ -121,7 +121,7 @@ Size S. Decision:
 
 | ID | Idea | From | Today / notes | Size | Decision |
 |---|---|---|---|---|---|
-| C1 | "My Collection" page: paste barcodes, confirm each match, add, rebuild one disc at a time | G, M | Same as option B in [`sharing-plan.md`](sharing-plan.md) (about a week there). Needs write endpoints in `dvd-serve`, a looser `connect-src`, and protection when `--lan` is on | L | Yes |
+| C1 | "My Collection" page: paste barcodes, confirm each match, add, rebuild one disc at a time | G, M | **Built** on branch `add-barcodes` (2026-11-28): `site/collection.js`, `server.py` (write endpoints with a four-part check, so `--lan` phones can't change anything), `connect-src 'self'`. See README "Adding a DVD" | L | Yes |
 | C2 | Phone camera barcode scanning (to open a film or queue a new one) | G, M | See "Constraints" | M to L | Not now |
 | C3 | Watched, want to watch, personal ratings, loaned to (person and date) | G, M (O mentions ratings) | None exist. Needs a storage decision; see "Constraints" | M | |
 | C4 | Export and import of your own data as a backup | O | Edition data is already in files under git. Only becomes important if C3 stores data in the browser | S | |
@@ -149,7 +149,7 @@ Size S. Decision:
 
 | ID | Idea | From | Today / notes | Size | Decision |
 |---|---|---|---|---|---|
-| Q1 | Allow specific live requests from the page (for example streaming) | O | `connect-src 'none'` is deliberate; streaming is fetched at build time. Revisit only if C1 needs it | S | |
+| Q1 | Allow specific live requests from the page (for example streaming) | O | C1 needed it: now `connect-src 'self'` (the page's own server only). Streaming is still fetched at build time | S | Done for C1 |
 | Q2 | Screenshot comparison tests | O | None. The GitHub workflow never runs (no remote), so this would have to run locally | M | |
 
 ## Constraints to settle before building
