@@ -33,7 +33,7 @@ _Last updated: 2026-11-28. Rewritten at the end of each work session; history go
 
 1. **Finish the first version locally** (the user's priority from 2026-11-28: "local is fine, will send to GitHub when this is finished"). Without the add-barcodes screen, discs are added the current way: `data/upcs.txt`, an AI with `docs/ai-curation-prompt.md`, then `dvd-build`.
    1. Done 2026-11-28: merged into `main` and tagged `v1.0`. Further fixes become 1.0.1, 1.0.2…, each with its own tag.
-2. Done 2026-11-28: public on GitHub. Still worth doing: turn the "No catalog found" screen into a friendly start (sharing-plan.md, blocker 3); CI and Dependabot now run there, so check the first CI run.
+2. Done 2026-11-28: public on GitHub. Still worth doing: turn the "No catalog found" screen into a friendly start (sharing-plan.md, blocker 3); CI passed on GitHub for the first push (lint, tests, site scripts); Dependabot runs there too and will open update PRs.
 3. Next version: the add-barcodes screen, as in the parked Plan below, on a new branch `add-barcodes` from `main`.
 4. User to review the remaining ideas (blank Decision cells in `docs/improvement-ideas.md`).
 
