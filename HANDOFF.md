@@ -35,7 +35,13 @@ _Last updated: 2026-11-28. Rewritten at the end of each work session; history go
    1. Done 2026-11-28: merged into `main` and tagged `v1.0`. Further fixes become 1.0.1, 1.0.2…, each with its own tag.
 2. Done 2026-11-28: public on GitHub. Still worth doing: turn the "No catalog found" screen into a friendly start (sharing-plan.md, blocker 3); CI passed on GitHub for the first push (lint, tests, site scripts); Dependabot runs there too and will open update PRs.
 3. Next version: the add-barcodes screen, as in the parked Plan below, on a new branch `add-barcodes` from `main`.
-4. User to review the remaining ideas (blank Decision cells in `docs/improvement-ideas.md`).
+4. **Mac and Windows apps: the user wants them (said 2026-11-28, "remember").** What was agreed:
+   - Keep Python (a Go rewrite was considered and rejected: days of work, same result for the user). Package with PyInstaller: a `.app` for Mac, built to run on both Apple-chip and Intel Macs, and an `.exe` for Windows.
+   - Each is built on its own system: the Mac one locally, the Windows one by a GitHub Actions workflow (no Windows PC needed). Both attached as downloads to a GitHub Release per version tag.
+   - Double-clicking starts the server and opens the catalog in the browser, so in-page trailers work. Each person's data lives in a normal folder outside the app (e.g. `Documents/Screening Room`), starting with the sample shelf, so updating the app never touches their films. Not Mac-only anywhere: Windows and Linux must keep working.
+   - Unsigned at first: Mac and Windows warn on first open (instructions go on the download page). Signing costs money (Apple $99/year): ask the user before paying.
+   - Most useful together with the add-barcodes screen (step 3): without it, adding discs still means editing two text files and clicking a "Rebuild catalog" button. For the user's own Mac, the workspace's usual `~/Applications` app ("make it an app") can come sooner if they ask.
+5. User to review the remaining ideas (blank Decision cells in `docs/improvement-ideas.md`).
 
 ## Plan: add-barcodes screen (C1), approved and parked for the next version
 
