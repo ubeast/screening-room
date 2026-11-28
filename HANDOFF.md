@@ -8,44 +8,45 @@ _Last updated: 2026-11-28. Rewritten at the end of each work session; history go
 
 ## Where things stand (checked 2026-11-28)
 
-- **Location:** `~/dev/projects/active/dvd-catalog`.
-- **Checks:** `uv run pytest -q`: 59 passed. `uv run ruff check`: clean. Run both outside the Claude Code sandbox, which blocks `uv`'s cache and the local port three tests need. mypy is not set up.
-- **Git:** `main` is public at https://github.com/ubeast/screening-room (pushed 2026-11-28, MIT license). It starts from one clean commit, "Screening Room 1.0" (tag `v1.0`), because the old history held the user's own shelf and Gmail address. That old history is kept on the **local-only** branch `history-before-github` (with `mockup-changes`): never push those two. This repo's git identity is set to `ubeast` and GitHub's noreply address (`git config user.email`), so new commits don't expose the Gmail address. Push only with the user's yes.
-- **`images/`** (the six mockup images) is temporary and stays out of git. The user decided 2026-11-28 that it will be deleted once the design is finalized. Ask before deleting it, and fix the links to it in `docs/improvement-ideas.md` then.
-- **QR stickers from a phone:** the user doesn't use them (said 2026-11-28), so `dvd-serve --lan` stays off. The feature is still in the app. Without it, the server is needed only for trailers that play inside the page; everything else works from `site/index.html` opened from disk.
+- **Version 1.0 is finished and public:** https://github.com/ubeast/screening-room (MIT license, tag `v1.0`). GitHub's CI (lint, tests, site scripts) passed on the first push. Dependabot is on and will open update pull requests.
+- **Checks:** `uv run pytest -q`: 59 passed. `uv run ruff check`: clean. Run both outside the Claude Code sandbox, which blocks `uv`'s cache, the local port three tests need, and writes to `.git/config`. mypy is not set up.
+- **Git:**
+  - `main` tracks `origin/main`. It starts from one clean commit, "Screening Room 1.0", because the old history held the user's own shelf and Gmail address. Local `main` is **2 commits ahead** (handoff notes only): push them with the user's yes.
+  - **Local-only, never push:** branches `history-before-github` and `mockup-changes`, and tag `v1.0-local`. They hold the old history.
+  - This repo's git identity is `ubeast` with GitHub's noreply address (`git config user.email`), so new commits don't expose the Gmail address. Check it before any commit.
+- **`images/`** (the six mockup images) is temporary and stays out of git. The user decided it will be deleted once the design is finalized. Ask before deleting it, and fix the links to it in `docs/improvement-ideas.md` then.
+- **QR stickers from a phone:** the user doesn't use them, so `dvd-serve --lan` stays off. The feature stays in the app for other people. Without it, the server is needed only for trailers that play inside the page; everything else works from `site/index.html` opened from disk.
 - **Shelf:** the 17-film public-domain sample shelf, not the user's own discs.
-- **Film page: locked** by the user on 2026-11-28, as built in commit `6dec5be`. The rule is in `AGENTS.md`.
+- **Film page: locked** by the user on 2026-11-28, as in tag `v1.0` (built in commit `6dec5be` of the local-only `history-before-github`; checked 2026-11-28 that nothing on the film page changed since). The rule is in `AGENTS.md`.
+- **Confirmed by the user in a browser (2026-11-28):** everything below. Claude has not seen it in a browser itself (the Chrome extension wasn't connected).
 - **Ideas and the user's choices:** [`docs/improvement-ideas.md`](docs/improvement-ideas.md). A choice is not a build; this table says what exists.
 
 | Mockup image (pictures only, in `images/`) | Built? (on `main`) |
 |---|---|
-| 1. Hero | **Partly:** the shorter top of the main page, with birthdays & anniversaries as one closed line above the filters (moved there 2026-11-28: at the bottom, long views hid it) |
+| 1. Hero | **Partly:** the shorter top of the main page; birthdays & anniversaries are one closed line above the filters in every view (at the bottom, long views hid them) |
 | 2. Film detail (compact) | **Partly:** only the ticket style. The compact layout is not built |
 | 3. Links | **Not built**, no change wanted. The app already had a Links view |
 | 4. Theater, trivia, stickers | **Not built** as pictured. The features already existed |
 | 5. Print booklet | **Not built**, no change wanted. The app already had printing |
-| 6. Add barcodes | **Not built** |
+| 6. Add barcodes | **Not built** (planned below) |
 
 - **Also built:** the ticket shows picture shape, edition and any non-DVD format when known; clicking All or a genre clears the search and any year, actor/director or "without the disc" filter.
-- **Confirmed by the user (2026-11-28, in a browser):** all of the above, including the film page and its ticket. Claude has not seen it in a browser itself (the Chrome extension wasn't connected).
 
 ## Next steps
 
-1. **Finish the first version locally** (the user's priority from 2026-11-28: "local is fine, will send to GitHub when this is finished"). Without the add-barcodes screen, discs are added the current way: `data/upcs.txt`, an AI with `docs/ai-curation-prompt.md`, then `dvd-build`.
-   1. Done 2026-11-28: merged into `main` and tagged `v1.0`. Further fixes become 1.0.1, 1.0.2…, each with its own tag.
-2. Done 2026-11-28: public on GitHub. Still worth doing: turn the "No catalog found" screen into a friendly start (sharing-plan.md, blocker 3); CI passed on GitHub for the first push (lint, tests, site scripts); Dependabot runs there too and will open update PRs.
-3. Next version: the add-barcodes screen, as in the parked Plan below, on a new branch `add-barcodes` from `main`.
-4. **Mac and Windows apps: the user wants them (said 2026-11-28, "remember").** What was agreed:
-   - Keep Python (a Go rewrite was considered and rejected: days of work, same result for the user). Package with PyInstaller: a `.app` for Mac, built to run on both Apple-chip and Intel Macs, and an `.exe` for Windows.
-   - Each is built on its own system: the Mac one locally, the Windows one by a GitHub Actions workflow (no Windows PC needed). Both attached as downloads to a GitHub Release per version tag.
-   - Double-clicking starts the server and opens the catalog in the browser, so in-page trailers work. Each person's data lives in a normal folder outside the app (e.g. `Documents/Screening Room`), starting with the sample shelf, so updating the app never touches their films. Not Mac-only anywhere: Windows and Linux must keep working.
-   - Unsigned at first: Mac and Windows warn on first open (instructions go on the download page). Signing costs money (Apple $99/year): ask the user before paying.
-   - Most useful together with the add-barcodes screen (step 3): without it, adding discs still means editing two text files and clicking a "Rebuild catalog" button. For the user's own Mac, the workspace's usual `~/Applications` app ("make it an app") can come sooner if they ask.
-5. User to review the remaining ideas (blank Decision cells in `docs/improvement-ideas.md`).
+1. **Next version: the add-barcodes screen**, as in the approved Plan below, on a new branch `add-barcodes` from `main`. Plan on Opus. Discs are added the old way until then: `data/upcs.txt`, an AI with `docs/ai-curation-prompt.md`, then `dvd-build`.
+2. **Mac and Windows apps** (the user asked to remember this, 2026-11-28). What was agreed:
+   - Keep Python (a Go rewrite was considered and rejected: days of work, same result for the user). Package with PyInstaller: a `.app` for Mac that runs on both Apple-chip and Intel Macs, and an `.exe` for Windows.
+   - The Mac one is built locally, the Windows one by a GitHub Actions workflow (no Windows PC needed). Both are attached as downloads to a GitHub Release for each version tag.
+   - Double-clicking starts the server and opens the catalog in the browser, so in-page trailers work. Each person's data lives in a normal folder outside the app (e.g. `Documents/Screening Room`), starting with the sample shelf, so updating the app never touches their films. Nothing Mac-only: Windows and Linux must keep working.
+   - Unsigned at first: Mac and Windows warn on first open (instructions go on the download page). Signing costs money (Apple $99/year): ask before paying.
+   - Most useful together with step 1: without it, adding discs means editing two text files and clicking a "Rebuild catalog" button. A Mac app just for the user (`~/Applications`, "make it an app") can come sooner if they ask.
+3. **Smaller, any time:** turn the "No catalog found" screen into a friendly start (`docs/sharing-plan.md`, blocker 3); a "Release 1.0" page on GitHub (offered, not asked for yet); the user may want their real name instead of `ubeast` in `LICENSE`.
+4. User to review the remaining ideas (blank Decision cells in `docs/improvement-ideas.md`).
 
-## Plan: add-barcodes screen (C1), approved and parked for the next version
+## Plan: add-barcodes screen (C1), approved for the next version
 
-Everything here is **Not built**. Written 2026-11-28 on Opus. **The user approved it on 2026-11-28 and parked it for the next version of the app.** The first version is to be finished and made available without it. Don't start it until the user picks it up again.
+Everything here is **Not built**. Written 2026-11-28 on Opus. **The user approved it on 2026-11-28 and parked it for the next version of the app.** Version 1.0 shipped without it. Start it when the user picks it up.
 
 ### The user's decisions (2026-11-28)
 
@@ -96,7 +97,7 @@ As mockup image 6, without shelf location and without camera scanning (C2, not n
 
 ### The locked film page
 
-Nothing in `openDetail`, its helpers, the detail/ticket/cast styles or the shared pieces listed in `AGENTS.md` changes. The panel uses its own new classes (not `.btn` restyled). Check before merging: `git diff 6dec5be` shows no change in those parts. Known and accepted: a 13-digit disc's ticket barcode draws only 12 digits.
+Nothing in `openDetail`, its helpers, the detail/ticket/cast styles or the shared pieces listed in `AGENTS.md` changes. The panel uses its own new classes (not `.btn` restyled). Check before merging: `git diff v1.0` shows no change in those parts. Known and accepted: a 13-digit disc's ticket barcode draws only 12 digits.
 
 ### Order of work (several sessions)
 
@@ -111,8 +112,7 @@ Nothing in `openDetail`, its helpers, the detail/ticket/cast styles or the share
 
 | Item | Observed | Don't know | How to find out | Options | Who decides |
 |---|---|---|---|---|---|
-| Ticket barcode for 13-digit codes | `upcSVG` in `site/app.js` cuts to 12 digits while printing the full code (read 2026-11-28; not reproduced with a 13-digit disc). A fix touches the locked film page. The user chose 2026-11-28 to leave it until needed | Whether any of your discs has a 13-digit barcode | Check your barcodes when adding them | 1. Fix once a 13-digit disc turns up, after you confirm the page change. 2. Leave | User |
+| Ticket barcode for 13-digit codes | `upcSVG` in `site/app.js` cuts to 12 digits while printing the full code (not reproduced with a 13-digit disc). A fix touches the locked film page. The user chose 2026-11-28 to leave it until needed | Whether any of your discs has a 13-digit barcode | Check your barcodes when adding them | 1. Fix once a 13-digit disc turns up, after you confirm the page change. 2. Leave | User |
 | Compact film detail (L5, L11) | You liked mockup image 2, then locked the built film page. On hold | Whether the compact layout is dropped for good | Ask the user | 1. Drop it (suggested: you like the page as it is). 2. Keep it on hold | User |
 | Trivia and print picture cards | You like the look in mockup image 4, unsure how to fit it in | Where they go | Ask the user | 1. Two cards below the collection (suggested: covers stay high). 2. Larger visual ⋯ menu. 3. Restyle only the Trivia start screen and print page top | User |
-| `.github/` (CI workflow `ci.yml`, `dependabot.yml`) | The repo has no remote, so they never run | Whether you want them kept for a future GitHub copy | Ask the user | 1. Keep (harmless, ready if pushed later). 2. Remove (needs a yes: deletion) | User |
-| `docs/sharing-plan.md` and `docs/improvement-ideas.md` | Unbuilt ideas kept inside the project | Whether they belong in `docs/IDEAS.md` / the backlog too | Ask the user | 1. Leave in the project (they are project-specific). 2. Add a line to `IDEAS.md`/backlog pointing at them | User |
+| `docs/sharing-plan.md` and `docs/improvement-ideas.md` | Unbuilt ideas kept inside the project (and now public on GitHub) | Whether they belong in `docs/IDEAS.md` / the backlog too | Ask the user | 1. Leave in the project (they are project-specific). 2. Add a line to `IDEAS.md`/backlog pointing at them | User |

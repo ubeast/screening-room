@@ -13,7 +13,7 @@ what's specific to this project. Where things stand and what's next: `HANDOFF.md
 ## Locked design: the film page
 
 The user locked this on 2026-11-28: the film detail page (opened by clicking a film,
-`#film/<upc>`) stays as it looked in commit `6dec5be`.
+`#film/<upc>`) stays as it looks in tag `v1.0` (built in commit `6dec5be` of the local-only old history).
 
 - **Do not change how it looks or what it shows.** If a request, idea or fix would change it,
   even indirectly, first remind the user it is locked and ask them to confirm. Change nothing
