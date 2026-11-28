@@ -107,9 +107,9 @@ def start_server() -> tuple[http.server.ThreadingHTTPServer, str]:
     """
     hosts = frozenset(config.SERVE_LOCAL_NAMES)
     try:
-        httpd = cli.make_server(config.SERVE_HOST, config.SERVE_PORT, hosts)
+        httpd = cli.make_server(config.SERVE_HOST, config.SERVE_PORT, hosts, log_requests=False)
     except OSError:
-        httpd = cli.make_server(config.SERVE_HOST, 0, hosts)
+        httpd = cli.make_server(config.SERVE_HOST, 0, hosts, log_requests=False)
     port = httpd.server_address[1]
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     return httpd, f"http://{config.SERVE_HOST}:{port}/"
@@ -212,6 +212,7 @@ class ControlWindow:
             "explains more. Closing this window stops the catalog.")).pack(anchor="w", pady=(10, 6))
         self.log = scrolledtext.ScrolledText(frame, height=10, state="disabled")
         self.log.pack(fill="both", expand=True)
+        self.append("Rebuild progress appears here.\n")
 
     def append(self, text: str) -> None:
         self.log.configure(state="normal")

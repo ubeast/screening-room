@@ -22,6 +22,8 @@ its version (standard §1, "App versions"). Never rewrite old entries.
 - `cli.py`: the pipeline and the server setup are now functions the app reuses
   (`run_pipeline`, `make_server`); `dvd-build` and `dvd-serve` behave as before.
 - Version 1.1.0 (User-Agent too). 7 new tests (66 in all).
+- After the user's first try: the window's log no longer lists every file the browser loads
+  (it buried the rebuild progress); `dvd-serve` in Terminal still shows them.
 
 ## 2026-11-28: public on GitHub
 

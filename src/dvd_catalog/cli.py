@@ -53,6 +53,9 @@ class SiteHandler(http.server.SimpleHTTPRequestHandler):
 
     # Filled in by serve(): host names this server answers to (lowercase).
     allowed_hosts: frozenset[str] = frozenset()
+    # Filled in by make_server(): the desktop app turns off the one-line-per-
+    # request log, which would bury the rebuild progress in its window.
+    log_requests: bool = True
 
     def host_allowed(self) -> bool:
         host = (self.headers.get("Host") or "").lower()
@@ -65,6 +68,10 @@ class SiteHandler(http.server.SimpleHTTPRequestHandler):
             self.send_error(403, "Unknown host")
             return None
         return super().send_head()
+
+    def log_message(self, format: str, *args: Any) -> None:  # name set by the base class
+        if self.log_requests:
+            super().log_message(format, *args)
 
     def list_directory(self, path: Any) -> io.BytesIO | None:
         self.send_error(404, "Not found")
@@ -95,13 +102,16 @@ def lan_address() -> str | None:
         return None
 
 
-def make_server(host: str, port: int, hosts: frozenset[str]) -> http.server.ThreadingHTTPServer:
+def make_server(
+    host: str, port: int, hosts: frozenset[str], log_requests: bool = True,
+) -> http.server.ThreadingHTTPServer:
     """A server for site/ that answers only to the given host names.
 
     Raises OSError when the port is taken. Used by `dvd-serve` and the
     desktop app.
     """
     SiteHandler.allowed_hosts = frozenset(h.lower() for h in hosts)
+    SiteHandler.log_requests = log_requests
     handler = functools.partial(SiteHandler, directory=str(config.SITE_DIR))
     return http.server.ThreadingHTTPServer((host, port), handler)
 

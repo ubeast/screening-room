@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from dvd_catalog import config, desktop
+from dvd_catalog import cli, config, desktop
 
 
 def make_bundle(root: Path) -> Path:
@@ -105,6 +105,8 @@ def test_server_falls_back_to_a_free_port(monkeypatch: pytest.MonkeyPatch, tmp_p
             assert not url.endswith(f":{config.SERVE_PORT}/")
             with urllib.request.urlopen(url) as resp:
                 assert b"ok" in resp.read()
+            # The window shows rebuild progress, not a line per request.
+            assert cli.SiteHandler.log_requests is False
         finally:
             httpd.shutdown()
             httpd.server_close()
