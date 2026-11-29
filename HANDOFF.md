@@ -1,6 +1,6 @@
 # Handoff: dvd-catalog
 
-_Last updated: 2026-11-29. Rewritten at the end of each work session; history goes in git and `CHANGELOG.md`, not here._
+_Last updated: 2026-11-29 (evening). Rewritten at the end of each work session; history goes in git and `CHANGELOG.md`, not here._
 
 ## What this is
 
@@ -8,7 +8,7 @@ _Last updated: 2026-11-29. Rewritten at the end of each work session; history go
 
 ## Where things stand (checked 2026-11-29)
 
-- **Public:** https://github.com/ubeast/screening-room (MIT license). Tags `v1.0` and `v1.1`. **Version 1.1** (desktop apps, "+ My Collection", full screen) is pushed and tagged; its GitHub Release was **published by the user on 2026-11-28** and is the latest release: https://github.com/ubeast/screening-room/releases/tag/v1.1, with three downloads that built and passed their self-tests on GitHub (Apple-chip Mac, Intel Mac, Windows). CI passed. Dependabot has two open pull requests (#1 actions/checkout 7.0.1, #2 setup-uv 10.4.0), both with CI passing.
+- **Public:** https://github.com/ubeast/screening-room (MIT license). Tags `v1.0` and `v1.1`. **Version 1.1** (desktop apps, "+ My Collection", full screen) is pushed and tagged; its GitHub Release was **published by the user on 2026-11-28** and is the latest release: https://github.com/ubeast/screening-room/releases/tag/v1.1, with three downloads that built and passed their self-tests on GitHub (Apple-chip Mac, Intel Mac, Windows). CI passed. Dependabot's two updates (actions/checkout 7.0.1, setup-uv 10.4.0) were merged on 2026-11-29 and applied to the release workflow too; a test run of "Release apps" (build only, nothing published) passed on all three platforms.
 - **Checks (2026-11-29):** `uv run pytest -q`: 98 passed. `uv run ruff check src tests packaging demo`: clean. Site scripts parse. Run both outside the Claude Code sandbox, which blocks `uv`'s cache, the local port the server tests need, and writes to `.git/config`. mypy is not set up.
 - **Git:**
   - `main` tracks `origin/main`. It starts from one clean commit, "Screening Room 1.0", because the old history held the user's own shelf and Gmail address. Tag `v1.1` = commit `46c88ea` (the released code); `main` has notes, the demo-video source and the two planning notes made private on top. **GitHub protects `main`** with the ruleset "Protect main" (no force-push, no deletion), added 2026-11-28 at the user's request; ordinary pushes still work. Push only with the user's yes. The `v1.1` tag was moved once, with the user's yes, from the first attempt (`a9a92ca`), whose Mac builds failed (GitHub's macOS Python had no tkinter); the release was still a hidden draft.
@@ -20,7 +20,7 @@ _Last updated: 2026-11-29. Rewritten at the end of each work session; history go
 - **Film page: locked** by the user on 2026-11-28, as in tag `v1.0` (built in commit `6dec5be` of the local-only `history-before-github`; checked 2026-11-28 that nothing on the film page changed since). The rule is in `AGENTS.md`.
 - **Seen working:** by the user in Safari and the desktop app (2026-11-28), and by Claude in headless Chrome (the Chrome extension wasn't connected).
 - **Ideas and the user's choices:** `docs/improvement-ideas.md` (with `docs/sharing-plan.md`): **local only**, git-ignored since 2026-11-28 at the user's request, so they're on this Mac but not on GitHub (they remain in older public commits). A choice is not a build; this table says what exists.
-- **GitHub page (2026-11-29):** `README.md` is the public page for collectors: tagline, a 31-second looping clip of the real app (`docs/media/screening-room.webp`, from `demo/make_loop.py`), six captioned screenshots, adding films, getting it, privacy, credits, "Made by Michael Schertz". All technical content is in `DEVELOPMENT.md`. `LICENSE` names Michael Schertz. Approved by the user before pushing.
+- **GitHub page (2026-11-29):** `README.md` is the public page for collectors: tagline, a 31-second looping clip of the real app (`docs/media/screening-room.webp`, from `demo/make_loop.py`), six captioned screenshots, adding films, getting it, privacy, credits, "Made by Michael Schertz". All technical content is in `DEVELOPMENT.md`. `LICENSE` names Michael Schertz. Approved by the user before pushing. Also set on 2026-11-29 (repository settings, not files): About text matching the tagline, ten topics, website link = the latest-release page, a custom **social preview** image (made from `demo/social-preview.html`, uploaded by the user; see `DEVELOPMENT.md`), the 1.1 release text opening with the clip (as does `packaging/release-notes.md`), Wiki and Projects off, **Issues on** (the user chose this; GitHub emails them per issue).
 - **Screenshots and demo video (private, git-ignored):** 15 screenshots of the sample shelf in `output/screenshots/` (taken by the user), and a 2-minute captioned slideshow video made from them in `output/demo/` (`screening-room-demo.mp4` 147 MB, `-share.mp4` 18 MB). Remake with `uv run --group demo python demo/make_video.py` (source in `demo/`, needs Chrome and Homebrew ffmpeg). No sound. The user hasn't commented on it yet.
 
 | Inspiration picture (not the app; files deleted 2026-11-28) | What came of it in the app |
@@ -36,13 +36,12 @@ _Last updated: 2026-11-29. Rewritten at the end of each work session; history go
 
 ## Next steps
 
-1. **The user adds their own discs** with "+ My Collection" and hides the samples.
+1. **The user adds their own discs** with "+ My Collection" and hides the samples (when they want to).
 2. **The user watches the demo video** (`output/demo/`, private) and says what to change. Known fix:
    two "private cinema" lines in `demo/slideshow.html` (the app catalogs discs; it doesn't play films).
 3. **Windows and Intel Mac downloads** have been checked only by their self-test on GitHub, never
-   opened by a person. If anyone reports a problem, start there.
-4. **Smaller, with the user's yes:** merge the two Dependabot pull requests (CI passes); the user's
-   real name instead of `ubeast` in `LICENSE` if wanted.
+   opened by a person; the user plans to have someone try Windows later. If an issue comes in, start there.
+4. **Issues are on:** new GitHub issues may arrive; read them with the user before acting.
 
 ## Desktop apps (Built, in 1.1)
 

@@ -6,6 +6,17 @@ its version (standard §1, "App versions"). Never rewrite old entries.
 
 ---
 
+## 2026-11-29: the GitHub page for collectors
+
+- `README.md` rewritten as the public page: tagline, a 31-second looping tour of the real app
+  (`docs/media/screening-room.webp`, recorded by `demo/make_loop.py`), six captioned screenshots,
+  adding films, getting it, privacy, credits, "Made by Michael Schertz". All technical content moved
+  unchanged to the new `DEVELOPMENT.md`. `LICENSE` names Michael Schertz.
+- Social preview image (`demo/social-preview.html`), About text, topics, website link, the clip at
+  the top of the 1.1 release text and the release template. Wiki and Projects off; Issues on.
+- Dependabot updates merged (checkout 7.0.1, setup-uv 10.4.0), also applied to the release
+  workflow; a build-only test run passed on all three platforms.
+
 ## 2026-11-29: wrap-up of the release day
 
 - GitHub: ruleset "Protect main" (no force-push or deletion of `main`) at the user's request.
