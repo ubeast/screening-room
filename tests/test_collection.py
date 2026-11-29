@@ -291,3 +291,33 @@ def test_rebuilder_reports_failures_and_keeps_going(monkeypatch: pytest.MonkeyPa
         time.sleep(0.02)
     assert r.status()["error"] == "TMDB rejected the key"
     assert r.status()["state"] == "idle"
+
+
+# ---------------------------------------------- desktop app: open pages ---
+
+def test_presence_counts_pages_and_survives_a_reload(monkeypatch: pytest.MonkeyPatch) -> None:
+    clock = [100.0]
+    monkeypatch.setattr(dev_server.time, "monotonic", lambda: clock[0])
+    p = dev_server.Presence()
+    assert p.closed_for() is None            # no page yet: never "closed"
+    p.hello("a")
+    p.hello("b")
+    p.bye("a")
+    assert p.closed_for() is None            # b still open
+    p.bye("b")
+    clock[0] += 3
+    assert p.closed_for() == 3
+    p.hello("c")                             # a reload says hello again
+    assert p.closed_for() is None
+
+
+def test_hello_and_bye_through_the_api(api: tuple[str, FakeRebuilder], monkeypatch: pytest.MonkeyPatch) -> None:
+    presence = dev_server.Presence()
+    monkeypatch.setattr(dev_server, "PRESENCE", presence)
+    host = api[0]
+    assert post(host, "/api/hello", {"id": "page-1"})[0] == 200
+    assert post(host, "/api/bye", {"id": "page-1"})[0] == 200
+    assert presence.closed_for() is not None
+    assert post(host, "/api/bye", {"id": "../../etc"})[0] == 400
+    # Another website can't close the app.
+    assert post(host, "/api/hello", {"id": "x"}, Origin="http://evil.example")[0] == 403

@@ -12,6 +12,7 @@ API (JSON):
     POST /api/add      {"upc","title","year"} -> saved; rebuild scheduled
     POST /api/remove   {"upc"}                -> removed; old title/year for Undo
     POST /api/samples  {"show": bool}         -> samples shown/hidden
+    POST /api/hello, /api/bye  {"id"}         -> a catalog page opened / closed
 
 Who may change things: only a browser on this computer. Every POST must
 pass all four checks in `may_edit`, each stopping a different trick:
@@ -29,6 +30,7 @@ import http.server
 import io
 import ipaddress
 import json
+import re
 import socket
 import threading
 import time
@@ -106,6 +108,43 @@ class Rebuilder:
 
 
 REBUILDER = Rebuilder()
+
+
+class Presence:
+    """Which catalog pages are open in this computer's browser.
+
+    Each page says hello when it loads and goodbye when it closes or
+    navigates away (site/presence.js). The desktop app quits by itself once
+    every page has been gone for PAGE_CLOSE_GRACE_S (see desktop.py), so
+    closing the catalog closes the app. Plain `dvd-serve` ignores this.
+    Silence alone never counts as closed: browsers pause background tabs.
+    """
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._pages: set[str] = set()
+        self._seen = False
+        self._empty_since: float | None = None
+
+    def hello(self, page: str) -> None:
+        with self._lock:
+            self._pages.add(page)
+            self._seen = True
+            self._empty_since = None
+
+    def bye(self, page: str) -> None:
+        with self._lock:
+            self._pages.discard(page)
+            if self._seen and not self._pages and self._empty_since is None:
+                self._empty_since = time.monotonic()
+
+    def closed_for(self) -> float | None:
+        """Seconds since the last page closed; None while any is open (or none ever was)."""
+        with self._lock:
+            return None if self._empty_since is None else time.monotonic() - self._empty_since
+
+
+PRESENCE = Presence()
 
 
 class SiteHandler(http.server.SimpleHTTPRequestHandler):
@@ -275,6 +314,12 @@ class SiteHandler(http.server.SimpleHTTPRequestHandler):
                 old = collection.remove_disc(str(body.get("upc", "")))
                 REBUILDER.request()
                 self.send_json({"ok": True, "removed": old})
+            elif path in ("/api/hello", "/api/bye"):
+                page = str(body.get("id", ""))
+                if not re.fullmatch(r"[A-Za-z0-9-]{1,64}", page):
+                    raise collection.CollectionError("bad page id")
+                (PRESENCE.hello if path == "/api/hello" else PRESENCE.bye)(page)
+                self.send_json({"ok": True})
             elif path == "/api/samples":
                 collection.set_show_samples(bool(body.get("show")))
                 REBUILDER.request(delay_s=0)

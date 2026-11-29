@@ -171,6 +171,26 @@ def self_test() -> int:
     return 0 if ok else 3
 
 
+def _find_tcl_tk() -> None:
+    """Point tkinter at Python's own Tcl/Tk files when it can't find them.
+
+    Some uv-installed Pythons look for them in a folder that only existed on
+    the machine they were built on ("Can't find a usable init.tcl"). The
+    built app carries its own copies, so this is only for `uv run
+    screening-room`. An explicit TCL_LIBRARY / TK_LIBRARY always wins.
+    """
+    if config.FROZEN:
+        return
+    base = Path(sys.base_prefix)
+    for var, pattern, marker in (("TCL_LIBRARY", "tcl8.*", "init.tcl"), ("TK_LIBRARY", "tk8.*", "tk.tcl")):
+        if var in os.environ:
+            continue
+        # lib/ on Mac and Linux, tcl/ on Windows.
+        found = sorted(p for folder in ("lib", "tcl") for p in (base / folder).glob(pattern) if (p / marker).exists())
+        if found:
+            os.environ[var] = str(found[-1])
+
+
 class ControlWindow:
     """The app's window: where the catalog is, and its buttons."""
 
@@ -182,6 +202,7 @@ class ControlWindow:
         self.stop_server = stop_server
         self.log_q: queue.Queue[str] = queue.Queue()
 
+        _find_tcl_tk()
         self.root = tk.Tk()
         self.root.title(config.APP_NAME)
         self.root.geometry(WINDOW_SIZE)
@@ -207,7 +228,8 @@ class ControlWindow:
 
         tk.Label(frame, justify="left", wraplength=600, text=(
             "To add discs: in the catalog, click \"+ My Collection\" and paste their barcodes. "
-            "The catalog updates by itself. Closing this window stops the catalog.")).pack(
+            "The catalog updates by itself. Closing the catalog in your browser closes this window "
+            "too; Quit stops it straight away.")).pack(
             anchor="w", pady=(10, 6))
         self.log = scrolledtext.ScrolledText(frame, height=10, state="disabled")
         self.log.pack(fill="both", expand=True)
@@ -227,6 +249,12 @@ class ControlWindow:
         # panel started), so it can't be clicked twice.
         idle = server.REBUILDER.status()["state"] == "idle"
         self.rebuild_btn.configure(state="normal" if idle else "disabled")
+        # Closing the catalog in the browser closes the app (the user's choice,
+        # 2026-11-28), but never in the middle of a rebuild.
+        gone = server.PRESENCE.closed_for()
+        if idle and gone is not None and gone >= config.PAGE_CLOSE_GRACE_S:
+            self.quit()
+            return
         self.root.after(LOG_POLL_MS, self.poll_log)
 
     def open_catalog(self) -> None:

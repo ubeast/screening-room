@@ -256,5 +256,9 @@ MATCH_NOT_FILM_WORDS: tuple[str, ...] = (
     "soundtrack", "album", "song", "score", "novel", "book", "video game", "character",
     "franchise", "series", "festival", "studio", "company", "actor", "actress", "director",
 )
+# Desktop app: once no catalog page has been open for this long, the app
+# quits by itself. Long enough for a reload (the page says goodbye, then
+# hello again) not to count as closing.
+PAGE_CLOSE_GRACE_S: float = 10.0
 # Largest JSON body the panel's API accepts (a title search is tiny).
 API_MAX_BODY_BYTES: int = 16 * 1024
