@@ -8,7 +8,7 @@ _Last updated: 2026-11-28. Rewritten at the end of each work session; history go
 
 ## Where things stand (checked 2026-11-28, evening)
 
-- **Public:** https://github.com/ubeast/screening-room (MIT license). Tags `v1.0` and `v1.1`. **Version 1.1** (desktop apps, "+ My Collection", full screen) is pushed and tagged; its GitHub Release is a **draft** holding three downloads that built and passed their self-tests on GitHub (Apple-chip Mac, Intel Mac, Windows). **The user publishes it** after checking. CI passed. Dependabot is on and will open update pull requests.
+- **Public:** https://github.com/ubeast/screening-room (MIT license). Tags `v1.0` and `v1.1`. **Version 1.1** (desktop apps, "+ My Collection", full screen) is pushed and tagged; its GitHub Release was **published by the user on 2026-11-28** and is the latest release: https://github.com/ubeast/screening-room/releases/tag/v1.1, with three downloads that built and passed their self-tests on GitHub (Apple-chip Mac, Intel Mac, Windows). CI passed. Dependabot is on and will open update pull requests.
 - **Checks:** `uv run pytest -q`: 98 passed. `uv run ruff check`: clean. Run both outside the Claude Code sandbox, which blocks `uv`'s cache, the local port the server tests need, and writes to `.git/config`. mypy is not set up.
 - **Git:**
   - `main` tracks `origin/main`. It starts from one clean commit, "Screening Room 1.0", because the old history held the user's own shelf and Gmail address. `main` = `origin/main` = tag `v1.1` (commit `46c88ea`), apart from handoff commits made after it. The `v1.1` tag was moved once, with the user's yes, from the first attempt (`a9a92ca`), whose Mac builds failed (GitHub's macOS Python had no tkinter); the release was still a hidden draft.
@@ -34,9 +34,8 @@ _Last updated: 2026-11-28. Rewritten at the end of each work session; history go
 
 ## Next steps
 
-1. **The user checks the v1.1 draft release and publishes it** (GitHub → Releases → the 1.1 draft →
-   download a zip, try it, then "Publish release"). The Windows and Intel Mac downloads have been
-   checked only by their self-test on GitHub, never opened by a person.
+1. **Windows and Intel Mac downloads** have been checked only by their self-test on GitHub, never
+   opened by a person. If anyone reports a problem, start there.
 2. **The user adds their own discs** with "+ My Collection" and hides the samples.
 3. **Smaller, any time:** the user may want their real name instead of `ubeast` in `LICENSE`.
    Dependabot has open update pull requests (setup-uv, checkout): merge with the user's yes after CI.

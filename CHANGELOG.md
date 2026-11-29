@@ -6,7 +6,7 @@ its version (standard §1, "App versions"). Never rewrite old entries.
 
 ---
 
-## 2026-11-28: version 1.1 tagged; downloads built (draft release)
+## 2026-11-28: version 1.1 released (published by the user)
 
 - `add-barcodes` merged into `main`, pushed, tagged `v1.1` with the user's yes. The first release
   run built Windows but both Mac builds failed their self-test: GitHub's macOS runners' Python
