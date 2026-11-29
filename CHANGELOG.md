@@ -49,6 +49,10 @@ its version (standard §1, "App versions"). Never rewrite old entries.
   (**Exit full screen** while on). To fit it, the view tabs take a second row up to 1899px
   (was 1279px) and the search box shrinks first. Measured in headless Chrome from 390 to 2560px:
   the ⋯ menu was off-screen at several widths (1600, 1366, 1280, 1100, 1024) and now always fits.
+- The samples strip explains itself (the user found the small "Remove samples" link easy to
+  miss): "Your catalog includes 17 sample films", what they are, that nothing is deleted, and a
+  real button, **Hide the 17 sample films** / **Show the sample films again**, which then says
+  the catalog updates in about a minute.
 
 ## 2026-11-28: desktop apps for Mac and Windows, version 1.1.0 (branch `desktop-apps`)
 

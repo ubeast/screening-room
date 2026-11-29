@@ -118,9 +118,20 @@
   function renderBanner() {
     const s = status.samples, b = $("#collBanner");
     b.hidden = !s.count;
+    // Spelled out, with a real button: a small "Remove samples" link was
+    // easy to miss and didn't say what would happen (user, 2026-11-28).
     b.innerHTML = s.shown
-      ? `<span>Sample shelf active (${s.count} classics)</span><button class="coll-link" type="button" data-samples="0">Remove samples</button>`
-      : `<span>Samples hidden</span><button class="coll-link" type="button" data-samples="1">Show them again</button>`;
+      ? `<div class="coll-banner-text">
+           <p class="coll-banner-h">Your catalog includes ${s.count} sample films</p>
+           <p>Public-domain classics, so there's something to look at before you add your own.
+             Hide them to see only your discs. Nothing is deleted: you can bring them back here any time.</p>
+         </div>
+         <button class="coll-btn coll-banner-btn" type="button" data-samples="0">Hide the ${s.count} sample films</button>`
+      : `<div class="coll-banner-text">
+           <p class="coll-banner-h">The ${s.count} sample films are hidden</p>
+           <p>Your catalog shows only your own discs.</p>
+         </div>
+         <button class="coll-btn coll-banner-btn" type="button" data-samples="1">Show the sample films again</button>`;
   }
 
   function renderChecks() {
@@ -398,7 +409,13 @@
     if (t.matches("[data-reload]")) return location.reload();
     if (t.dataset.samples) {
       t.disabled = true;
-      try { await api("/api/samples", { show: t.dataset.samples === "1" }); watchRebuild(); refreshOwn(); }
+      const showing = t.dataset.samples === "1";
+      t.textContent = showing ? "Bringing them back…" : "Hiding them…";
+      try {
+        await api("/api/samples", { show: showing });
+        setStatus(`${showing ? "Bringing back" : "Hiding"} the sample films. The catalog updates in about a minute and this page reloads by itself.`);
+        watchRebuild(); refreshOwn();
+      }
       catch (err) { setStatus(`<span class="coll-err">${esc(err.message)}</span>`); t.disabled = false; }
       return;
     }

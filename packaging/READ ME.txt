@@ -12,8 +12,8 @@ Adding a disc
 -------------
 The easy way: in the catalog, click "+ My Collection" (top right), paste the
 barcodes (the numbers under the barcode on each case), click "Look up &
-match" and confirm each film. The catalog updates by itself. "Remove
-samples" there hides the 17 sample films.
+match" and confirm each film. The catalog updates by itself. "Hide the
+17 sample films" there leaves only your own discs (nothing is deleted).
 
 By hand, if you prefer:
 1. Open data/upcs.txt in a text editor (TextEdit on a Mac: Format > Make

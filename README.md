@@ -117,8 +117,8 @@ the desktop app):
    The free barcode database allows about 6 lookups a minute and 100 a day, so long lists are slow.
 3. The catalog rebuilds in the background a few seconds after your last change (about a
    minute per new film, for its poster and cast), then the page reloads with the new films. **Your discs** lists them, each with **Remove** (and Undo).
-4. **Remove samples** hides the 17 sample films (and **Show them again** brings them back);
-   nothing is deleted.
+4. **Hide the 17 sample films** (in the strip at the top of the panel) leaves only your own
+   discs; **Show the sample films again** brings them back. Nothing is deleted.
 
 The panel writes the same files you would by hand (a line in `data/upcs.txt`, a
 `title`/`year` in `data/overrides.json`), so everything below still works. Only the computer
