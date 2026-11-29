@@ -1,25 +1,26 @@
 # Handoff: dvd-catalog
 
-_Last updated: 2026-11-28. Rewritten at the end of each work session; history goes in git and `CHANGELOG.md`, not here._
+_Last updated: 2026-11-29. Rewritten at the end of each work session; history goes in git and `CHANGELOG.md`, not here._
 
 ## What this is
 
 "Screening Room": turns a list of DVD barcodes into an offline HTML catalog with covers, trailers, trivia, a links graph and printable shelf QR stickers. The README has every feature; `AGENTS.md` has how to run and test it, the locked film page and the naming rules.
 
-## Where things stand (checked 2026-11-28, evening)
+## Where things stand (checked 2026-11-29)
 
-- **Public:** https://github.com/ubeast/screening-room (MIT license). Tags `v1.0` and `v1.1`. **Version 1.1** (desktop apps, "+ My Collection", full screen) is pushed and tagged; its GitHub Release was **published by the user on 2026-11-28** and is the latest release: https://github.com/ubeast/screening-room/releases/tag/v1.1, with three downloads that built and passed their self-tests on GitHub (Apple-chip Mac, Intel Mac, Windows). CI passed. Dependabot is on and will open update pull requests.
-- **Checks:** `uv run pytest -q`: 98 passed. `uv run ruff check`: clean. Run both outside the Claude Code sandbox, which blocks `uv`'s cache, the local port the server tests need, and writes to `.git/config`. mypy is not set up.
+- **Public:** https://github.com/ubeast/screening-room (MIT license). Tags `v1.0` and `v1.1`. **Version 1.1** (desktop apps, "+ My Collection", full screen) is pushed and tagged; its GitHub Release was **published by the user on 2026-11-28** and is the latest release: https://github.com/ubeast/screening-room/releases/tag/v1.1, with three downloads that built and passed their self-tests on GitHub (Apple-chip Mac, Intel Mac, Windows). CI passed. Dependabot has two open pull requests (#1 actions/checkout 7.0.1, #2 setup-uv 10.4.0), both with CI passing.
+- **Checks (2026-11-29):** `uv run pytest -q`: 98 passed. `uv run ruff check src tests packaging demo`: clean. Site scripts parse. Run both outside the Claude Code sandbox, which blocks `uv`'s cache, the local port the server tests need, and writes to `.git/config`. mypy is not set up.
 - **Git:**
-  - `main` tracks `origin/main`. It starts from one clean commit, "Screening Room 1.0", because the old history held the user's own shelf and Gmail address. `main` = `origin/main` = tag `v1.1` (commit `46c88ea`), apart from handoff commits made after it. The `v1.1` tag was moved once, with the user's yes, from the first attempt (`a9a92ca`), whose Mac builds failed (GitHub's macOS Python had no tkinter); the release was still a hidden draft.
+  - `main` tracks `origin/main`. It starts from one clean commit, "Screening Room 1.0", because the old history held the user's own shelf and Gmail address. Tag `v1.1` = commit `46c88ea` (the released code); `main` has notes, the demo-video source and the two planning notes made private on top. **GitHub protects `main`** with the ruleset "Protect main" (no force-push, no deletion), added 2026-11-28 at the user's request; ordinary pushes still work. Push only with the user's yes. The `v1.1` tag was moved once, with the user's yes, from the first attempt (`a9a92ca`), whose Mac builds failed (GitHub's macOS Python had no tkinter); the release was still a hidden draft.
   - **Local-only, never push:** branches `history-before-github` and `mockup-changes`, and tag `v1.0-local`. They hold the old history.
   - This repo's git identity is `ubeast` with GitHub's noreply address (`git config user.email`), so new commits don't expose the Gmail address. Check it before any commit.
 - **The six inspiration pictures** (the old `images/` folder) were moved to the Trash at the user's request on 2026-11-28, the design being finished. They were never in git. Links to them in the local `docs/improvement-ideas.md` no longer work.
 - **QR stickers from a phone:** the user doesn't use them, so `dvd-serve --lan` stays off. The feature stays in the app for other people. Without it, the server is needed only for trailers that play inside the page; everything else works from `site/index.html` opened from disk.
 - **Shelf:** the repository keeps the 17-film public-domain sample shelf. The user's own catalog is in `~/Documents/Screening Room` (outside `~/dev`), reset on 2026-11-28 to the samples only, ready for their discs.
 - **Film page: locked** by the user on 2026-11-28, as in tag `v1.0` (built in commit `6dec5be` of the local-only `history-before-github`; checked 2026-11-28 that nothing on the film page changed since). The rule is in `AGENTS.md`.
-- **Confirmed by the user in a browser (2026-11-28):** everything below. Claude has not seen it in a browser itself (the Chrome extension wasn't connected).
+- **Seen working:** by the user in Safari and the desktop app (2026-11-28), and by Claude in headless Chrome (the Chrome extension wasn't connected).
 - **Ideas and the user's choices:** `docs/improvement-ideas.md` (with `docs/sharing-plan.md`): **local only**, git-ignored since 2026-11-28 at the user's request, so they're on this Mac but not on GitHub (they remain in older public commits). A choice is not a build; this table says what exists.
+- **Screenshots and demo video (private, git-ignored):** 15 screenshots of the sample shelf in `output/screenshots/` (taken by the user), and a 2-minute captioned slideshow video made from them in `output/demo/` (`screening-room-demo.mp4` 147 MB, `-share.mp4` 18 MB). Remake with `uv run --group demo python demo/make_video.py` (source in `demo/`, needs Chrome and Homebrew ffmpeg). No sound. The user hasn't commented on it yet.
 
 | Inspiration picture (not the app; files deleted 2026-11-28) | What came of it in the app |
 |---|---|
@@ -34,12 +35,14 @@ _Last updated: 2026-11-28. Rewritten at the end of each work session; history go
 
 ## Next steps
 
-1. **Windows and Intel Mac downloads** have been checked only by their self-test on GitHub, never
+1. **The user adds their own discs** with "+ My Collection" and hides the samples.
+2. **The user watches the demo video** and says what to change (wording, pace, music). Offered, not
+   asked: put a few screenshots or the 18 MB video on the GitHub README / release page (publishes
+   them: needs the user's yes).
+3. **Windows and Intel Mac downloads** have been checked only by their self-test on GitHub, never
    opened by a person. If anyone reports a problem, start there.
-2. **The user adds their own discs** with "+ My Collection" and hides the samples.
-3. **Smaller, any time:** the user may want their real name instead of `ubeast` in `LICENSE`.
-   Dependabot has open update pull requests (setup-uv, checkout): merge with the user's yes after CI.
-4. User to review the remaining ideas (blank Decision cells in `docs/improvement-ideas.md`).
+4. **Smaller, with the user's yes:** merge the two Dependabot pull requests (CI passes); the user's
+   real name instead of `ubeast` in `LICENSE` if wanted.
 
 ## Desktop apps (Built, in 1.1)
 
@@ -62,8 +65,8 @@ the four-part write check), CHANGELOG.
 - **Checked:** 98 tests; ruff clean. In headless Chrome against a live server on a throwaway copy:
   paste and checks, lookup of a real barcode, "Is this *Mona Lisa* (1986)?", search, add,
   background rebuild and reload with the panel open, remove/undo, hide/show samples, empty shelf,
-  opened-from-disk note. Not yet tried by the user, not tried on a phone with `--lan` (the tests
-  cover the refusal), not tried on Windows.
+  opened-from-disk note. Not tried on a phone with `--lan` (the tests cover the refusal), not tried
+  on Windows.
 - **Different from the plan:** the rebuild doesn't skip streaming for old films (TMDB ids are
   cached, so it's quick anyway). Discs whose barcode UPCitemdb doesn't know are re-asked on every
   rebuild (existing behaviour, about 11 s each). "Ask an AI (copies a question for you)" copies a short

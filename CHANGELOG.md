@@ -6,6 +6,15 @@ its version (standard §1, "App versions"). Never rewrite old entries.
 
 ---
 
+## 2026-11-29: wrap-up of the release day
+
+- GitHub: ruleset "Protect main" (no force-push or deletion of `main`) at the user's request.
+- Demo video: `demo/slideshow.html` + `demo/make_video.py` turn the user's 15 screenshots into a
+  2-minute captioned slideshow (countdown, title, twelve features, ending), output in
+  `output/demo/`. Ruff's async rules are switched off for `demo/` (a one-step-at-a-time script).
+- The six inspiration pictures (`images/`) moved to the Trash at the user's request; two settled
+  questions (compact film page, trivia/print tiles) closed in the handoff.
+
 ## 2026-11-28: planning notes made private
 
 - `docs/improvement-ideas.md` and `docs/sharing-plan.md` taken out of the repository at the

@@ -46,5 +46,10 @@ src = ["src", "tests"]
 # pyupgrade: catches real mistakes without restyling the codebase.
 extend-select = ["I", "B", "UP"]
 
+[tool.ruff.lint.per-file-ignores]
+# The demo recorder runs one step at a time; waiting inside its async code is
+# intended (nothing else would run meanwhile), so the async-blocking rules don't apply.
+"demo/*" = ["ASYNC"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
