@@ -18,7 +18,7 @@ The app isn't signed with a paid Apple or Microsoft certificate yet, so your com
 
 ## Using it
 
-The app opens the catalog in your browser and shows a small window with these buttons: **Open catalog**, **Rebuild catalog**, **Open my films folder** and **Quit**. Closing the window stops the catalog.
+The app opens the catalog in your browser and shows a small window with these buttons: **Open catalog**, **Rebuild catalog**, **Open my films folder** and **Quit**. When you close the catalog in your browser, the app closes itself a few seconds later.
 
 To add your discs, click **+ My Collection** in the catalog, paste their barcodes and confirm each film. The catalog updates by itself. **Remove samples** there hides the sample shelf.
 

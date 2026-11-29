@@ -9,7 +9,7 @@ _Last updated: 2026-11-28. Rewritten at the end of each work session; history go
 ## Where things stand (checked 2026-11-28)
 
 - **Version 1.0 is finished and public:** https://github.com/ubeast/screening-room (MIT license, tag `v1.0`). GitHub's CI (lint, tests, site scripts) passed on the first push. Dependabot is on and will open update pull requests.
-- **Checks:** `uv run pytest -q`: 96 passed on `add-barcodes` (66 on local `main`). `uv run ruff check`: clean. Run both outside the Claude Code sandbox, which blocks `uv`'s cache, the local port the server tests need, and writes to `.git/config`. mypy is not set up.
+- **Checks:** `uv run pytest -q`: 98 passed on `add-barcodes` (66 on local `main`). `uv run ruff check`: clean. Run both outside the Claude Code sandbox, which blocks `uv`'s cache, the local port the server tests need, and writes to `.git/config`. mypy is not set up.
 - **Git:**
   - `main` tracks `origin/main`. It starts from one clean commit, "Screening Room 1.0", because the old history held the user's own shelf and Gmail address. Local `main` is **6 commits ahead** (handoff notes and the desktop apps): push them with the user's yes.
   - **Local-only, never push:** branches `history-before-github` and `mockup-changes`, and tag `v1.0-local`. They hold the old history.
@@ -65,7 +65,7 @@ needs the server, only this computer may change things, nothing OS-specific, 13-
 left alone). What's where: README "Adding a DVD" and "Data files", `server.py`'s docstring (API and
 the four-part write check), CHANGELOG.
 
-- **Checked:** 96 tests; ruff clean. In headless Chrome against a live server on a throwaway copy:
+- **Checked:** 98 tests; ruff clean. In headless Chrome against a live server on a throwaway copy:
   paste and checks, lookup of a real barcode, "Is this *Mona Lisa* (1986)?", search, add,
   background rebuild and reload with the panel open, remove/undo, hide/show samples, empty shelf,
   opened-from-disk note. Not yet tried by the user, not tried on a phone with `--lan` (the tests
@@ -74,6 +74,9 @@ the four-part write check), CHANGELOG.
   cached, so it's quick anyway). Discs whose barcode UPCitemdb doesn't know are re-asked on every
   rebuild (existing behaviour, about 11 s each). "Ask an AI (copies a question for you)" copies a short
   "which film is this?" prompt and opens the search box, rather than the full curation prompt.
+- **The user tried it (2026-11-28)** in the desktop app: added *Mona Lisa* and *Casablanca* ("it works
+  perfectly"). Their feedback led to plainer button names and the app closing itself with the
+  browser tab (they chose that over a Dock icon or keeping the window).
 - **Locked film page:** unchanged (`git diff v1.0` touches only three hooks in `app.js` outside it).
 
 ## Open questions

@@ -245,8 +245,11 @@ Put these in a git-ignored `.env` (copy `.env.example`); real environment variab
 `src/dvd_catalog/desktop.py` is a small launcher window (tkinter, part of Python) that starts
 the same server as `dvd-serve`, opens the browser, and has **Open catalog**, **Rebuild
 catalog** (runs the `dvd-build` pipeline and shows its progress), **Open my films folder**
-and **Quit**. Try it from the repository with `uv run screening-room`; there it uses the
-repository's own `data/` and `site/`.
+and **Quit**. Closing the catalog in the browser closes the app too: each page tells the
+server when it opens and closes (`site/presence.js`), and the app quits once no page has been
+open for 10 seconds (`PAGE_CLOSE_GRACE_S`, long enough for a reload), never mid-rebuild. Try it
+from the repository with `uv run screening-room`; there it uses the repository's own `data/`
+and `site/`.
 
 The built app keeps each person's films in `Documents/Screening Room` (or wherever the
 `SCREENING_ROOM_HOME` environment variable points). The first start copies the sample shelf

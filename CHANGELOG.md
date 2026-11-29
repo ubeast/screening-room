@@ -32,6 +32,11 @@ its version (standard §1, "App versions"). Never rewrite old entries.
   "No, it's a different film", "Ask an AI (copies a question for you)", "Skip this disc for now",
   which can be undone), a line on what to type when searching, and a note that a new film takes
   about a minute to appear.
+- Desktop app closes itself when the catalog is closed in the browser (the user's choice of three):
+  pages say hello/goodbye (`site/presence.js`, also on the print page), the app quits once none
+  has been open for 10 s, never mid-rebuild. Checked with the built app and headless Chrome: a
+  reload kept it running, closing the tab quit it after 10.6 s. `uv run screening-room` now finds
+  Python's Tcl/Tk files ("Can't find a usable init.tcl" before). 98 tests.
 
 ## 2026-11-28: desktop apps for Mac and Windows, version 1.1.0 (branch `desktop-apps`)
 
