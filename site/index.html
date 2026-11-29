@@ -20,7 +20,7 @@
   <!-- "?v=2": browsers had cached older copies of these files before
        dvd-serve began sending "Cache-Control: no-cache". A new URL forces
        one fresh download; after that every load checks for changes. -->
-  <link rel="stylesheet" href="styles.css?v=14">
+  <link rel="stylesheet" href="styles.css?v=17">
   <link rel="stylesheet" href="collection.css?v=2">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23d4a873'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23060608'/%3E%3C/svg%3E">
 </head>
@@ -63,9 +63,10 @@
            so the app can't open the catalog full screen by itself. Hidden
            where the browser can't do it (e.g. iPhone Safari); style, not the
            hidden attribute, because .btn-ghost sets display. -->
-      <button class="btn-ghost icon-only" id="fullscreenBtn" type="button" style="display:none" aria-keyshortcuts="f"
-        aria-label="Full screen" title="Full screen (F)">
+      <button class="btn-ghost" id="fullscreenBtn" type="button" style="display:none" aria-keyshortcuts="f"
+        title="Full screen (F)">
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="fs-enter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fs-exit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" style="display:none"/></svg>
+        <span class="fs-label">Full screen</span><kbd aria-hidden="true">F</kbd>
       </button>
       <!-- "More" menu: things you need now and then (printing, shortcut list). -->
       <div class="menu-wrap">
@@ -255,6 +256,6 @@
   <script src="screensaver.js?v=2"></script>
   <script src="collection.js?v=2"></script>
   <script src="presence.js?v=1"></script>
-  <script src="app.js?v=12"></script>
+  <script src="app.js?v=13"></script>
 </body>
 </html>

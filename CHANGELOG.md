@@ -45,6 +45,10 @@ its version (standard §1, "App versions"). Never rewrite old entries.
   for the catalog to open full screen; browsers only allow that after a click or key press, so
   it's one click instead. Hidden where the browser can't do it. Headless Chrome refuses full
   screen outright, so only the button, key and refusal message were checked there.
+- The user couldn't find the full-screen icon, so it's now a labelled **Full screen** button
+  (**Exit full screen** while on). To fit it, the view tabs take a second row up to 1899px
+  (was 1279px) and the search box shrinks first. Measured in headless Chrome from 390 to 2560px:
+  the ⋯ menu was off-screen at several widths (1600, 1366, 1280, 1100, 1024) and now always fits.
 
 ## 2026-11-28: desktop apps for Mac and Windows, version 1.1.0 (branch `desktop-apps`)
 

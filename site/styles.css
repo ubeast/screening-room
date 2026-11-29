@@ -1361,10 +1361,16 @@ kbd {
   .search { width: 190px; }
   .search:focus-within { width: 220px; }
 }
-@media (max-width: 1279px) and (min-width: 1001px) {
+/* Up to 1899px the view tabs take a second row: with My Collection and Full
+   screen in the top bar, one row only fits on very wide windows, and the
+   ⋯ menu was being pushed off the right edge. */
+@media (max-width: 1899px) and (min-width: 1001px) {
   .topbar { grid-template-columns: auto 1fr; }
   .views { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
   .hero { padding-top: 130px; }
+  /* The search box gives way first, so every button keeps its name. */
+  .top-actions { min-width: 0; }
+  .search, .search:focus-within { width: auto; flex: 1 1 240px; min-width: 120px; max-width: 280px; }
 }
 @media (max-width: 1000px) {
   .topbar { grid-template-columns: auto 1fr; }

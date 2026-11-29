@@ -42,7 +42,7 @@ fixes that.
 
 | Feature | Notes |
 |---|---|
-| **Full screen** | Button in the top bar, or **F**. Browsers don't let a page start full screen by itself, so it takes that one click. **Esc** leaves. |
+| **Full screen** | **Full screen** button in the top bar, or **F**. Browsers don't let a page start full screen by itself, so it takes that one click. **Esc** leaves. |
 | **Now Showing hero** | Rotates through the collection; the film's disc (with its own cover art printed on it) spins out of a 3D keep-case. **Programmed for the moment**: films that suit today lead the rotation, and the kicker says why ("Holiday pick", "Late show", "Released 31 years ago today"). |
 | **Birthdays & anniversaries this week** | One line above the filters, in every view (click it to open the cards): birthdays of the actors and directors in your films, and release anniversaries of the films themselves, in the next 7 days. Each card says which of your films the person is in and their role (a candle burns on today's birthdays). If the week is empty, it shows the next one coming up. |
 | **Ambient re-lighting** | Each film has a palette extracted at build time; hovering or featuring a film smoothly re-tints the whole page. |

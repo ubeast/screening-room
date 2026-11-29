@@ -1219,8 +1219,8 @@
         const on = !!fsElement();
         fsBtn.querySelector(".fs-enter").style.display = on ? "none" : "";
         fsBtn.querySelector(".fs-exit").style.display = on ? "" : "none";
-        fsBtn.setAttribute("aria-label", on ? "Leave full screen" : "Full screen");
-        fsBtn.title = on ? "Leave full screen (F or Esc)" : "Full screen (F)";
+        fsBtn.querySelector(".fs-label").textContent = on ? "Exit full screen" : "Full screen";
+        fsBtn.title = on ? "Exit full screen (F or Esc)" : "Full screen (F)";
       };
       document.addEventListener("fullscreenchange", sync);
       document.addEventListener("webkitfullscreenchange", sync);
