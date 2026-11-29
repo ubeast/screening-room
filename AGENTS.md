@@ -4,7 +4,7 @@ Workspace rules: follow `~/dev/AGENTS.md` (and the standard it points to). This 
 what's specific to this project. Where things stand and what's next: `HANDOFF.md`.
 
 - **What it is:** "Screening Room", a cinematic offline HTML catalog of a DVD shelf, built from UPC barcodes (`data/samples.txt` + your `data/upcs.txt`, titles in `data/overrides.json`). Python pipeline in `src/dvd_catalog/`, static page in `site/`. The "+ My Collection" panel (`site/collection.js`) adds discs through `server.py`'s API; only this computer may write (see its docstring).
-- **Docs:** `README.md` is the public, non-technical page (marketing: tagline, looping clip, screenshots in `docs/media/`); everything technical is in `DEVELOPMENT.md`. Keep it that way.
+- **Docs:** `README.md` is the public, non-technical page for collectors (tagline, looping clip, screenshots in `docs/media/`); everything technical is in `DEVELOPMENT.md`. Keep it that way.
 - **Run:** `uv run dvd-build` (add `--refresh` to re-fetch), then `uv run dvd-serve` (or open `site/index.html`). Desktop launcher: `uv run screening-room`.
 - **Desktop apps:** `uv run --group app python packaging/build.py` builds and self-tests the app for this computer (output in `output/`). Tags `v*` make GitHub build Mac (both chips) + Windows into a draft Release. `DEVELOPMENT.md` "Desktop app" explains the data folder.
 - **Test:** `uv run pytest -q` (98 tests) and `uv run ruff check`. Tests that start a local server (in `test_hardening.py`, `test_desktop.py` and `test_collection.py`): inside the Claude Code sandbox they error with a permission error on bind unless local binding is allowed. That is the sandbox, not a bug.

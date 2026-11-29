@@ -20,6 +20,7 @@ _Last updated: 2026-11-29. Rewritten at the end of each work session; history go
 - **Film page: locked** by the user on 2026-11-28, as in tag `v1.0` (built in commit `6dec5be` of the local-only `history-before-github`; checked 2026-11-28 that nothing on the film page changed since). The rule is in `AGENTS.md`.
 - **Seen working:** by the user in Safari and the desktop app (2026-11-28), and by Claude in headless Chrome (the Chrome extension wasn't connected).
 - **Ideas and the user's choices:** `docs/improvement-ideas.md` (with `docs/sharing-plan.md`): **local only**, git-ignored since 2026-11-28 at the user's request, so they're on this Mac but not on GitHub (they remain in older public commits). A choice is not a build; this table says what exists.
+- **GitHub page (2026-11-29):** `README.md` is the public page for collectors: tagline, a 31-second looping clip of the real app (`docs/media/screening-room.webp`, from `demo/make_loop.py`), six captioned screenshots, adding films, getting it, privacy, credits, "Made by Michael Schertz". All technical content is in `DEVELOPMENT.md`. `LICENSE` names Michael Schertz. Approved by the user before pushing.
 - **Screenshots and demo video (private, git-ignored):** 15 screenshots of the sample shelf in `output/screenshots/` (taken by the user), and a 2-minute captioned slideshow video made from them in `output/demo/` (`screening-room-demo.mp4` 147 MB, `-share.mp4` 18 MB). Remake with `uv run --group demo python demo/make_video.py` (source in `demo/`, needs Chrome and Homebrew ffmpeg). No sound. The user hasn't commented on it yet.
 
 | Inspiration picture (not the app; files deleted 2026-11-28) | What came of it in the app |
@@ -36,9 +37,8 @@ _Last updated: 2026-11-29. Rewritten at the end of each work session; history go
 ## Next steps
 
 1. **The user adds their own discs** with "+ My Collection" and hides the samples.
-2. **The user watches the demo video** and says what to change (wording, pace, music). Offered, not
-   asked: put a few screenshots or the 18 MB video on the GitHub README / release page (publishes
-   them: needs the user's yes).
+2. **The user watches the demo video** (`output/demo/`, private) and says what to change. Known fix:
+   two "private cinema" lines in `demo/slideshow.html` (the app catalogs discs; it doesn't play films).
 3. **Windows and Intel Mac downloads** have been checked only by their self-test on GitHub, never
    opened by a person. If anyone reports a problem, start there.
 4. **Smaller, with the user's yes:** merge the two Dependabot pull requests (CI passes); the user's
