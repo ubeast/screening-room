@@ -29,6 +29,9 @@ packages = ["src/dvd_catalog"]
 app = [
     "pyinstaller>=6.22.3",
 ]
+demo = [
+    "websockets>=17.4",
+]
 dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.6",
