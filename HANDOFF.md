@@ -76,7 +76,8 @@ the four-part write check), CHANGELOG.
   "which film is this?" prompt and opens the search box, rather than the full curation prompt.
 - **The user tried it (2026-11-28)** in the desktop app: added *Mona Lisa* and *Casablanca* ("it works
   perfectly"). Their feedback led to plainer button names and the app closing itself with the
-  browser tab (they chose that over a Dock icon or keeping the window).
+  browser tab (they chose that over a Dock icon or keeping the window). Auto-close confirmed by the user in
+  Safari (closing the tab with its ×); checked by Claude in headless Chrome.
 - **Locked film page:** unchanged (`git diff v1.0` touches only three hooks in `app.js` outside it).
 
 ## Open questions
