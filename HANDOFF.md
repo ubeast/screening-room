@@ -14,14 +14,14 @@ _Last updated: 2026-11-28. Rewritten at the end of each work session; history go
   - `main` tracks `origin/main`. It starts from one clean commit, "Screening Room 1.0", because the old history held the user's own shelf and Gmail address. `main` = `origin/main` = tag `v1.1` (commit `46c88ea`), apart from handoff commits made after it. The `v1.1` tag was moved once, with the user's yes, from the first attempt (`a9a92ca`), whose Mac builds failed (GitHub's macOS Python had no tkinter); the release was still a hidden draft.
   - **Local-only, never push:** branches `history-before-github` and `mockup-changes`, and tag `v1.0-local`. They hold the old history.
   - This repo's git identity is `ubeast` with GitHub's noreply address (`git config user.email`), so new commits don't expose the Gmail address. Check it before any commit.
-- **`images/`** (the six mockup images) is temporary and stays out of git. The user decided it will be deleted once the design is finalized. Ask before deleting it, and fix the links to it in `docs/improvement-ideas.md` then.
+- **The six inspiration pictures** (the old `images/` folder) were moved to the Trash at the user's request on 2026-11-28, the design being finished. They were never in git. Links to them in the local `docs/improvement-ideas.md` no longer work.
 - **QR stickers from a phone:** the user doesn't use them, so `dvd-serve --lan` stays off. The feature stays in the app for other people. Without it, the server is needed only for trailers that play inside the page; everything else works from `site/index.html` opened from disk.
 - **Shelf:** the repository keeps the 17-film public-domain sample shelf. The user's own catalog is in `~/Documents/Screening Room` (outside `~/dev`), reset on 2026-11-28 to the samples only, ready for their discs.
 - **Film page: locked** by the user on 2026-11-28, as in tag `v1.0` (built in commit `6dec5be` of the local-only `history-before-github`; checked 2026-11-28 that nothing on the film page changed since). The rule is in `AGENTS.md`.
 - **Confirmed by the user in a browser (2026-11-28):** everything below. Claude has not seen it in a browser itself (the Chrome extension wasn't connected).
 - **Ideas and the user's choices:** `docs/improvement-ideas.md` (with `docs/sharing-plan.md`): **local only**, git-ignored since 2026-11-28 at the user's request, so they're on this Mac but not on GitHub (they remain in older public commits). A choice is not a build; this table says what exists.
 
-| Mockup image (pictures only, in `images/`) | Built? (on `main`) |
+| Inspiration picture (not the app; files deleted 2026-11-28) | What came of it in the app |
 |---|---|
 | 1. Hero | **Partly:** the shorter top of the main page; birthdays & anniversaries are one closed line above the filters in every view (at the bottom, long views hid them) |
 | 2. Film detail (compact) | **Done:** the built film page came from it; the user locked it as it is (2026-11-28). Nothing more to do |

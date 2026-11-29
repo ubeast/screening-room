@@ -32,7 +32,7 @@ The user locked this on 2026-11-28: the film detail page (opened by clicking a f
 The user asked for this on 2026-11-28: talking about pictures as if they were the app was
 confusing. Use these words in replies and notes.
 
-- **Mockup image N**: a picture in `images/`. It is not the app. Never call it a page or a
+- **Mockup image N** (inspiration picture N): one of six pictures once in `images/` (deleted 2026-11-28). It is not the app. Never call it a page or a
   version.
 - **Built page** / **current version**: what the app really does now. Say which branch if
   it isn't `main`.
