@@ -4,7 +4,7 @@ _Last updated: 2026-11-29. Rewritten at the end of each work session; history go
 
 ## What this is
 
-"Screening Room": turns a list of DVD barcodes into an offline HTML catalog with covers, trailers, trivia, a links graph and printable shelf QR stickers. The README has every feature; `AGENTS.md` has how to run and test it, the locked film page and the naming rules.
+"Screening Room": turns a list of DVD barcodes into an offline HTML catalog with covers, trailers, trivia, a links graph and printable shelf QR stickers. The README is the public page for collectors; `DEVELOPMENT.md` has every feature and all technical detail; `AGENTS.md` has how to run and test it, the locked film page and the naming rules.
 
 ## Where things stand (checked 2026-11-29)
 
@@ -47,7 +47,7 @@ _Last updated: 2026-11-29. Rewritten at the end of each work session; history go
 ## Desktop apps (Built, in 1.1)
 
 - Launcher window (`desktop.py`), data folder `Documents/Screening Room`, PyInstaller packaging
-  (`packaging/`), release workflow (`.github/workflows/release.yml`), version 1.1.0. README
+  (`packaging/`), release workflow (`.github/workflows/release.yml`), version 1.1.0. `DEVELOPMENT.md`
   "Desktop app" has the details. The user tried the Apple-chip build: window, Open catalog and a
   full Rebuild all worked.
 - Changed from the agreed plan: two Mac downloads (Apple chip, Intel), because Pillow has no
@@ -59,7 +59,7 @@ _Last updated: 2026-11-29. Rewritten at the end of each work session; history go
 
 Built as in the approved plan (user decisions of 2026-11-28 kept: samples hidden not deleted, saving
 needs the server, only this computer may change things, nothing OS-specific, 13-digit ticket barcode
-left alone). What's where: README "Adding a DVD" and "Data files", `server.py`'s docstring (API and
+left alone). What's where: `DEVELOPMENT.md` "Adding a DVD" and "Data files", `server.py`'s docstring (API and
 the four-part write check), CHANGELOG.
 
 - **Checked:** 98 tests; ruff clean. In headless Chrome against a live server on a throwaway copy:
