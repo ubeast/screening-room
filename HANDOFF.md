@@ -24,9 +24,9 @@ _Last updated: 2026-11-28. Rewritten at the end of each work session; history go
 | Mockup image (pictures only, in `images/`) | Built? (on `main`) |
 |---|---|
 | 1. Hero | **Partly:** the shorter top of the main page; birthdays & anniversaries are one closed line above the filters in every view (at the bottom, long views hid them) |
-| 2. Film detail (compact) | **Partly:** only the ticket style. The compact layout is not built |
+| 2. Film detail (compact) | **Done:** the built film page came from it; the user locked it as it is (2026-11-28). Nothing more to do |
 | 3. Links | **Not built**, no change wanted. The app already had a Links view |
-| 4. Theater, trivia, stickers | **Not built** as pictured. The features already existed |
+| 4. Theater, trivia, stickers | **Done:** the features already exist (Trivia button, Print); no picture tiles wanted. Nothing more to do |
 | 5. Print booklet | **Not built**, no change wanted. The app already had printing |
 | 6. Add barcodes | **Built** ("+ My Collection", in 1.1); without shelf location and camera, as decided |
 
@@ -79,6 +79,4 @@ the four-part write check), CHANGELOG.
 | Item | Observed | Don't know | How to find out | Options | Who decides |
 |---|---|---|---|---|---|
 | Ticket barcode for 13-digit codes | `upcSVG` in `site/app.js` cuts to 12 digits while printing the full code (not reproduced with a 13-digit disc). A fix touches the locked film page. The user chose 2026-11-28 to leave it until needed | Whether any of your discs has a 13-digit barcode | Check your barcodes when adding them | 1. Fix once a 13-digit disc turns up, after you confirm the page change. 2. Leave | User |
-| Compact film detail (L5, L11) | You liked mockup image 2, then locked the built film page. On hold | Whether the compact layout is dropped for good | Ask the user | 1. Drop it (suggested: you like the page as it is). 2. Keep it on hold | User |
-| Trivia and print picture cards | You like the look in mockup image 4, unsure how to fit it in | Where they go | Ask the user | 1. Two cards below the collection (suggested: covers stay high). 2. Larger visual ⋯ menu. 3. Restyle only the Trivia start screen and print page top | User |
 | `docs/sharing-plan.md` and `docs/improvement-ideas.md` | Unbuilt ideas, now local-only (git-ignored) at the user's request | Whether they belong in `docs/IDEAS.md` / the backlog too | Ask the user | 1. Leave in the project (they are project-specific). 2. Add a line to `IDEAS.md`/backlog pointing at them | User |
