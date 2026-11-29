@@ -110,11 +110,12 @@ the desktop app):
    *Valid UPC*, *Valid EAN*, *Wrong check digit (typo?)*, *Already in your collection* or
    *Not a barcode* as you type.
 2. **Look up & match**: for each barcode the panel asks "Is this *Charade* (1963)?" with the
-   film's picture, director, runtime and genres. **Confirm & Add**, or **No, search for it**
-   (type a title, year optional), **Copy prompt for your AI**, or **Skip**. The free barcode
-   database allows about 6 lookups a minute and 100 a day, so long lists are slow.
-3. The catalog rebuilds in the background a few seconds after your last change, then the
-   page reloads with the new films. **Your discs** lists them, each with **Remove** (and Undo).
+   film's picture, director, runtime and genres. **Yes, add it to my collection**, or **No,
+   it's a different film** (type the title, year optional, then pick one). Below: **Ask an AI
+   (copies a question for you)** for a disc you can't identify, and **Skip this disc for now**.
+   The free barcode database allows about 6 lookups a minute and 100 a day, so long lists are slow.
+3. The catalog rebuilds in the background a few seconds after your last change (about a
+   minute per new film, for its poster and cast), then the page reloads with the new films. **Your discs** lists them, each with **Remove** (and Undo).
 4. **Remove samples** hides the 17 sample films (and **Show them again** brings them back);
    nothing is deleted.
 

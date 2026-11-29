@@ -28,6 +28,10 @@ its version (standard §1, "App versions"). Never rewrite old entries.
 - Desktop window text points to the panel. Version stays 1.1.0 (not released yet). 30 new
   tests (96 in all). Checked in headless Chrome against a live server in a throwaway folder:
   paste, match, search, add, rebuild and reload, remove, hide samples, empty shelf, opened from disk.
+- After the user's first try: plainer answers on each match ("Yes, add it to my collection",
+  "No, it's a different film", "Ask an AI (copies a question for you)", "Skip this disc for now",
+  which can be undone), a line on what to type when searching, and a note that a new film takes
+  about a minute to appear.
 
 ## 2026-11-28: desktop apps for Mac and Windows, version 1.1.0 (branch `desktop-apps`)
 

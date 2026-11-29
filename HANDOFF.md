@@ -72,7 +72,7 @@ the four-part write check), CHANGELOG.
   cover the refusal), not tried on Windows.
 - **Different from the plan:** the rebuild doesn't skip streaming for old films (TMDB ids are
   cached, so it's quick anyway). Discs whose barcode UPCitemdb doesn't know are re-asked on every
-  rebuild (existing behaviour, about 11 s each). "Copy prompt for your AI" copies a short
+  rebuild (existing behaviour, about 11 s each). "Ask an AI (copies a question for you)" copies a short
   "which film is this?" prompt and opens the search box, rather than the full curation prompt.
 - **Locked film page:** unchanged (`git diff v1.0` touches only three hooks in `app.js` outside it).
 

@@ -144,16 +144,17 @@
     const guess = card.guess || {};
     const results = card.results ?? card.candidates.filter((_, i) => i !== card.idx);
     return `
+      <p class="coll-hint">Type the film's title as it's printed on the case. Adding the year helps when there are remakes.</p>
       <form class="coll-search" data-search="${card.upc}">
         <label class="coll-field"><span>Title</span><input name="title" value="${esc(guess.title || "")}" required></label>
         <label class="coll-field coll-year"><span>Year <i>(optional)</i></span><input name="year" inputmode="numeric" pattern="\\d{4}" value="${esc(guess.year || "")}"></label>
-        <button class="coll-btn" type="submit">Search</button>
+        <button class="coll-btn" type="submit">Find film</button>
       </form>
       ${card.searching ? `<p class="coll-hint">Searching…</p>` : ""}
       ${card.searchError ? `<p class="coll-err">${esc(card.searchError)}</p>` : ""}
       ${results.length ? `<ul class="coll-results">${results.slice(0, 5).map((c, i) => `
         <li>${thumb(c)}<div><b>${esc(c.title)}</b> (${c.year})<small>${meta(c)}</small></div>
-          <button class="coll-btn" type="button" data-pick="${card.upc}" data-i="${i}">Pick</button></li>`).join("")}</ul>`
+          <button class="coll-btn" type="button" data-pick="${card.upc}" data-i="${i}">This one</button></li>`).join("")}</ul>`
         : (card.results ? `<p class="coll-hint">No films found. Try a shorter title, or leave out the year.</p>` : "")}`;
   }
 
@@ -162,26 +163,34 @@
     switch (card.state) {
       case "queued": return `${head}<p class="coll-hint">Waiting to look up…</p>`;
       case "looking": return `${head}<p class="coll-hint">Looking up…</p>`;
-      case "added": return `${head}<p class="coll-done">✓ Added <b>${esc(card.film.title)}</b> (${card.film.year})</p>`;
-      case "skipped": return `${head}<p class="coll-dim">Skipped</p>`;
+      case "added": return `${head}<p class="coll-done">✓ Added <b>${esc(card.film.title)}</b> (${card.film.year})</p>
+        <p class="coll-hint">It appears in your catalog in about a minute, while its poster and cast are fetched. This page reloads by itself.</p>`;
+      case "skipped": return `${head}<p class="coll-dim">Skipped: not added.
+        <button class="coll-link" type="button" data-act="unskip" data-upc="${card.upc}">Look at it again</button></p>`;
       case "error": return `${head}<p class="coll-err">${esc(card.error)}</p>
         <div class="coll-actions"><button class="coll-btn" type="button" data-act="retry" data-upc="${card.upc}">Try again</button>
-        <button class="coll-link" type="button" data-act="skip" data-upc="${card.upc}">Skip</button></div>`;
+        <button class="coll-link" type="button" data-act="skip" data-upc="${card.upc}">Skip this disc for now</button></div>`;
     }
     const c = card.candidates[card.idx];
     const ask = c && !card.searchOpen
       ? `<div class="coll-film">${thumb(c)}<div>
            <p class="coll-ask">Is this <em>${esc(c.title)}</em> (${c.year})?</p>
-           <p class="coll-meta">${meta(c)}</p></div></div>`
-      : `<p class="coll-hint">${c ? "Search for the right film:" : card.shop ? "No film found for this name. Search for it:" : "The barcode database doesn't know this disc. Search for the film:"}</p>`;
+           <p class="coll-meta">${meta(c)}</p>
+           <p class="coll-hint coll-compare">Compare the picture and title with the case in your hand.</p></div></div>`
+      : `<p class="coll-ask-sm">${c ? "Which film is it?" : card.shop ? "No film found for this disc. Which film is it?" : "The barcode database doesn't know this disc. Which film is it?"}</p>`;
     return `${head}${ask}
       ${card.searchOpen || !c ? searchForm(card) : ""}
-      <div class="coll-actions">
-        ${c && !card.searchOpen ? `<button class="coll-btn coll-primary" type="button" data-act="add" data-upc="${card.upc}">Confirm &amp; Add</button>
-        <button class="coll-btn" type="button" data-act="search" data-upc="${card.upc}">No, search for it</button>` : ""}
-        <button class="coll-link" type="button" data-act="prompt" data-upc="${card.upc}">Copy prompt for your AI</button>
-        <button class="coll-link" type="button" data-act="skip" data-upc="${card.upc}">Skip</button>
-      </div>`;
+      ${c && !card.searchOpen ? `<div class="coll-actions">
+        <button class="coll-btn coll-primary" type="button" data-act="add" data-upc="${card.upc}">Yes, add it to my collection</button>
+        <button class="coll-btn" type="button" data-act="search" data-upc="${card.upc}">No, it's a different film</button>
+      </div>` : ""}
+      <p class="coll-more">
+        Not sure what film it is?
+        <button class="coll-link" type="button" data-act="prompt" data-upc="${card.upc}"
+          title="Copies a question about this barcode to paste into ChatGPT, Claude or another AI">Ask an AI (copies a question for you)</button>
+        <span aria-hidden="true">·</span>
+        <button class="coll-link" type="button" data-act="skip" data-upc="${card.upc}">Skip this disc for now</button>
+      </p>`;
   }
 
   function renderCards() {
@@ -294,7 +303,7 @@
       + `If you aren't sure, say so rather than guess.`;
     const copied = navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject();
     copied.then(
-      () => toast("Prompt copied. Ask your AI, then search for its answer here."),
+      () => toast("Question copied. Paste it into ChatGPT, Claude or another AI, then type its answer in the title box."),
       () => toast("Couldn't copy. Your browser blocked the clipboard."),
     );
     card.searchOpen = true;
@@ -424,6 +433,7 @@
       case "search": card.searchOpen = true; return renderCards();
       case "prompt": return copyPrompt(card);
       case "skip": card.state = "skipped"; return renderCards();
+      case "unskip": card.state = "ready"; return renderCards();
       case "retry": card.state = "queued"; renderCards(); return lookUpQueue();
     }
   });

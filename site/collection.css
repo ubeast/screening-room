@@ -78,6 +78,10 @@
 .coll-ask em { color: var(--accent); }
 .coll-meta { margin: 0; color: var(--ink-2); font-size: 13.5px; }
 .coll-done { margin: 0; color: #9fd8a6; }
+.coll-compare { margin: 8px 0 0; }
+.coll-ask-sm { margin: 0 0 6px; font: 400 18px/1.3 var(--serif); }
+.coll-more { margin: 12px 0 0; color: var(--ink-3); font-size: 13px; }
+.coll-more .coll-link { font-size: 13px; }
 .coll-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 4px; }
 
 .coll-search { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin: 4px 0 12px; }
