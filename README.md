@@ -4,7 +4,7 @@
 
 <p align="center">
   <img src="docs/media/screening-room.webp" width="900"
-       alt="Screening Room in use: a featured film with its disc spinning out of the case, the wall of covers, the shelf of spines, the film reel and a film page">
+       alt="A tour of Screening Room: a featured film's disc spinning out of its case, the wall of covers, a film page, its trailer playing in the theater, a round of trivia, adding a DVD by typing its barcode, and the printed catalog">
 </p>
 
 <p align="center">

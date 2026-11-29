@@ -299,8 +299,11 @@ uv run --group demo python demo/make_loop.py    # docs/media/screening-room.webp
 uv run --group demo python demo/make_video.py   # output/demo/screening-room-demo.mp4, a 2-minute captioned slideshow
 ```
 
-`make_loop.py` records the real catalog (sample shelf) in real time in headless Chrome and
-saves an animated WebP (loops like a GIF, about an eighth of the size). `make_video.py` draws
+`make_loop.py` records a 31-second tour of the real catalog in real time in headless Chrome:
+the featured film's disc, the wall, a film page, its trailer, a round of trivia, a barcode
+looked up in "+ My Collection" (on a throwaway copy of the sample shelf, never added) and the
+printed catalog. It saves an animated WebP (loops like a GIF, at a fraction of the size) and
+needs an internet connection for the lookup and the trailer. `make_video.py` draws
 `demo/slideshow.html` frame by frame from the screenshots in `output/screenshots/` (git-ignored)
 and encodes an MP4 into `output/demo/` (git-ignored). The README's still pictures are in
 `docs/media/`.
