@@ -13,7 +13,9 @@ What happens on start:
    protections as `dvd-serve`) and opened in the browser, so in-page trailers
    work.
 3. A window offers: open the catalog again, rebuild it after editing the
-   barcode files, open the data folder, quit.
+   barcode files, open the data folder, quit. It starts hidden (Mac: click
+   the Dock icon to show it) or minimised (Windows/Linux), and the app quits
+   by itself once the catalog is closed in the browser.
 
 Why a window at all: an app with no window can't be quit cleanly on a Mac,
 and the rebuild needs somewhere to show its progress. tkinter ships with
@@ -213,6 +215,8 @@ class ControlWindow:
         if sys.platform == "darwin":
             # Cmd+Q and the Dock's Quit should stop the server too.
             self.root.createcommand("::tk::mac::Quit", self.quit)
+            # Clicking the Dock icon (or opening the app again) shows the window.
+            self.root.createcommand("::tk::mac::ReopenApplication", self.show)
 
         frame = tk.Frame(self.root, padx=14, pady=12)
         frame.pack(fill="both", expand=True)
@@ -293,6 +297,24 @@ class ControlWindow:
         self.stop_server()
         self.root.destroy()
 
+    def hide(self) -> None:
+        """Start out of the way: the browser is where people look.
+
+        The user's choice (2026-11-28): no window at all. On a Mac the app
+        stays in the Dock, and clicking it shows the window again. Windows
+        and Linux have no such way back to a hidden window, so there it
+        starts minimised to the taskbar instead.
+        """
+        if sys.platform == "darwin":
+            self.root.withdraw()
+        else:
+            self.root.iconify()
+
+    def show(self) -> None:
+        self.root.deiconify()
+        self.root.lift()
+        self.root.focus_force()
+
     def run(self) -> None:
         sys.stdout = sys.stderr = QueueWriter(self.log_q)  # type: ignore[assignment]  # duck-typed file
         self.poll_log()
@@ -313,6 +335,8 @@ def main() -> None:
     httpd, url = start_server()
     window = ControlWindow(url, httpd.shutdown)
     if not args.no_browser:
+        # Hidden only when the browser opens: otherwise nothing would show at all.
+        window.hide()
         webbrowser.open(url)
     window.run()
 

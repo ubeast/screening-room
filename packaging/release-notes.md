@@ -18,7 +18,7 @@ The app isn't signed with a paid Apple or Microsoft certificate yet, so your com
 
 ## Using it
 
-The app opens the catalog in your browser and shows a small window with these buttons: **Open catalog**, **Rebuild catalog**, **Open my films folder** and **Quit**. When you close the catalog in your browser, the app closes itself a few seconds later.
+The app opens the catalog in your browser; that's all you see. When you close the catalog, the app closes itself a few seconds later. Behind it is a small window with **Open catalog**, **Rebuild catalog**, **Open my films folder** and **Quit**: on a Mac, click Screening Room's icon in the Dock to show it; on Windows it waits minimised in the taskbar.
 
 To add your discs, click **+ My Collection** in the catalog, paste their barcodes and confirm each film. The catalog updates by itself. **Remove samples** there hides the sample shelf.
 

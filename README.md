@@ -242,7 +242,8 @@ Put these in a git-ignored `.env` (copy `.env.example`); real environment variab
 
 ## Desktop app
 
-`src/dvd_catalog/desktop.py` is a small launcher window (tkinter, part of Python) that starts
+`src/dvd_catalog/desktop.py` is a small launcher window, hidden at start (Mac: click the
+Dock icon to show it; Windows and Linux: minimised to the taskbar), (tkinter, part of Python) that starts
 the same server as `dvd-serve`, opens the browser, and has **Open catalog**, **Rebuild
 catalog** (runs the `dvd-build` pipeline and shows its progress), **Open my films folder**
 and **Quit**. Closing the catalog in the browser closes the app too: each page tells the

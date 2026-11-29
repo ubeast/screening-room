@@ -37,6 +37,10 @@ its version (standard §1, "App versions"). Never rewrite old entries.
   has been open for 10 s, never mid-rebuild. Checked with the built app and headless Chrome: a
   reload kept it running, closing the tab quit it after 10.6 s. `uv run screening-room` now finds
   Python's Tcl/Tk files ("Can't find a usable init.tcl" before). 98 tests.
+- The window now starts hidden (the user's choice: "not display at all"): Mac keeps the Dock
+  icon, which shows the window when clicked; Windows/Linux start minimised, since a hidden
+  window there has no way back. The window's log says when catalog pages open and close and
+  when the app will close, to explain (and debug) the self-closing.
 
 ## 2026-11-28: desktop apps for Mac and Windows, version 1.1.0 (branch `desktop-apps`)
 
