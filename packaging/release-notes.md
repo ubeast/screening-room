@@ -1,3 +1,7 @@
+<p align="center"><img src="https://github.com/ubeast/screening-room/raw/main/docs/media/screening-room.webp" width="800" alt="A tour of Screening Room: a featured film's disc, a film page, its trailer, trivia, adding a DVD by barcode and the printed catalog"></p>
+
+*The film collection catalog that feels like going to the movies.*
+
 ## Download
 
 | Your computer | File |
