@@ -308,6 +308,19 @@ needs an internet connection for the lookup and the trailer. `make_video.py` dra
 and encodes an MP4 into `output/demo/` (git-ignored). The README's still pictures are in
 `docs/media/`.
 
+### Social preview image
+
+The picture shown when the GitHub link is shared is `demo/social-preview.html` (1280×640). Render
+it with the project served on a local port, then upload `output/demo/social-preview.png` by hand
+under the repository's **Settings → General → Social preview** (GitHub has no API for it):
+
+```
+python3 -m http.server 8797 --bind 127.0.0.1 &
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
+  --force-device-scale-factor=1 --virtual-time-budget=6000 --window-size=1280,640 \
+  --screenshot="$PWD/output/demo/social-preview.png" http://127.0.0.1:8797/demo/social-preview.html
+```
+
 ## Shelf QR stickers
 
 1. `uv run dvd-serve --lan` and note the "On your phone" address it prints.
