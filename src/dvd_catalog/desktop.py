@@ -201,6 +201,9 @@ class ControlWindow:
         self.url = url
         self.stop_server = stop_server
         self.log_q: queue.Queue[str] = queue.Queue()
+        # Last open-page count shown in the log, so each change is reported once.
+        self.pages_shown = 0
+        self.closing_shown = False
 
         _find_tcl_tk()
         self.root = tk.Tk()
@@ -251,7 +254,22 @@ class ControlWindow:
         self.rebuild_btn.configure(state="normal" if idle else "disabled")
         # Closing the catalog in the browser closes the app (the user's choice,
         # 2026-11-28), but never in the middle of a rebuild.
+        # Say what the app sees, so the self-closing is never a mystery.
+        pages = server.PRESENCE.open_pages()
+        if pages != self.pages_shown:
+            if pages > self.pages_shown:
+                self.append(f"Catalog page opened in your browser ({pages} open).\n")
+            elif pages:
+                self.append(f"A catalog page was closed ({pages} still open).\n")
+            self.pages_shown = pages
+            self.closing_shown = False
         gone = server.PRESENCE.closed_for()
+        if gone is not None and not pages and not self.closing_shown:
+            wait = round(config.PAGE_CLOSE_GRACE_S)
+            self.append(f"Catalog closed in your browser. Closing in {wait} seconds "
+                        "(open the catalog again to keep it running).\n"
+                        if idle else "Catalog closed in your browser. Closing once the rebuild is done.\n")
+            self.closing_shown = True
         if idle and gone is not None and gone >= config.PAGE_CLOSE_GRACE_S:
             self.quit()
             return

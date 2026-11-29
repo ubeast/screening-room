@@ -138,6 +138,10 @@ class Presence:
             if self._seen and not self._pages and self._empty_since is None:
                 self._empty_since = time.monotonic()
 
+    def open_pages(self) -> int:
+        with self._lock:
+            return len(self._pages)
+
     def closed_for(self) -> float | None:
         """Seconds since the last page closed; None while any is open (or none ever was)."""
         with self._lock:
