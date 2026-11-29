@@ -74,7 +74,21 @@ def zip_app(target: Path, version: str) -> Path:
     return dest
 
 
+def check_tkinter() -> None:
+    """Stop early if this Python has no tkinter: the app's window needs it.
+
+    Some Pythons (e.g. the one on GitHub's macOS runners) leave it out. uv's
+    own builds include it: set UV_PYTHON_PREFERENCE=only-managed.
+    """
+    try:
+        import tkinter  # noqa: F401
+    except ImportError:
+        sys.exit(f"This Python ({sys.executable}) has no tkinter, which the app's window needs.\n"
+                 "Use uv's own Python: UV_PYTHON_PREFERENCE=only-managed uv run --group app python packaging/build.py")
+
+
 def main() -> None:
+    check_tkinter()
     version = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
     make_icon(OUTPUT / "icon.png")
     subprocess.run(

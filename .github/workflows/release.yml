@@ -19,6 +19,12 @@ on:
 permissions:
   contents: read
 
+# Always build with uv's own Python, never the runner's: GitHub's macOS
+# runners ship a Python without tkinter (the app's window), and the Mac
+# builds of v1.1 failed their self-test because of it.
+env:
+  UV_PYTHON_PREFERENCE: only-managed
+
 jobs:
   draft-release:
     if: startsWith(github.ref, 'refs/tags/')
