@@ -6,6 +6,12 @@ its version (standard §1, "App versions"). Never rewrite old entries.
 
 ---
 
+## 2026-11-28: planning notes made private
+
+- `docs/improvement-ideas.md` and `docs/sharing-plan.md` taken out of the repository at the
+  user's request; they stay on this Mac, git-ignored. The README's "Future plans" link to them
+  is gone. They remain visible in older commits on GitHub.
+
 ## 2026-11-28: version 1.1 released (published by the user)
 
 - `add-barcodes` merged into `main`, pushed, tagged `v1.1` with the user's yes. The first release

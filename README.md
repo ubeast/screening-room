@@ -323,10 +323,6 @@ If you host the `site/` folder somewhere else, enter that URL instead.
 | `fonts/` | Fraunces, Inter, JetBrains Mono (variable woff2, Latin subset) with their SIL Open Font License files. |
 | `vendor/qrcode.js` | QR encoder by Kazuhiko Arase, MIT license (from the `qrcode-generator` npm package, v2.0.4). |
 
-## Future plans
-
-- [Sharing the app with other people](docs/sharing-plan.md): the "My Collection" page and the desktop apps are built; the notes there cover what's left.
-
 ## Notes
 
 - **Cast** comes from Wikidata (live-action `P161` and voice `P725`, with the

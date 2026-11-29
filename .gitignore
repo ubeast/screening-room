@@ -13,3 +13,7 @@ data/library.json
 
 # Desktop app builds (packaging/build.py)
 output/
+
+# Private planning notes: kept on this Mac, not published (the user's choice, 2026-11-28)
+docs/improvement-ideas.md
+docs/sharing-plan.md

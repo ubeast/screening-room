@@ -24,7 +24,7 @@ The user locked this on 2026-11-28: the film detail page (opened by clicking a f
 - **Indirect:** code and styles shared with other screens (`titleHTML`, `caseHTML`, `.kicker`,
   `.title-pre`, `.meta`, `.badge`, `.btn`, `.case-stage`, `.disc`), and build changes that
   alter the synopsis, cast or credits text.
-- **Known ideas that would change it** (`docs/improvement-ideas.md`): L5, L6, L11, C7, P4, and
+- **Known ideas that would change it** (`docs/improvement-ideas.md`, local only): L5, L6, L11, C7, P4, and
   the 13-digit ticket barcode fix.
 
 ## Naming: say what is built and what isn't
