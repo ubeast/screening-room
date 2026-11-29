@@ -6,6 +6,16 @@ its version (standard §1, "App versions"). Never rewrite old entries.
 
 ---
 
+## 2026-11-28: version 1.1 tagged; downloads built (draft release)
+
+- `add-barcodes` merged into `main`, pushed, tagged `v1.1` with the user's yes. The first release
+  run built Windows but both Mac builds failed their self-test: GitHub's macOS runners' Python
+  has no tkinter and uv chose it. Fixed by `UV_PYTHON_PREFERENCE=only-managed` in the workflow
+  (and a clear early stop in `build.py`); with the user's yes the tag was moved onto the fix while
+  the release was still a draft. Second run: all three downloads built and passed.
+- The user's own catalog (`~/Documents/Screening Room`) reset at their request: test discs
+  removed, samples shown.
+
 ## 2026-11-28: "+ My Collection", the add-barcodes screen (branch `add-barcodes`)
 
 - New panel (`site/collection.js`, `site/collection.css`, `#collection`): paste barcodes, each
