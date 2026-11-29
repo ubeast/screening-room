@@ -41,6 +41,10 @@ its version (standard §1, "App versions"). Never rewrite old entries.
   icon, which shows the window when clicked; Windows/Linux start minimised, since a hidden
   window there has no way back. The window's log says when catalog pages open and close and
   when the app will close, to explain (and debug) the self-closing.
+- Full screen: a button in the top bar and the F key (also in the shortcuts list). The user asked
+  for the catalog to open full screen; browsers only allow that after a click or key press, so
+  it's one click instead. Hidden where the browser can't do it. Headless Chrome refuses full
+  screen outright, so only the button, key and refusal message were checked there.
 
 ## 2026-11-28: desktop apps for Mac and Windows, version 1.1.0 (branch `desktop-apps`)
 

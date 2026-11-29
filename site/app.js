@@ -200,6 +200,20 @@
   const ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
   const ICON_INFO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2zm0-8h-2V7h2z"/></svg>';
 
+  // ------------------------------------------------------- full screen --
+  // The whole page, not just a video. Safari before 16.4 only has the
+  // webkit-prefixed names. The browser's own Esc also leaves full screen.
+  const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const fsEnabled = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  function toggleFullscreen() {
+    if (!fsEnabled()) return;
+    const root = document.documentElement;
+    const req = fsElement()
+      ? (document.exitFullscreen || document.webkitExitFullscreen).call(document)
+      : (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+    Promise.resolve(req).catch(() => toast("This browser didn't allow full screen."));
+  }
+
   function toast(msg, ms = 3200) {
     const t = $("#toast");
     t.innerHTML = msg; t.classList.add("show");
@@ -1196,6 +1210,21 @@
 
   // ---------------------------------------- keyboard, routing, events, boot --
   function wire() {
+    const fsBtn = $("#fullscreenBtn");
+    if (fsEnabled()) {
+      fsBtn.style.display = "";
+      fsBtn.addEventListener("click", toggleFullscreen);
+      // Swap the icon and label to match, however full screen was entered or left.
+      const sync = () => {
+        const on = !!fsElement();
+        fsBtn.querySelector(".fs-enter").style.display = on ? "none" : "";
+        fsBtn.querySelector(".fs-exit").style.display = on ? "" : "none";
+        fsBtn.setAttribute("aria-label", on ? "Leave full screen" : "Full screen");
+        fsBtn.title = on ? "Leave full screen (F or Esc)" : "Full screen (F)";
+      };
+      document.addEventListener("fullscreenchange", sync);
+      document.addEventListener("webkitfullscreenchange", sync);
+    }
     document.addEventListener("click", (e) => {
       const play = e.target.closest("[data-play]");
       if (play) { e.preventDefault(); playTrailer(play.dataset.play); return; }
@@ -1284,6 +1313,7 @@
       if (e.key === "/") { e.preventDefault(); $("#search").focus(); return; }
       if (shortcutsOpen()) return;
       if (e.key === "?") { openShortcuts(); return; }
+      if (e.key.toLowerCase() === "f") { toggleFullscreen(); return; }
       if (!$("#theater").hidden || !$("#drawer").hidden || MODS.trivia?.isOpen() || MODS.collection?.isOpen()) return;
       if (detailUpc) {
         if (e.key === "ArrowRight") stepDetail(1);

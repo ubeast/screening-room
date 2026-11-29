@@ -59,6 +59,14 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.3"/><circle cx="15.5" cy="15.5" r="1.3"/><circle cx="15.5" cy="8.5" r="1.3"/><circle cx="8.5" cy="15.5" r="1.3"/><circle cx="12" cy="12" r="1.3"/></svg>
         <span>Surprise me</span><kbd aria-hidden="true">R</kbd>
       </button>
+      <!-- Full screen (F). Browsers only allow it after a click or key press,
+           so the app can't open the catalog full screen by itself. Hidden
+           where the browser can't do it (e.g. iPhone Safari); style, not the
+           hidden attribute, because .btn-ghost sets display. -->
+      <button class="btn-ghost icon-only" id="fullscreenBtn" type="button" style="display:none" aria-keyshortcuts="f"
+        aria-label="Full screen" title="Full screen (F)">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="fs-enter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fs-exit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" style="display:none"/></svg>
+      </button>
       <!-- "More" menu: things you need now and then (printing, shortcut list). -->
       <div class="menu-wrap">
         <button class="btn-ghost icon-only" id="moreBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="moreMenu" aria-label="More options" title="More options">
@@ -189,6 +197,7 @@
             <div><dt><kbd>1</kbd>–<kbd>6</kbd></dt><dd>Wall, Shelf, Reel, List, Cast, Links</dd></div>
             <div><dt><kbd>R</kbd></dt><dd>Surprise me</dd></div>
             <div><dt><kbd>G</kbd></dt><dd>Trivia</dd></div>
+            <div><dt><kbd>F</kbd></dt><dd>Full screen on / off</dd></div>
             <div><dt><kbd>?</kbd></dt><dd>This list</dd></div>
             <div><dt><kbd>Esc</kbd></dt><dd>Close whatever is open</dd></div>
           </dl>
@@ -246,6 +255,6 @@
   <script src="screensaver.js?v=2"></script>
   <script src="collection.js?v=2"></script>
   <script src="presence.js?v=1"></script>
-  <script src="app.js?v=11"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>
