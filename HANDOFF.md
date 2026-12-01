@@ -39,6 +39,7 @@ _Last updated: 2026-11-30. Rewritten at the end of each work session; history go
 ## Next steps
 
 0. **Finish the rename:** if the folder is still `dvd-catalog`, the user runs the move commands (folder, `~/.claude/projects/…` chats and memory, `rm -rf .venv && uv sync`, `dev index && dev projects && dev hub`). Then push the unpushed commits, with the user's yes.
+0b. **A dated task (due by Sunday 2026-12-06)** is in the local, git-ignored `docs/sharing-plan.md`, under "To do". Read it at the start of the next session.
 1. **The user adds their own discs** with "+ My Collection" and hides the samples (when they want to).
 2. **The user watches the demo video** (`output/demo/`, private) and says what to change. Known fix:
    two "private cinema" lines in `demo/slideshow.html` (the app catalogs discs; it doesn't play films).
