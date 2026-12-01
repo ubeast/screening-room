@@ -5,7 +5,7 @@ import io
 import pytest
 from PIL import Image
 
-from dvd_catalog import config, edition, posters, streaming
+from screening_room import config, edition, posters, streaming
 
 
 @pytest.mark.parametrize("size", [(500, 900), (500, 700), (700, 500), (600, 700)])

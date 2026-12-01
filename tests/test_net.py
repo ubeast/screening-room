@@ -5,7 +5,7 @@ from collections.abc import Callable
 import httpx
 import pytest
 
-from dvd_catalog import net
+from screening_room import net
 
 MakeClient = Callable[[Callable[[httpx.Request], httpx.Response]], httpx.Client]
 

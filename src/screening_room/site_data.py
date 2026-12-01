@@ -14,7 +14,7 @@ finish, so running either one alone still leaves the site up to date.
 import json
 from typing import Any
 
-from dvd_catalog import config, files
+from screening_room import config, files
 
 # Fields posters.py contributes to each film on the page.
 COVER_FIELDS: tuple[str, ...] = ("poster", "palette", "cover_source")

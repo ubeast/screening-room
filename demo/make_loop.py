@@ -144,7 +144,7 @@ def start_server() -> http.server.ThreadingHTTPServer:
     """The app's own server (so "+ My Collection" works) on a throwaway copy of the sample shelf."""
     os.environ[HOME_ENV_VAR] = tempfile.mkdtemp(prefix="sr-loop-")
     sys.path.insert(0, str(ROOT / "src"))
-    from dvd_catalog import config, desktop, server  # imported after HOME is set: config reads it
+    from screening_room import config, desktop, server  # imported after HOME is set: config reads it
 
     desktop.prepare_home(config.BUNDLE_ROOT, config.PROJECT_ROOT)
     httpd = server.make_server("127.0.0.1", HTTP_PORT, frozenset(config.SERVE_LOCAL_NAMES), log_requests=False)

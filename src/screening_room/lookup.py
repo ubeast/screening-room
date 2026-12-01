@@ -13,7 +13,7 @@ from typing import Any
 
 import httpx
 
-from dvd_catalog import config, files, net
+from screening_room import config, files, net
 
 # UPC-A is 12 digits; EAN-13 (13) shows up on imported discs.
 UPC_PATTERN = re.compile(r"\d{12,13}")
@@ -67,7 +67,7 @@ def load_upcs() -> list[str]:
     Every step reads this, so the wall, Links, Trivia and Print all agree on
     what's in the collection.
     """
-    from dvd_catalog import collection  # here, not at the top: collection imports this module
+    from screening_room import collection  # here, not at the top: collection imports this module
 
     seen: set[str] = set()
     samples = read_codes(config.SAMPLES_FILE, seen) if collection.read_library()["show_samples"] else []

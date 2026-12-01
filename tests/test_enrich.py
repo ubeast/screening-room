@@ -5,7 +5,7 @@ from typing import Any
 
 import httpx
 
-from dvd_catalog import enrich
+from screening_room import enrich
 
 MakeClient = Callable[[Callable[[httpx.Request], httpx.Response]], httpx.Client]
 

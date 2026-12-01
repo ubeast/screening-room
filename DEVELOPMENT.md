@@ -220,7 +220,7 @@ changes weekly. The page shows the date it was checked. Without a key it is
 skipped and the streaming features stay hidden.
 
 All Python settings (paths, sizes, ratios, rate limits, port, region) live in
-`src/dvd_catalog/config.py`; page settings (timings, seasons, dayparts, trivia
+`src/screening_room/config.py`; page settings (timings, seasons, dayparts, trivia
 length) in the `SETTINGS` block at the top of `site/app.js`.
 
 `site/catalog.js` is a JS global rather than JSON so the page works from
@@ -233,13 +233,15 @@ Put these in a git-ignored `.env` (copy `.env.example`); real environment variab
 | Variable | Default | Why |
 |---|---|---|
 | `TMDB_API_KEY` | *(none)* | Enables step 5. Free at <https://www.themoviedb.org/settings/api>; the v3 "API Key" or v4 "Read Access Token" both work. |
-| `DVD_CATALOG_REGION` | `US` | Country for streaming availability. |
-| `DVD_CATALOG_USER_AGENT` | generic | Wikimedia rejects requests without a descriptive UA containing a URL. Put your own contact URL here if you run this a lot. |
-| `DVD_CATALOG_PORT` | `8765` | Port for `dvd-serve`. |
+| `SCREENING_ROOM_REGION` | `US` | Country for streaming availability. |
+| `SCREENING_ROOM_USER_AGENT` | generic | Wikimedia rejects requests without a descriptive UA containing a URL. Put your own contact URL here if you run this a lot. |
+| `SCREENING_ROOM_PORT` | `8765` | Port for `dvd-serve`. |
+
+The project was called dvd-catalog until 2026-11-30. The old `DVD_CATALOG_*` names still work when the new name isn't set, so an older `.env` needs no change.
 
 ## Desktop app
 
-`src/dvd_catalog/desktop.py` is a small launcher window, hidden at start (Mac: click the
+`src/screening_room/desktop.py` is a small launcher window, hidden at start (Mac: click the
 Dock icon to show it; Windows and Linux: minimised to the taskbar), (tkinter, part of Python) that starts
 the same server as `dvd-serve`, opens the browser, and has **Open catalog**, **Rebuild
 catalog** (runs the `dvd-build` pipeline and shows its progress), **Open my films folder**

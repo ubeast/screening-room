@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-from dvd_catalog import lookup, people, posters, site_data
+from screening_room import lookup, people, posters, site_data
 
 
 def test_load_upcs_skips_comments_typos_and_duplicates(data_dir: Path) -> None:

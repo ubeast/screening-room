@@ -17,7 +17,7 @@ import re
 import threading
 from typing import Any
 
-from dvd_catalog import config, files, lookup
+from screening_room import config, files, lookup
 
 # One writer at a time: two quick "Confirm & Add" clicks must not both read
 # upcs.txt, each add a line, and the second save drop the first one's line.

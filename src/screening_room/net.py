@@ -24,7 +24,7 @@ from typing import Any
 
 import httpx
 
-from dvd_catalog import config
+from screening_room import config
 
 
 class FetchError(RuntimeError):

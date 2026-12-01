@@ -2,7 +2,7 @@
 
 import argparse
 
-from dvd_catalog import config, enrich, lookup, people, posters, streaming
+from screening_room import config, enrich, lookup, people, posters, streaming
 
 
 def run_pipeline(refresh: bool = False) -> None:

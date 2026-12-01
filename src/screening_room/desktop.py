@@ -37,7 +37,7 @@ import webbrowser
 from collections.abc import Callable
 from pathlib import Path
 
-from dvd_catalog import config, server
+from screening_room import config, server
 
 # Pages and pictures the build writes into site/. They belong to the person's
 # own shelf, so an app update must never overwrite them; the app's copies
@@ -159,7 +159,7 @@ def self_test() -> int:
 
     import PIL.Image  # noqa: F401  # the rebuild needs these; make sure they're bundled
 
-    from dvd_catalog import enrich, lookup, people, posters, streaming  # noqa: F401
+    from screening_room import enrich, lookup, people, posters, streaming  # noqa: F401
 
     prepare_home(config.BUNDLE_ROOT, config.PROJECT_ROOT)
     if not (config.SITE_DIR / "index.html").exists() or not config.SITE_DATA_FILE.exists():

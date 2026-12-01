@@ -31,7 +31,7 @@ from urllib.parse import urlsplit
 import httpx
 from PIL import Image, ImageChops
 
-from dvd_catalog import config, files, net, site_data
+from screening_room import config, files, net, site_data
 
 Rgb = tuple[int, int, int]
 

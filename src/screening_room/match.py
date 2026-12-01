@@ -19,7 +19,7 @@ from typing import Any
 
 import httpx
 
-from dvd_catalog import config, edition, enrich, files, lookup, net
+from screening_room import config, edition, enrich, files, lookup, net
 
 Candidate = dict[str, Any]
 

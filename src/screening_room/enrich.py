@@ -29,8 +29,8 @@ from urllib.parse import quote
 
 import httpx
 
-from dvd_catalog import config, edition, files, net, site_data
-from dvd_catalog.lookup import load_upcs
+from screening_room import config, edition, files, net, site_data
+from screening_room.lookup import load_upcs
 
 Movie = dict[str, Any]
 

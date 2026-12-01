@@ -28,10 +28,10 @@ from urllib.parse import quote
 import httpx
 from PIL import Image, ImageOps
 
-from dvd_catalog import config, files, net
-from dvd_catalog.enrich import is_qid
-from dvd_catalog.net import get_json
-from dvd_catalog.posters import decode_image, jpeg_bytes
+from screening_room import config, files, net
+from screening_room.enrich import is_qid
+from screening_room.net import get_json
+from screening_room.posters import decode_image, jpeg_bytes
 
 Person = dict[str, Any]
 

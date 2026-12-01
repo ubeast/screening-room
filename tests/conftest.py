@@ -6,7 +6,7 @@ from pathlib import Path
 import httpx
 import pytest
 
-from dvd_catalog import config
+from screening_room import config
 
 Handler = Callable[[httpx.Request], httpx.Response]
 

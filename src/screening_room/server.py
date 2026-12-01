@@ -41,7 +41,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import httpx
 
-from dvd_catalog import cli, collection, config, match, net
+from screening_room import cli, collection, config, match, net
 
 # Host names that mean "this computer" (no port). LAN names never count.
 LOOPBACK_NAMES: frozenset[str] = frozenset({"localhost", "127.0.0.1", "::1"})

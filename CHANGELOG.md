@@ -1,10 +1,21 @@
-# Changelog: dvd-catalog
+# Changelog: screening-room
 
 What changed in this project and why, newest first. Add a dated entry at the end of each work
 session that changed something. A Mac app build or an artifact publish also gets a line with
 its version (standard §1, "App versions"). Never rewrite old entries.
 
 ---
+
+## 2026-11-30: one name, Screening Room
+
+- The project had two names (folder `dvd-catalog`, GitHub repo `screening-room`), which was
+  confusing. Now everything is `screening-room`: the package (`pyproject.toml`), the code folder
+  `src/screening_room/`, and the optional settings `SCREENING_ROOM_PORT`/`_REGION`/`_USER_AGENT`.
+  The old `DVD_CATALOG_*` settings still work, so an older `.env` needs no change (4 new tests).
+- The Wikimedia User-Agent now says `ScreeningRoom/1.1`.
+- The `dvd-*` commands keep their names: they describe what they do.
+- The folder itself (`~/dev/projects/active/dvd-catalog` → `screening-room`) is moved by the
+  user after this session, together with Claude Code's chats and memory for the project.
 
 ## 2026-11-30: branch cleanup
 

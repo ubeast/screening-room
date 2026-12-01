@@ -34,7 +34,7 @@ from typing import Any
 
 import httpx
 
-from dvd_catalog import config, files, net
+from screening_room import config, files, net
 
 Provider = dict[str, Any]
 BUCKETS: tuple[str, ...] = ("free", "ads", "library", "subscription", "rent", "buy")

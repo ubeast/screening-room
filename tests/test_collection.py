@@ -14,8 +14,8 @@ from typing import Any
 import httpx
 import pytest
 
-from dvd_catalog import collection, config, lookup, match
-from dvd_catalog import server as dev_server
+from screening_room import collection, config, lookup, match
+from screening_room import server as dev_server
 
 SAMPLE = "025192117404"   # Charade, in the sample shelf
 MINE = "012345678905"     # a valid UPC-A that isn't a sample

@@ -1,4 +1,4 @@
-"""Central settings for the DVD catalog pipeline.
+"""Central settings for the Screening Room pipeline.
 
 Everything tunable lives here so the lookup/enrich/build scripts stay free of
 magic values. Paths are resolved relative to PROJECT_ROOT: the repository
@@ -18,6 +18,16 @@ BUNDLE_ROOT: Path = Path(getattr(sys, "_MEIPASS", "")) if FROZEN else Path(__fil
 # Environment variable that moves the data folder (tests, or a person who
 # keeps their catalog somewhere other than Documents).
 HOME_ENV_VAR: str = "SCREENING_ROOM_HOME"
+# Prefix of the optional settings below (SCREENING_ROOM_PORT etc.). The project
+# was called dvd-catalog until 2026-11-30, so the old DVD_CATALOG_* names are
+# still read when the new one isn't set: an older .env keeps working.
+ENV_PREFIX: str = "SCREENING_ROOM_"
+OLD_ENV_PREFIX: str = "DVD_CATALOG_"
+
+
+def _setting(name: str, default: str) -> str:
+    """Read an optional SCREENING_ROOM_<name> setting, falling back to DVD_CATALOG_<name>."""
+    return os.environ.get(ENV_PREFIX + name) or os.environ.get(OLD_ENV_PREFIX + name) or default
 
 
 def _project_root() -> Path:
@@ -123,7 +133,7 @@ BROWSER_UA: str = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)"
 # `uv run dvd-serve` — YouTube embeds refuse to play from file:// pages
 # (no Referer -> "Error 153"), so trailers need the site served over http.
 SERVE_HOST: str = "127.0.0.1"
-SERVE_PORT: int = int(os.environ.get("DVD_CATALOG_PORT", "8765"))
+SERVE_PORT: int = int(_setting("PORT", "8765"))
 # `dvd-serve --lan` binds every interface so phones on the same Wi-Fi can
 # open the catalog (that's what the printed shelf QR stickers point at).
 SERVE_LAN_HOST: str = "0.0.0.0"
@@ -192,11 +202,11 @@ PORTRAIT_FETCH_W: int = 500      # a Wikimedia "standard" thumb width (others ge
 PORTRAIT_SIZE: tuple[int, int] = (400, 500)   # 4:5 card portrait
 PORTRAIT_JPEG_QUALITY: int = 84
 # Wikimedia rejects User-Agents without a contact URL (403 "robot policy").
-# Set DVD_CATALOG_USER_AGENT to include your own site/email if you like; the
+# Set SCREENING_ROOM_USER_AGENT to include your own site/email if you like; the
 # default is generic so no personal details leave your machine.
-USER_AGENT: str = os.environ.get(
-    "DVD_CATALOG_USER_AGENT",
-    "DvdCatalog/1.1 (personal home-media catalog; https://www.mediawiki.org/wiki/API:Etiquette) python-httpx",
+USER_AGENT: str = _setting(
+    "USER_AGENT",
+    "ScreeningRoom/1.1 (personal home-media catalog; https://www.mediawiki.org/wiki/API:Etiquette) python-httpx",
 )
 
 # Release dates: Wikidata lists many (festival premieres, each country).
@@ -211,7 +221,7 @@ RELEASE_COUNTRY_QID: str = "Q30"   # United States of America
 TMDB_API_KEY: str = os.environ.get("TMDB_API_KEY", "")
 TMDB_API_URL: str = "https://api.themoviedb.org/3"
 TMDB_LOGO_URL: str = "https://image.tmdb.org/t/p/w92"
-STREAMING_REGION: str = os.environ.get("DVD_CATALOG_REGION", "US")
+STREAMING_REGION: str = _setting("REGION", "US")
 STREAMING_DATA_FILE: Path = SITE_DIR / "streaming.js"
 TMDB_ID_CACHE_FILE: Path = DATA_DIR / "tmdb_ids.json"   # upc -> TMDB id
 PROVIDER_LOGO_DIR: Path = SITE_DIR / "providers"

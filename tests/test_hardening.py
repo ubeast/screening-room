@@ -14,8 +14,8 @@ import httpx
 import pytest
 from PIL import Image
 
-from dvd_catalog import config, enrich, files, lookup, net, people, posters
-from dvd_catalog import server as dev_server
+from screening_room import config, enrich, files, lookup, net, people, posters
+from screening_room import server as dev_server
 
 MakeClient = Callable[[Callable[[httpx.Request], httpx.Response]], httpx.Client]
 

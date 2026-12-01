@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from dvd_catalog import config, desktop, server
+from screening_room import config, desktop, server
 
 
 def make_bundle(root: Path) -> Path:
