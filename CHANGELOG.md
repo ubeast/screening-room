@@ -6,6 +6,15 @@ its version (standard §1, "App versions"). Never rewrite old entries.
 
 ---
 
+## 2026-11-30: branch cleanup
+
+- Deleted the GitHub branch left over from Dependabot's merged PR #2, and turned on GitHub's
+  "Automatically delete head branches" so merged branches don't pile up.
+- Deleted the local `mockup-changes` branch: it was merged on 2026-11-28 and all its commits are
+  in `history-before-github`. Git called it "not merged" only because `main` has a fresh history.
+- `git fetch --prune` removed the local-only tag `v1.0-local` (global `fetch.pruneTags`); it was
+  restored from its tag object. HANDOFF.md now warns about this.
+
 ## 2026-11-29: the GitHub page for collectors
 
 - `README.md` rewritten as the public page: tagline, a 31-second looping tour of the real app
