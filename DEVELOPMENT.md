@@ -299,7 +299,7 @@ click-through).
 uv run pytest            # unit tests; no network needed
 uv run ruff check src tests packaging demo
 uv run mypy              # type hints in src/screening_room
-node --test tests/js/    # page logic (the screensaver's bounce); needs Node
+node --test "tests/js/*.test.mjs"    # page logic (the screensaver's bounce); needs Node
 ```
 
 The same checks run on GitHub Actions (`.github/workflows/ci.yml`) for every

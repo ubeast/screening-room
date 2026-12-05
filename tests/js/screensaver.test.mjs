@@ -1,5 +1,5 @@
 // Tests for the screensaver's bounce logic (site/screensaver.js, bounceStep).
-// Run: node --test tests/js/   (CI runs it too; no packages needed)
+// Run: node --test "tests/js/*.test.mjs"   (CI runs it too; no packages needed)
 //
 // The page script is loaded into a bare sandbox with an empty `window`. Only
 // its pure helper runs; the screensaver itself needs a page and isn't started.

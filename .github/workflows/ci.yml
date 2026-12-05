@@ -29,4 +29,4 @@ jobs:
       - name: Site scripts parse
         run: for f in site/*.js; do node --check "$f"; done
       # Page logic tests (Node's built-in runner; no packages to install).
-      - run: node --test tests/js/
+      - run: node --test "tests/js/*.test.mjs"

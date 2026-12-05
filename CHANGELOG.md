@@ -6,6 +6,13 @@ its version (standard §1, "App versions"). Never rewrite old entries.
 
 ---
 
+## 2026-12-05: pushed; CI fix for the page tests
+
+- Both reviews' fixes pushed to GitHub with the user's yes, as one commit (the 20 local commits
+  combined, so in-between notes stayed private).
+- CI's first run of the page tests failed: Node 24 on GitHub reads `node --test tests/js/` as one
+  script to run. Now `node --test "tests/js/*.test.mjs"`, which works there and locally.
+
 ## 2026-12-05: fixes from a second review (merged into `main`, pushed)
 
 A second full review found what the first missed; the user asked to fix everything.
