@@ -5,6 +5,8 @@ This is what the Mac .app and the Windows .exe run (built by
 `uv run screening-room`.
 
 What happens on start:
+0. If this data folder's app is already running (running_instance), its
+   catalog is opened in the browser and this copy stops.
 1. The person's data folder (config.PROJECT_ROOT, normally
    Documents/Screening Room) is created from the sample shelf the first time,
    and the page's program files are refreshed from the app on every start, so
@@ -26,8 +28,10 @@ import argparse
 import contextlib
 import filecmp
 import http.server
+import json
 import os
 import queue
+import secrets
 import shutil
 import subprocess
 import sys
@@ -37,7 +41,7 @@ import webbrowser
 from collections.abc import Callable
 from pathlib import Path
 
-from screening_room import config, server
+from screening_room import config, files, server
 
 # Pages and pictures the build writes into site/. They belong to the person's
 # own shelf, so an app update must never overwrite them; the app's copies
@@ -117,6 +121,50 @@ def start_server() -> tuple[http.server.ThreadingHTTPServer, str]:
     return httpd, f"http://{config.SERVE_HOST}:{port}/"
 
 
+def running_instance(lock: Path) -> str | None:
+    """The catalog address of this data folder's app if it is already running.
+
+    Why: double-clicking the app again (normal on Windows; a Mac re-activates
+    the running app instead) used to start a second copy. It moved to another
+    port, so the page's saved settings vanished, and ran a second rebuilder on
+    the same files; collection.py's lock only works within one copy.
+
+    Trusts the lock file only if a server on this computer answers at its
+    address with the same random id, so a file left by a crash, or another
+    program now on that port, doesn't count.
+    """
+    try:
+        info = json.loads(files.read_text(lock))
+        url, token = str(info["url"]), str(info["instance"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    if not url.startswith(f"http://{config.SERVE_HOST}:"):
+        return None
+    try:
+        with urllib.request.urlopen(url + "api/status", timeout=config.INSTANCE_CHECK_TIMEOUT_S) as resp:
+            status = json.loads(resp.read())
+    except (OSError, ValueError):
+        return None
+    return url if isinstance(status, dict) and status.get("instance") == token else None
+
+
+def claim_instance(lock: Path, url: str) -> str:
+    """Record this app as the running one; return its random id."""
+    token = secrets.token_hex(8)
+    server.INSTANCE_ID = token
+    files.write_json(lock, {"url": url, "instance": token})
+    return token
+
+
+def release_instance(lock: Path, token: str) -> None:
+    """Remove the lock file on Quit, unless another copy has since claimed it."""
+    try:
+        if json.loads(files.read_text(lock)).get("instance") == token:
+            lock.unlink()
+    except (OSError, ValueError, AttributeError):
+        pass
+
+
 def open_folder(path: Path) -> None:
     """Show a folder in Finder / Explorer / the Linux file manager."""
     if sys.platform == "win32":
@@ -161,6 +209,10 @@ def self_test() -> int:
 
     from screening_room import enrich, lookup, people, posters, streaming  # noqa: F401
 
+    # pyproject.toml must be bundled (the spec's file list): it's where the
+    # app reads its version, sent to Wikimedia in the User-Agent.
+    if config.VERSION == "dev":
+        return 4
     prepare_home(config.BUNDLE_ROOT, config.PROJECT_ROOT)
     if not (config.SITE_DIR / "index.html").exists() or not config.SITE_DATA_FILE.exists():
         return 2
@@ -316,7 +368,7 @@ class ControlWindow:
         self.root.focus_force()
 
     def run(self) -> None:
-        sys.stdout = sys.stderr = QueueWriter(self.log_q)  # type: ignore[assignment]  # duck-typed file
+        sys.stdout = sys.stderr = QueueWriter(self.log_q)  # duck-typed file: write() and flush() are all print() needs
         self.poll_log()
         self.root.mainloop()
 
@@ -331,9 +383,20 @@ def main() -> None:
     if args.self_test:
         sys.exit(self_test())
 
+    # Already running for this data folder: show its catalog and stop here.
+    if running := running_instance(config.INSTANCE_FILE):
+        webbrowser.open(running)
+        return
+
     prepare_home(config.BUNDLE_ROOT, config.PROJECT_ROOT)
     httpd, url = start_server()
-    window = ControlWindow(url, httpd.shutdown)
+    token = claim_instance(config.INSTANCE_FILE, url)
+
+    def stop() -> None:
+        httpd.shutdown()
+        release_instance(config.INSTANCE_FILE, token)
+
+    window = ControlWindow(url, stop)
     if not args.no_browser:
         # Hidden only when the browser opens: otherwise nothing would show at all.
         window.hide()

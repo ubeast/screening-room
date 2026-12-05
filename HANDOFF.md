@@ -1,6 +1,6 @@
 # Handoff: screening-room
 
-_Last updated: 2026-11-30. Rewritten at the end of each work session; history goes in git and `CHANGELOG.md`, not here._
+_Last updated: 2026-12-05 (both reviews' fixes merged into `main`, pushed). Rewritten at the end of each work session; history goes in git and `CHANGELOG.md`, not here._
 
 ## What this is
 
@@ -8,22 +8,31 @@ _Last updated: 2026-11-30. Rewritten at the end of each work session; history go
 
 ## Where things stand (checked 2026-11-30)
 
+- **Second review's fixes (2026-12-05, merged into `main` and pushed with the user's yes):** fixes from a second full review: streaming step survives a gone TMDB id or an outage and only rechecks old results inside a build; a re-matched disc gets a new cover and TMDB id; the barcode database's daily limit fails fast and the panel asks for the title; plainer opened-from-file messages; `READ ME.txt`; mypy in CI. Details in `CHANGELOG.md`. Checked on `main` after the merge: 121 Python + 6 Node tests, ruff, mypy; Apple-chip app build + self-test (on the branch). The two review branches were deleted with the user's yes (both merged).
+
+- **Review fixes (2026-12-05, merged into `main` and pushed with the user's yes):** fixes from a full review the user asked for: screensaver corner double count, unused iTunes fallback removed, a deleted Wikidata item no longer stops rebuilds, desktop app runs one copy per data folder, small crash fixes, CI lints more and runs new Node tests. Details in `CHANGELOG.md`. Checked on `main` after the merge: 108 Python + 6 Node tests, ruff; Apple-chip app build + self-test (on the branch). This is real code, so the 15 note commits ride along with its push: before pushing, reword the private lines (see Git below) and show the user. Before a release, run "Release apps" (build only) to check Windows and Intel.
+
 - **Public:** https://github.com/ubeast/screening-room (MIT license). Tags `v1.0` and `v1.1`. **Version 1.1** (desktop apps, "+ My Collection", full screen) is pushed and tagged; its GitHub Release was **published by the user on 2026-11-28** and is the latest release: https://github.com/ubeast/screening-room/releases/tag/v1.1, with three downloads that built and passed their self-tests on GitHub (Apple-chip Mac, Intel Mac, Windows). CI passed. Dependabot's two updates (actions/checkout 7.0.1, setup-uv 10.4.0) were merged on 2026-11-29 and applied to the release workflow too; a test run of "Release apps" (build only, nothing published) passed on all three platforms.
-- **Name (2026-11-30):** one name everywhere: folder `screening-room` (the user moves the folder from `dvd-catalog` by hand after the rename session; if `~/dev/projects/active/dvd-catalog` still exists, that hasn't happened yet), package `screening-room` / `src/screening_room/`, settings `SCREENING_ROOM_*` (old `DVD_CATALOG_*` still read as a fallback). The commands keep their `dvd-*` names (`dvd-build`, `dvd-serve`, …) because they say what they do.
-- **Checks (2026-11-30, after the rename):** `uv run pytest -q`: 102 passed. Desktop app build + self-test passed. `uv run ruff check src tests packaging demo`: clean. Site scripts parse. Run both outside the Claude Code sandbox, which blocks `uv`'s cache, the local port the server tests need, and writes to `.git/config`. mypy is not set up.
+- **Name (2026-11-30):** one name everywhere: folder `screening-room` (moved by the user; checked 2026-11-30: old folder gone, `.venv` rebuilt, `dev` index updated), package `screening-room` / `src/screening_room/`, settings `SCREENING_ROOM_*` (old `DVD_CATALOG_*` still read as a fallback). The commands keep their `dvd-*` names (`dvd-build`, `dvd-serve`, …) because they say what they do.
+- **Dependencies (2026-12-05):** Dependabot's PRs #3 (setup-uv 10.4.2) and #4 (httpx 0.29.0) are merged with the user's yes. Before merging, a build-only "Release apps" run passed on all three platforms for each branch; CI passed on `main` afterwards. The published 1.1 downloads still contain httpx 0.28.1; 0.29.0 ships with the next release.
+- **Checks (2026-12-05, after the review fixes, on `main`):** `uv run pytest -q`: 121 passed; `uv run mypy`: clean; `node --test tests/js/`: 6 passed. Desktop app build + self-test passed locally (Apple chip); on GitHub only before the review fixes. `uv run ruff check src tests packaging demo`: clean. Site scripts parse. Run both outside the Claude Code sandbox, which blocks `uv`'s cache, the local port the server tests need, and writes to `.git/config`. mypy is not set up.
 - **Git:**
   - `main` tracks `origin/main`; the rename and its notes were pushed on 2026-11-30 with the user's yes (CI passed). It starts from one clean commit, "Screening Room 1.0", because the old history held the user's own shelf and Gmail address. Tag `v1.1` = commit `46c88ea` (the released code); `main` has notes, the demo-video source and the two planning notes made private on top. **GitHub protects `main`** with the ruleset "Protect main" (no force-push, no deletion), added 2026-11-28 at the user's request; ordinary pushes still work. Push only with the user's yes. The `v1.1` tag was moved once, with the user's yes, from the first attempt (`a9a92ca`), whose Mac builds failed (GitHub's macOS Python had no tkinter); the release was still a hidden draft.
-  - **Local-only, never push:** branch `history-before-github` and tag `v1.0-local`. They hold the old history (its last commit has the same files as `main`'s first). `mockup-changes` (already merged, and contained in that branch) was deleted 2026-11-30 with the user's yes. **Careful:** the user's global git config has `fetch.pruneTags=true`, so `git fetch --prune` deletes `v1.0-local` (it isn't on GitHub). Use plain `git fetch`. If it happens, restore it with `git update-ref refs/tags/v1.0-local 1b971a980974281dd9730cdc44d8879f386bd709`.
+  - **Local-only, never push:** branch `history-before-github` and tag `v1.0-local`. They hold the old history (its last commit has the same files as `main`'s first). `mockup-changes` (already merged, and contained in that branch) was deleted 2026-11-30 with the user's yes. **Careful:** the user's global git config has `fetch.pruneTags=true`, so `git fetch --prune` deletes `v1.0-local` (it isn't on GitHub). **A plain `git fetch` deletes it too** (global `fetch.prune=true` as well; happened 2026-12-05): use `git fetch --no-prune`. If it happens, restore it with `git update-ref refs/tags/v1.0-local 1b971a980974281dd9730cdc44d8879f386bd709`.
   - **GitHub branches:** only `main`. "Automatically delete head branches" is on (set 2026-11-30), so merged Dependabot branches go away by themselves.
   - This repo's git identity is `ubeast` with GitHub's noreply address (`git config user.email`), so new commits don't expose the Gmail address. Check it before any commit.
+  - **Commit credit (user's rule, 2026-11-30):** end commits with `Assisted-by: Claude … (Anthropic AI)`, no email, so GitHub doesn't link to Anthropic's account (`AGENTS.md`, "Commit credit"). The 37 older published commits keep the old Co-Authored-By line; don't rewrite history.
+  - **Pushed 2026-12-05** with the user's yes: both reviews' fixes and the notes since 2026-11-30. Notes on their own don't need a push; they go with the next code push. Before any push, check that nothing pushed records the user's discussions or ideas (those stay in the local planning notes).
 - **The six inspiration pictures** (the old `images/` folder) were moved to the Trash at the user's request on 2026-11-28, the design being finished. They were never in git. Links to them in the local `docs/improvement-ideas.md` no longer work.
 - **QR stickers from a phone:** the user doesn't use them, so `dvd-serve --lan` stays off. The feature stays in the app for other people. Without it, the server is needed only for trailers that play inside the page; everything else works from `site/index.html` opened from disk.
-- **Shelf:** the repository keeps the 17-film public-domain sample shelf. The user's own catalog is in `~/Documents/Screening Room` (outside `~/dev`), reset on 2026-11-28 to the samples only, ready for their discs.
+- **Shelf:** the repository keeps the 17-film public-domain sample shelf. The user's own catalog is in `~/Documents/Screening Room` (outside `~/dev`), reset on 2026-11-28 to the samples only.
 - **Film page: locked** by the user on 2026-11-28, as in tag `v1.0` (built in commit `6dec5be` of the local-only `history-before-github`; checked 2026-11-28 that nothing on the film page changed since). The rule is in `AGENTS.md`.
 - **Seen working:** by the user in Safari and the desktop app (2026-11-28), and by Claude in headless Chrome (the Chrome extension wasn't connected).
-- **Ideas and the user's choices:** `docs/improvement-ideas.md` (with `docs/sharing-plan.md`): **local only**, git-ignored since 2026-11-28 at the user's request, so they're on this Mac but not on GitHub (they remain in older public commits). A choice is not a build; this table says what exists.
+- **Ideas and the user's choices:** `docs/improvement-ideas.md` (with `docs/sharing-plan.md`): **local only**, git-ignored since 2026-11-28 at the user's request, so they're on this Mac but not on GitHub (they remain in older public commits). A choice is not a build; this table says what exists. Trimmed on 2026-12-05 with the user's yes to 15 unbuilt ideas, then two added from the sharing plan (copy of the earlier file: `output/improvement-ideas-before-trim-2026-12-05.md`). On 2026-11-30 the user added their own list of possible features (section "Owner's feature list" at the end): kept for if and when they decide to add features; nothing decided.
 - **GitHub page (2026-11-29):** `README.md` is the public page for collectors: tagline, a 31-second looping clip of the real app (`docs/media/screening-room.webp`, from `demo/make_loop.py`), six captioned screenshots, adding films, getting it, privacy, credits, "Made by Michael Schertz". All technical content is in `DEVELOPMENT.md`. `LICENSE` names Michael Schertz. Approved by the user before pushing. Also set on 2026-11-29 (repository settings, not files): About text matching the tagline, ten topics, website link = the latest-release page, a custom **social preview** image (made from `demo/social-preview.html`, uploaded by the user; see `DEVELOPMENT.md`), the 1.1 release text opening with the clip (as does `packaging/release-notes.md`), Wiki and Projects off, **Issues on** (the user chose this; GitHub emails them per issue).
-- **Screenshots and demo video (private, git-ignored):** 15 screenshots of the sample shelf in `output/screenshots/` (taken by the user), and a 2-minute captioned slideshow video made from them in `output/demo/` (`screening-room-demo.mp4` 147 MB, `-share.mp4` 18 MB). Remake with `uv run --group demo python demo/make_video.py` (source in `demo/`, needs Chrome and Homebrew ffmpeg). No sound. The user hasn't commented on it yet.
+- **README on this Mac (checked 2026-12-05):** identical to GitHub's. It looks different in the user's editor, which shows its HTML as code and its pictures as descriptions. Local preview (a snapshot, git-ignored): `output/preview/readme-preview.html`. The older `output/preview/README.html` is out of date with broken picture links; moving it to the Trash was offered, not decided.
+- **Private notes folder:** the user asked on 2026-12-05 about grouping ignored files. Offered: move the two planning notes into an ignored `private/` folder (optional). Not decided; nothing moved.
+- **Screenshots and demo video (private, git-ignored):** 15 screenshots of the sample shelf in `output/screenshots/` (taken by the user), and a 2-minute captioned slideshow video made from them in `output/demo/` (`screening-room-demo.mp4` 147 MB, `-share.mp4` 18 MB). Remake with `uv run --group demo python demo/make_video.py` (source in `demo/`, needs Chrome and Homebrew ffmpeg). No sound. The user said on 2026-12-05 that it and the GitHub clip are fine as they are: no changes wanted.
 
 | Inspiration picture (not the app; files deleted 2026-11-28) | What came of it in the app |
 |---|---|
@@ -38,14 +47,15 @@ _Last updated: 2026-11-30. Rewritten at the end of each work session; history go
 
 ## Next steps
 
-0. **Finish the rename:** if the folder is still `dvd-catalog`, the user runs the move commands (folder, `~/.claude/projects/…` chats and memory, `rm -rf .venv && uv sync`, `dev index && dev projects && dev hub`). 
-0b. **A dated task (due by Sunday 2026-12-06)** is in the local, git-ignored `docs/sharing-plan.md`, under "To do". Read it at the start of the next session.
-1. **The user adds their own discs** with "+ My Collection" and hides the samples (when they want to).
-2. **The user watches the demo video** (`output/demo/`, private) and says what to change. Known fix:
-   two "private cinema" lines in `demo/slideshow.html` (the app catalogs discs; it doesn't play films).
-3. **Windows and Intel Mac downloads** have been checked only by their self-test on GitHub, never
+1. **Windows and Intel Mac downloads** have been checked only by their self-test on GitHub, never
    opened by a person; the user plans to have someone try Windows later. If an issue comes in, start there.
-4. **Issues are on:** new GitHub issues may arrive; read them with the user before acting.
+2. **Issues are on:** new GitHub issues may arrive; read them with the user before acting.
+3. **Next release:** the "New version available" note (C12 in the local ideas list) ships in it.
+4. **After the push:** check CI passed on GitHub (its first run of the Node tests, mypy and wider ruff), then run "Release apps" (build only) to check the Windows and Intel Mac builds with both reviews' fixes.
+6. **Still open after both reviews:**
+   - Most page code still has no tests (only the screensaver's bounce).
+   - The two-copies guard can still be beaten by two starts in the same instant (no OS-level lock); fine for double-clicks.
+   - `output/preview/README.html` is out of date (moving it to the Trash was offered, never decided).
 
 ## Desktop apps (Built, in 1.1)
 
@@ -80,9 +90,13 @@ the four-part write check), CHANGELOG.
   Safari (closing the tab with its ×); checked by Claude in headless Chrome.
 - **Locked film page:** unchanged (`git diff v1.0` touches only three hooks in `app.js` outside it).
 
+## Parked by the user (don't raise)
+
+- One item, kept in the local planning notes (`docs/sharing-plan.md`, "To do"). Pick it up only when the user does.
+
 ## Open questions
 
 | Item | Observed | Don't know | How to find out | Options | Who decides |
 |---|---|---|---|---|---|
-| Ticket barcode for 13-digit codes | `upcSVG` in `site/app.js` cuts to 12 digits while printing the full code (not reproduced with a 13-digit disc). A fix touches the locked film page. The user chose 2026-11-28 to leave it until needed | Whether any of your discs has a 13-digit barcode | Check your barcodes when adding them | 1. Fix once a 13-digit disc turns up, after you confirm the page change. 2. Leave | User |
+| Ticket barcode for 13-digit codes | `upcSVG` in `site/app.js` cuts to 12 digits while printing the full code (not reproduced with a 13-digit disc). A fix touches the locked film page. The user chose 2026-11-28 to leave it until needed | Whether anyone using the app has a disc with a 13-digit barcode | Watch GitHub issues | 1. Fix once a 13-digit disc turns up, after you confirm the page change. 2. Leave | User |
 | `docs/sharing-plan.md` and `docs/improvement-ideas.md` | Unbuilt ideas, now local-only (git-ignored) at the user's request | Whether they belong in `docs/IDEAS.md` / the backlog too | Ask the user | 1. Leave in the project (they are project-specific). 2. Add a line to `IDEAS.md`/backlog pointing at them | User |

@@ -150,6 +150,11 @@ class Presence:
 
 PRESENCE = Presence()
 
+# Set by the desktop app to a random id it also writes to its "running" file
+# (desktop.claim_instance). /api/status reports it, so a second start of the
+# app can tell its own data folder's server from anything else on that port.
+INSTANCE_ID: str | None = None
+
 
 class SiteHandler(http.server.SimpleHTTPRequestHandler):
     """Static files plus the panel's API, for this machine's addresses only.
@@ -230,7 +235,10 @@ class SiteHandler(http.server.SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def read_json(self) -> dict[str, Any]:
-        length = int(self.headers.get("Content-Length") or 0)
+        # A missing or non-numeric length is refused like an empty body
+        # (int() on it used to crash the request with a traceback).
+        declared = (self.headers.get("Content-Length") or "").strip()
+        length = int(declared) if declared.isdigit() else 0
         if not 0 < length <= config.API_MAX_BODY_BYTES:
             raise collection.CollectionError("request body missing or too large")
         try:
@@ -272,7 +280,7 @@ class SiteHandler(http.server.SimpleHTTPRequestHandler):
             # No redirects: they could lead away from Wikimedia.
             with httpx.Client(timeout=config.HTTP_TIMEOUT_S, follow_redirects=False,
                               headers={"User-Agent": config.USER_AGENT}) as client:
-                data = net.fetch_bytes(client, url)
+                data = net.fetch_bytes(client, url, max_bytes=config.THUMB_MAX_BYTES)
             if not data:
                 self.send_error(502, "Picture unavailable")
                 return
@@ -348,6 +356,7 @@ def status_payload(can_edit: bool) -> dict[str, Any]:
         "samples": {"count": len(collection.sample_codes()),
                     "shown": collection.read_library()["show_samples"]},
         "build": REBUILDER.status(),
+        "instance": INSTANCE_ID,
     }
     try:
         payload["own"] = collection.own_discs()

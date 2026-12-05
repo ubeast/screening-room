@@ -22,8 +22,9 @@ ICON = ROOT / "output" / "icon.png"
 
 # Only files tracked by git go into the app: the sample shelf and the page,
 # never local caches, a .env with keys, or anything else lying around.
+# pyproject.toml: config.py reads the app's version from it.
 tracked = subprocess.run(
-    ["git", "ls-files", "site", "data", "packaging/READ ME.txt", ".env.example"],
+    ["git", "ls-files", "site", "data", "packaging/READ ME.txt", ".env.example", "pyproject.toml"],
     cwd=ROOT, check=True, capture_output=True, text=True,
 ).stdout.splitlines()
 datas = [(str(ROOT / f), str(Path(f).parent)) for f in tracked]

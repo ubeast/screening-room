@@ -12,7 +12,7 @@ dvd-lookup = "screening_room.lookup:main"
 dvd-enrich = "screening_room.enrich:cli"
 dvd-posters = "screening_room.posters:main"
 dvd-people = "screening_room.people:main"
-dvd-streaming = "screening_room.streaming:main"
+dvd-streaming = "screening_room.streaming:cli"
 dvd-build = "screening_room.cli:build"
 dvd-serve = "screening_room.server:serve"
 # The desktop app's launcher window (what the Mac .app / Windows .exe run).
@@ -33,6 +33,7 @@ demo = [
     "websockets>=17.4",
 ]
 dev = [
+    "mypy>=1.19",
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
@@ -50,6 +51,13 @@ extend-select = ["I", "B", "UP"]
 # The demo recorder runs one step at a time; waiting inside its async code is
 # intended (nothing else would run meanwhile), so the async-blocking rules don't apply.
 "demo/*" = ["ASYNC"]
+
+[tool.mypy]
+# Checks the type hints in the app's own code. Pillow and httpx ship their
+# own types; nothing else needs stubs.
+files = ["src/screening_room"]
+python_version = "3.11"
+warn_unused_ignores = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

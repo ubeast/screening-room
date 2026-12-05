@@ -17,9 +17,10 @@
   <!-- Fonts are bundled in fonts/ (see styles.css) so the page works fully offline. -->
   <link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <!-- "?v=2": browsers had cached older copies of these files before
-       dvd-serve began sending "Cache-Control: no-cache". A new URL forces
-       one fresh download; after that every load checks for changes. -->
+  <!-- "?v=N" on the styles and scripts: raise N whenever the file changes.
+       dvd-serve sends "Cache-Control: no-cache", but a page opened from disk
+       gets no such header, and browsers had also cached copies from before
+       it existed. A new URL forces one fresh download. -->
   <link rel="stylesheet" href="styles.css?v=17">
   <link rel="stylesheet" href="collection.css?v=3">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23d4a873'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23060608'/%3E%3C/svg%3E">
@@ -253,9 +254,9 @@
   <!-- Feature modules register themselves on window.SR_MODULES; app.js boots them. -->
   <script src="connections.js?v=4"></script>
   <script src="trivia.js?v=2"></script>
-  <script src="screensaver.js?v=2"></script>
-  <script src="collection.js?v=3"></script>
+  <script src="screensaver.js?v=3"></script>
+  <script src="collection.js?v=4"></script>
   <script src="presence.js?v=1"></script>
-  <script src="app.js?v=13"></script>
+  <script src="app.js?v=14"></script>
 </body>
 </html>

@@ -13,9 +13,12 @@ Every cover is center-cropped to the DVD keep-case ratio so the grid is
 perfectly uniform, then saved to site/posters/<upc>.jpg.
 
 Results go to data/covers.json (this step's file only; see site_data.py),
-including which `cover_url` / `cover_crop_top` produced each cover. When you
-change either override, the next run notices and picks the cover again; no
-need to delete the old image by hand.
+including which `cover_url` / `cover_crop_top` produced each cover and which
+film it was for. When you change either override, or a barcode is re-added
+as a different film (a wrong match corrected), the next run notices and picks
+the cover again; no need to delete the old image by hand. Entries of discs
+no longer in the catalog are kept, so a removed-then-re-added disc is still
+recognised (their images are small and stay in posters/).
 
 Palettes are computed here rather than in the browser so the page can tint
 itself even when opened from file:// (where <canvas> reads are blocked).
@@ -235,6 +238,12 @@ def override_key(movie: dict[str, Any]) -> str:
     return json.dumps([movie.get("cover_url"), movie.get("cover_crop_top")])
 
 
+def film_key(movie: dict[str, Any]) -> str:
+    """Which film a saved cover shows (a separate field from `key`, so covers
+    saved before it existed are adopted rather than all fetched again)."""
+    return f"{movie.get('title')} ({movie.get('year')})"
+
+
 def main() -> None:
     catalog: list[dict[str, Any]] = files.read_json(config.CATALOG_FILE, [])
     upc_cache: dict[str, Any] = files.read_json(config.UPC_CACHE_FILE, {})
@@ -246,14 +255,15 @@ def main() -> None:
                       headers={"User-Agent": config.BROWSER_UA}) as client:
         for m in catalog:
             dest = config.POSTER_DIR / f"{m['upc']}.jpg"
-            key = override_key(m)
+            key, film = override_key(m), film_key(m)
             # An image with no record (made before covers.json existed) is
             # adopted as matching today's overrides rather than refetched.
             entry = old.get(m["upc"]) or ({"key": key} if dest.exists() else {})
-            if dest.exists() and entry.get("key") == key:
-                cover = dict(entry)
+            same_film = entry.get("film", film) == film
+            if dest.exists() and entry.get("key") == key and same_film:
+                cover = {**entry, "film": film}
             else:
-                cover = {"key": key}
+                cover = {"key": key, "film": film}
                 picked = choose_cover(client, m, upc_cache.get(m["upc"]))
                 if picked:
                     img, src = picked
@@ -261,11 +271,15 @@ def main() -> None:
                     img.thumbnail((config.POSTER_MAX_W, round(config.POSTER_MAX_W * config.COVER_RATIO)))
                     files.write_bytes(dest, jpeg_bytes(img, config.POSTER_JPEG_QUALITY))
                     cover["cover_source"] = src
-                elif dest.exists():
+                elif dest.exists() and same_film:
                     # Overrides changed but nothing new could be fetched: keep
                     # the old cover, and try again next run.
                     cover = {**entry, "key": entry.get("key")}
                     print(f"    ! couldn't fetch a new cover for {m['title']}; kept the old one")
+                elif dest.exists():
+                    # Another film's cover: never show it on this one.
+                    dest.unlink()
+                    print(f"    ! no cover found for {m['title']}; removed the previous film's")
             size: tuple[int, int] | None = None
             if dest.exists():
                 cover["poster"] = f"posters/{dest.name}"
@@ -276,7 +290,9 @@ def main() -> None:
             accent = cover.get("palette", {}).get("accent", "-------")
             print(f"  {accent}  {size or 'NO COVER'}  {m['title']}")
 
-    files.write_json(config.COVERS_FILE, covers)
+    # Keep entries for discs not in the catalog (removed, or samples hidden):
+    # see the module docstring. The page only reads entries of catalog films.
+    files.write_json(config.COVERS_FILE, {**{u: e for u, e in old.items() if u not in covers}, **covers})
     site_data.publish()
 
 

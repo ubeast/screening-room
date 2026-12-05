@@ -7,6 +7,7 @@ when run with `uv run`, or the person's own data folder in the desktop app.
 
 import os
 import sys
+import tomllib
 from pathlib import Path
 
 APP_NAME: str = "Screening Room"
@@ -46,6 +47,23 @@ def _project_root() -> Path:
 
 
 PROJECT_ROOT: Path = _project_root()
+
+
+def _version() -> str:
+    """The app's version, from pyproject.toml (its one home).
+
+    Read from the file rather than the installed package's metadata because
+    the desktop app carries pyproject.toml (packaging/screening-room.spec) but
+    no package metadata. "dev" if it can't be read.
+    """
+    try:
+        with (BUNDLE_ROOT / "pyproject.toml").open("rb") as f:
+            return str(tomllib.load(f)["project"]["version"])
+    except (OSError, KeyError, tomllib.TOMLDecodeError):
+        return "dev"
+
+
+VERSION: str = _version()
 DATA_DIR: Path = PROJECT_ROOT / "data"
 SITE_DIR: Path = PROJECT_ROOT / "site"
 ENV_FILE: Path = PROJECT_ROOT / ".env"
@@ -89,7 +107,7 @@ COVERS_FILE: Path = DATA_DIR / "covers.json"
 # Which Commons photo each portrait was cut from, so a changed Wikidata
 # photo is noticed and re-downloaded (written by `dvd-people`, step 4).
 PORTRAITS_FILE: Path = DATA_DIR / "portraits.json"
-# Saved Wikipedia/Wikidata/iTunes results per film, so a build only fetches
+# Saved Wikipedia/Wikidata results per film, so a build only fetches
 # films that are new or whose title/year override changed. Regenerable, so
 # git-ignored. `dvd-build --refresh` (or `dvd-enrich --refresh`) ignores it.
 ENRICH_CACHE_FILE: Path = DATA_DIR / "enrich_cache.json"
@@ -105,11 +123,9 @@ UPC_API_URL: str = "https://api.upcitemdb.com/prod/trial/lookup"
 UPC_REQUEST_DELAY_S: float = 11.0
 # When throttled anyway, wait out the per-minute window before retrying.
 UPC_THROTTLE_WAIT_S: float = 65.0
-
-# iTunes Search API: free, keyless, returns poster art + an official trailer
-# preview (.m4v) for most films.
-ITUNES_API_URL: str = "https://itunes.apple.com/search"
-ITUNES_COUNTRY: str = "US"
+# Still throttled after that wait = the ~100-a-day limit. Stop asking for
+# this long, so a long list fails fast instead of a minute per barcode.
+UPC_LIMIT_PAUSE_S: float = 3600.0
 
 # Local poster cache (served by the site) + palette extraction tuning.
 POSTER_DIR: Path = SITE_DIR / "posters"
@@ -142,7 +158,7 @@ SERVE_LAN_HOST: str = "0.0.0.0"
 LAN_PROBE_ADDR: tuple[str, int] = ("192.0.2.1", 80)   # TEST-NET-1, never routed
 # Host names the server always answers to; with --lan it adds this
 # machine's LAN address and name. Anything else is refused (see
-# cli.SiteHandler: it stops "DNS rebinding" pages reading your catalog).
+# server.SiteHandler: it stops "DNS rebinding" pages reading your catalog).
 SERVE_LOCAL_NAMES: frozenset[str] = frozenset({"127.0.0.1", "localhost", "::1"})
 # Sent with every file. nosniff: browsers must trust the declared file type
 # rather than guess. frame-ancestors / X-Frame-Options: other sites can't
@@ -163,6 +179,8 @@ HTTP_RETRY_BACKOFF_S: float = 3.0
 HTTP_MAX_RETRY_AFTER_S: float = 120.0
 # Status codes that mean "try again later" rather than "no such thing".
 HTTP_RETRY_STATUSES: frozenset[int] = frozenset({429, 500, 502, 503, 504})
+# Status codes that mean "no such thing": net.get_json raises NotFound at once.
+HTTP_NOT_FOUND_STATUSES: frozenset[int] = frozenset({404, 410})
 # Query parameters that hold secrets: replaced with "***" in error messages
 # so a failed request can't print your TMDB key to the terminal.
 SECRET_QUERY_PARAMS: frozenset[str] = frozenset({"api_key"})
@@ -206,7 +224,7 @@ PORTRAIT_JPEG_QUALITY: int = 84
 # default is generic so no personal details leave your machine.
 USER_AGENT: str = _setting(
     "USER_AGENT",
-    "ScreeningRoom/1.1 (personal home-media catalog; https://www.mediawiki.org/wiki/API:Etiquette) python-httpx",
+    f"ScreeningRoom/{VERSION} (personal home-media catalog; https://www.mediawiki.org/wiki/API:Etiquette) python-httpx",
 )
 
 # Release dates: Wikidata lists many (festival premieres, each country).
@@ -230,6 +248,13 @@ PROVIDER_LOGO_DIR: Path = SITE_DIR / "providers"
 # bucket because "free with your library card" is the useful framing.
 LIBRARY_PROVIDERS: frozenset[str] = frozenset({"Kanopy", "Hoopla"})
 TMDB_REQUEST_DELAY_S: float = 0.25   # TMDB allows ~40 req/s; stay far below
+# Inside a full build, a film's streaming result younger than this is kept
+# (adding one disc shouldn't re-ask about the whole shelf). `dvd-streaming`
+# and `dvd-build --refresh` check everything.
+STREAMING_MAX_AGE_DAYS: int = 7
+# Films in a row that can't be checked before the step stops asking (TMDB
+# is probably down); the rest keep their last results.
+STREAMING_MAX_FAILURES: int = 3
 
 # ------------------------------------------------- add-barcodes panel ---
 # After a disc is added or removed, wait this long for more changes before
@@ -245,6 +270,10 @@ MATCH_THUMB_PX: int = 240
 # policy allows only its own images), and only from Wikimedia's image hosts.
 THUMB_HOSTS: frozenset[str] = frozenset({"upload.wikimedia.org", "thumb.wikimedia.org"})
 THUMB_CACHE_ITEMS: int = 200
+# Largest film picture passed through. Panel thumbnails are ~240 px (tens of
+# KB); with MAX_DOWNLOAD_BYTES instead, 200 cached pictures could in theory
+# hold several GB in memory.
+THUMB_MAX_BYTES: int = 2 * 1024 * 1024
 # Words retailers put in product titles that aren't part of the film's
 # title. Matched as whole words, case-insensitive, after edition.py's own
 # edition/format patterns.
@@ -270,5 +299,12 @@ MATCH_NOT_FILM_WORDS: tuple[str, ...] = (
 # quits by itself. Long enough for a reload (the page says goodbye, then
 # hello again) not to count as closing.
 PAGE_CLOSE_GRACE_S: float = 10.0
+# Desktop app: written while it runs (its address and a random id), so a
+# second start opens the running one's catalog instead of starting a second
+# server and rebuilder on the same data folder. Removed on Quit; a file left
+# by a crash is ignored because no server answers with its id.
+INSTANCE_FILE: Path = PROJECT_ROOT / ".screening-room-running.json"
+# How long a second start waits for the running app's server to answer.
+INSTANCE_CHECK_TIMEOUT_S: float = 2.0
 # Largest JSON body the panel's API accepts (a title search is tiny).
 API_MAX_BODY_BYTES: int = 16 * 1024

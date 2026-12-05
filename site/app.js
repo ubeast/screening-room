@@ -1091,7 +1091,9 @@
     } else {
       const watch = f.youtube ? `https://www.youtube.com/watch?v=${encodeURIComponent(f.youtube)}` : f.youtube_search;
       const why = isFile
-        ? `YouTube won't play embedded trailers on a page opened straight from disk. Start the local server with <code>uv run dvd-serve</code> to watch in here.`
+        // Plain words first: most people opening the file have the desktop
+        // app; the command is for those running it from the code.
+        ? `YouTube won't play trailers inside a catalog opened straight from its file. Open it from the Screening Room app to watch in here (from the code: <code>uv run dvd-serve</code>).`
         : `No embeddable trailer is on file for this one yet.`;
       screen.innerHTML = `<div class="screen-note"><h3>${esc(f.title)}</h3><p>${why}</p>
         <a class="btn btn-play" href="${safeUrl(watch)}" target="_blank" rel="noopener">${ICON_PLAY} Watch on YouTube</a></div>`;
@@ -1404,7 +1406,7 @@
     wireTilt();
     wireShelfTip();
     wire();
-    if (isFile) setTimeout(() => toast(`Opened from disk — run <b>uv run dvd-serve</b> for in-page trailers.`, 5200), 1800);
+    if (isFile) setTimeout(() => toast(`Opened from its file: open the catalog from the Screening Room app for trailers and My Collection.`, 5200), 1800);
   }
 
   boot();

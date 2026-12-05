@@ -19,7 +19,7 @@ from typing import Any
 
 import httpx
 
-from screening_room import config, edition, enrich, files, lookup, net
+from screening_room import config, edition, enrich, lookup, net
 
 Candidate = dict[str, Any]
 
@@ -136,15 +136,20 @@ def shop_title(client: httpx.Client, upc: str) -> str | None:
             result = lookup.lookup_upc(client, upc)
         finally:
             _last_upc_request = time.monotonic()
-        cache = lookup.load_cache()  # re-read: a build may have saved meanwhile
-        cache[upc] = result
-        files.write_json(config.UPC_CACHE_FILE, cache)
+        lookup.save_result(upc, result)
     return (str(result.get("title") or "") or None) if result else None
 
 
 def match_barcode(client: httpx.Client, upc: str) -> dict[str, Any]:
-    """Everything the panel needs to ask "Is this <film>?" for one barcode."""
-    shop = shop_title(client, upc)
+    """Everything the panel needs to ask "Is this <film>?" for one barcode.
+
+    With the barcode database's daily limit used up, `limit` is true and the
+    panel asks for the title instead: the disc can still be added.
+    """
+    try:
+        shop = shop_title(client, upc)
+    except lookup.DailyLimit:
+        return {"upc": upc, "shop_title": None, "guess": None, "candidates": [], "limit": True}
     if not shop:
         return {"upc": upc, "shop_title": None, "guess": None, "candidates": []}
     title, year = clean_title(shop)

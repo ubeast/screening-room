@@ -7,6 +7,7 @@ because UPCitemdb adds products over time.
 """
 
 import re
+import threading
 import time
 from pathlib import Path
 from typing import Any
@@ -17,6 +18,18 @@ from screening_room import config, files, net
 
 # UPC-A is 12 digits; EAN-13 (13) shows up on imported discs.
 UPC_PATTERN = re.compile(r"\d{12,13}")
+
+# upc_lookup.json has two writers in the server: a rebuild (main) and the
+# panel (match.shop_title). Each re-reads the file under this lock before
+# saving, so neither overwrites the other's new result with an old copy.
+CACHE_LOCK = threading.Lock()
+# Until when (time.monotonic) to stop asking: the daily limit was reached.
+_limit_until: float = 0.0
+
+
+class DailyLimit(net.FetchError):
+    """UPCitemdb kept saying "too many requests" even after waiting out its
+    per-minute window: the free tier's ~100 lookups a day are used up."""
 
 
 def check_digit_ok(code: str) -> bool:
@@ -85,19 +98,44 @@ def load_cache() -> dict[str, Any]:
     return {}
 
 
+def save_result(upc: str, result: dict[str, Any] | None) -> None:
+    """Save one lookup into upc_lookup.json without losing anyone else's."""
+    with CACHE_LOCK:
+        cache = load_cache()
+        cache[upc] = result
+        files.write_json(config.UPC_CACHE_FILE, cache)
+
+
 def lookup_upc(client: httpx.Client, upc: str) -> dict[str, Any] | None:
     """Return the first product match for a UPC, or None if unknown.
 
     Throttling (429) is retried after UPC_THROTTLE_WAIT_S, which outlasts the
-    trial tier's per-minute window.
+    trial tier's per-minute window. Still throttled after that means the
+    daily limit: DailyLimit, and for UPC_LIMIT_PAUSE_S every further lookup
+    fails at once instead of each waiting a minute first.
     """
-    resp = net.get(client, config.UPC_API_URL, params={"upc": upc},
-                    retries=2, backoff_s=config.UPC_THROTTLE_WAIT_S)
+    global _limit_until
+    if time.monotonic() < _limit_until:
+        raise DailyLimit("the free barcode database's daily limit is used up")
+    try:
+        resp = net.get(client, config.UPC_API_URL, params={"upc": upc},
+                       retries=2, backoff_s=config.UPC_THROTTLE_WAIT_S)
+    except net.FetchError as exc:
+        if exc.status == 429:
+            _limit_until = time.monotonic() + config.UPC_LIMIT_PAUSE_S
+            raise DailyLimit("the free barcode database's daily limit is used up") from None
+        raise
     if resp.status_code in (400, 404):  # 400 = INVALID_UPC (bad check digit)
         return None
     if resp.status_code != 200:
         raise net.FetchError(f"UPCitemdb answered HTTP {resp.status_code} for {upc}")
-    items: list[dict[str, Any]] = resp.json().get("items", [])
+    try:
+        data = resp.json()
+    except ValueError:
+        # An HTML error page with status 200: treat it like an outage, so the
+        # barcode is asked again next run instead of crashing the build.
+        raise net.FetchError(f"UPCitemdb sent a reply that isn't JSON for {upc}") from None
+    items: list[dict[str, Any]] = data.get("items", []) if isinstance(data, dict) else []
     if not items:
         return None
     item = items[0]
@@ -121,14 +159,19 @@ def main() -> None:
                 time.sleep(config.UPC_REQUEST_DELAY_S)
             try:
                 result = lookup_upc(client, upc)
+            except DailyLimit:
+                left = len(todo) - i
+                print(f"  ! The free barcode database's daily limit (about 100) is used up; "
+                      f"{left} barcode(s) will be looked up on a later rebuild. Titles come from "
+                      "overrides.json, so the catalog still builds.")
+                break
             except net.FetchError as exc:
                 # Leave it uncached so the next run tries again.
                 print(f"  {upc} -> lookup failed, will retry next run ({exc})")
                 continue
-            cache[upc] = result
             print(f"  {upc} -> {result['title'] if result else 'NOT FOUND (will ask again next run)'}")
             # Save after every hit so an interruption loses nothing.
-            files.write_json(config.UPC_CACHE_FILE, cache)
+            save_result(upc, result)
 
 
 if __name__ == "__main__":

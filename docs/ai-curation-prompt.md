@@ -21,8 +21,6 @@ behalf; you paste its answer into `data/overrides.json` yourself.
 1. Add your UPCs to `data/upcs.txt` and run `uv run dvd-lookup`.
    This fills `data/upc_lookup.json` with the retailer product names.
 2. Make the input list: one line per **new** disc, `UPC<TAB>product title`.
-   (Planned helper, not built yet: `uv run dvd-prompt` would print the prompt
-   below with this list already filled in, ready to paste.)
 3. Paste the prompt below into your AI, then your list where it says so.
 4. Merge the JSON it returns into `data/overrides.json` (it's one object keyed
    by UPC, the same shape as the existing entries). Read the "Please check"
@@ -128,6 +126,3 @@ MY DISCS (UPC, then the retailer title):
   director, composer, runtime, rating, box office, release date, synopsis,
   trailer. Character-name gaps (`characters`) are best filled by hand after a
   build, because only the build shows which ones Wikidata is missing.
-- If a future `dvd-prompt` command is built, it should print this prompt with
-  the input list filled from `data/upc_lookup.json` for UPCs that have no
-  entry in `data/overrides.json` yet.

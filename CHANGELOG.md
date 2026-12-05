@@ -6,6 +6,92 @@ its version (standard §1, "App versions"). Never rewrite old entries.
 
 ---
 
+## 2026-12-05: fixes from a second review (merged into `main`, pushed)
+
+A second full review found what the first missed; the user asked to fix everything.
+
+- **Streaming step no longer stops on one film** (`streaming.py`): a TMDB id that had gone
+  (404) failed the whole step on every rebuild, and any outage did too. Now a film that can't be
+  checked keeps its last result, a gone id is forgotten and looked up again, ids are saved as it
+  goes, and after 3 failures in a row it stops asking. Inside a build, films checked in the last
+  7 days keep their result (adding one disc no longer re-asks about the whole shelf);
+  `dvd-streaming` and `dvd-build --refresh` check all. The page's "Checked" date is the oldest.
+- **Correcting a wrong match now updates the cover and streaming:** `covers.json` and
+  `tmdb_ids.json` remember which film each was for, so a barcode re-added as a different film
+  gets a new cover and TMDB id. Covers saved before are adopted, not all fetched again; entries
+  of removed discs are kept so a re-add is recognised.
+- **Barcode database's daily limit** (`lookup.py`, `match.py`, `site/collection.js`): once it's
+  used up, a build stops looking up barcodes for that run instead of waiting a minute per
+  barcode, and the panel asks for the title (the disc can still be added). An hour later it tries
+  again.
+- `upc_lookup.json`: the panel and a rebuild no longer overwrite each other's new lookups.
+- Plainer page messages for a catalog opened from its file: they point to the Screening Room app
+  first (theater note and opening note; the locked film page is untouched).
+- `READ ME.txt` in the data folder: how to find the hidden window, and the new
+  `.screening-room-running.json`.
+- **mypy set up** (dev tools, `[tool.mypy]`, CI): 2 errors fixed in `enrich.py`, one stale
+  ignore removed.
+- Not done on purpose: portraits and covers of removed discs stay on disk (deleting them would
+  re-download the sample shelf's pictures after "Hide samples" then "Show"; they're never shown
+  wrongly now).
+- Checked: 121 Python tests (13 new; 12 of them fail on the old code), 6 Node tests, ruff, mypy,
+  site scripts parse; Mac app (Apple chip) built and passed its self-test. Nothing pushed.
+
+## 2026-12-05: fixes from a full review (merged into `main`, pushed)
+
+From a whole-project review the user asked for, then asked to carry out.
+
+- **Screensaver corner count fixed** (`site/screensaver.js`): one corner usually counted twice,
+  because arriving a frame or two apart, each wall's bounce counted. Now one hit per corner, and
+  a window smaller than the disc no longer "bounces" every frame. The bounce is a small pure
+  function with 6 Node tests (`tests/js/`), the project's first tests of page code.
+- **iTunes trailer fallback removed** (`enrich.py`, `config.py`): it fetched a `.m4v` for every film
+  without a YouTube id, but the page never played it, and its security policy blocks Apple's
+  videos. The saved field is dropped from `catalog.json` and older caches.
+- **One deleted Wikidata item no longer stops every rebuild:** `net.get_json` now gives up at
+  once on a final answer (404, 403...) instead of asking again 5 times with 5 retries each;
+  `enrich.wikidata_entity` treats a missing item as "no details" with a warning, and follows
+  merged items. Outages still stop the build as before ("Nothing was changed").
+- **Desktop app: one copy per data folder** (`desktop.py`): a second start (double-clicking on
+  Windows) opens the running copy's catalog instead of a second server on another port with a
+  second rebuilder. Lock file `.screening-room-running.json` in the data folder.
+- Crashes on odd answers fixed: a non-numeric `Content-Length` on the panel API (now 400), a
+  non-JSON reply from UPCitemdb (now "will retry next run").
+- Picture pass-through capped at 2 MB per picture (was 25 MB), so its 200-picture memory cache
+  stays small.
+- The User-Agent sent to Wikimedia reads the version from `pyproject.toml` (was fixed at 1.1);
+  the desktop app now carries `pyproject.toml`, and its self-test checks that.
+- CI lints `packaging` and `demo` too and runs the Node tests. `DEVELOPMENT.md`: a release check
+  (try a new app on a data folder made by the previous release), the single-copy rule, iTunes
+  claim removed. Stale comments fixed (`config.py`, `index.html`).
+- Checked: 108 Python tests, 6 Node tests, ruff clean, all site scripts parse; Mac app (Apple
+  chip) built locally and passed its self-test. Windows/Intel builds not run. Nothing pushed.
+
+## 2026-12-05: dependency updates
+
+- Merged Dependabot's httpx 0.28.1 → 0.29.0 (the app's web library) and setup-uv 10.4.0 → 10.4.2
+  (GitHub build workflows). Checked first: both match their official releases, and all three desktop
+  apps built and passed their self-tests. 102 tests and ruff pass locally. Nothing released.
+- `HANDOFF.md`: a plain `git fetch` also deletes the local-only tag `v1.0-local` (it did, and was
+  restored); use `git fetch --no-prune`.
+
+## 2026-12-05: notes brought up to date
+
+- `HANDOFF.md`: dropped two next steps that were no longer needed. Recorded why the README looks different in a local editor. No code or public page changed.
+- The local planning notes (not in the repository) were tidied, and `AGENTS.md` no longer
+  names removed idea numbers.
+- `docs/ai-curation-prompt.md`: removed two mentions of a `dvd-prompt` command that was
+  never built.
+
+## 2026-11-30: commit credit without a link
+
+- `AGENTS.md` has a new rule, "Commit credit": commits name Claude as
+  `Assisted-by: Claude … (Anthropic AI)` with no email address. Why: the user is happy to credit
+  Claude, but GitHub turned the email in the old `Co-Authored-By` line into a link to Anthropic's
+  account and a Contributors entry, and Anthropic had no part in the project. Older commits keep
+  the old line (rewriting published history isn't worth it).
+- `HANDOFF.md`: the rename is finished (folder moved, `.venv` rebuilt, `dev` index updated).
+
 ## 2026-11-30: one name, Screening Room
 
 - The project had two names (folder `dvd-catalog`, GitHub repo `screening-room`), which was

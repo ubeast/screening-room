@@ -73,3 +73,20 @@ def test_get_json_retries_wikidata_error_bodies(mock_client: MakeClient) -> None
 
 def test_redact_leaves_other_params() -> None:
     assert net.redact("https://x.org/p", {"q": "a b"}) == "https://x.org/p?q=a+b"
+
+
+def test_get_json_does_not_retry_final_statuses(mock_client: MakeClient) -> None:
+    calls: list[int] = []
+
+    def handler(status: int) -> Callable[[httpx.Request], httpx.Response]:
+        def answer(request: httpx.Request) -> httpx.Response:
+            calls.append(status)
+            return httpx.Response(status)
+        return answer
+
+    with pytest.raises(net.NotFound):
+        net.get_json(mock_client(handler(404)), "https://example.org/api")
+    with pytest.raises(net.FetchError) as err:
+        net.get_json(mock_client(handler(403)), "https://example.org/api")
+    assert not isinstance(err.value, net.NotFound)
+    assert calls == [404, 403]

@@ -9,6 +9,8 @@ data/enrich_cache.json
 data/tmdb_ids.json
 # Your collection setting (samples shown/hidden), written by the My Collection panel
 data/library.json
+# Written while the desktop app runs (uv run screening-room); see config.INSTANCE_FILE
+.screening-room-running.json
 .claude/
 
 # Desktop app builds (packaging/build.py)

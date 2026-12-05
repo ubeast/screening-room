@@ -11,6 +11,41 @@
      also press whatever was under the pointer.
    * Reduced motion: no bouncing; the disc sits centered and cross-fades.
    ========================================================================== */
+
+/**
+ * One animation frame of the bouncing logo. Pure (no page access), so
+ * tests/js/screensaver.test.mjs can check it with Node.
+ *
+ * `s` holds {x, y, vx, vy, armed} and is updated in place; maxX/maxY are how
+ * far the logo can travel (window size minus logo size). Returns whether it
+ * bounced and whether that bounce counts as a corner hit.
+ *
+ * Why `armed`: arriving at a corner rarely touches both walls in the same
+ * frame. The first wall counts (the other is within `slop` px), and a few
+ * frames later the second wall would count again: one corner, two hits.
+ * After a hit, no other hit counts until the logo has left the corner.
+ *
+ * An axis with no room to move (a window smaller than the logo) never
+ * bounces; otherwise it would "bounce", and count corners, every frame.
+ */
+(window.SR_LIB ||= {}).bounceStep = (s, dt, maxX, maxY, slop) => {
+  const axis = (pos, vel, max) => {
+    if (max <= 0) return { pos: 0, vel, hit: false };
+    pos += vel * dt;
+    if (pos <= 0 || pos >= max) return { pos: Math.max(0, Math.min(max, pos)), vel: -vel, hit: true };
+    return { pos, vel, hit: false };
+  };
+  const ax = axis(s.x, s.vx, maxX), ay = axis(s.y, s.vy, maxY);
+  s.x = ax.pos; s.vx = ax.vel; s.y = ay.pos; s.vy = ay.vel;
+  const nearX = maxX > 0 && (s.x <= slop || s.x >= maxX - slop);
+  const nearY = maxY > 0 && (s.y <= slop || s.y >= maxY - slop);
+  const inCorner = nearX && nearY;
+  const corner = (ax.hit || ay.hit) && inCorner && s.armed !== false;
+  if (corner) s.armed = false;
+  else if (!inCorner) s.armed = true;
+  return { bounced: ax.hit || ay.hit, corner };
+};
+
 (window.SR_MODULES ||= {}).screensaver = (sr) => {
   "use strict";
   const { $, shuffle, reduceMotion, SETTINGS } = sr;
@@ -58,24 +93,19 @@
       return;
     }
     const w = logo.offsetWidth, h = logo.offsetHeight;
-    x = Math.random() * (innerWidth - w); y = Math.random() * (innerHeight - h);
+    x = Math.random() * Math.max(0, innerWidth - w); y = Math.random() * Math.max(0, innerHeight - h);
     vx = SPEED * (Math.random() < 0.5 ? -1 : 1); vy = SPEED * (Math.random() < 0.5 ? -1 : 1);
     last = performance.now();
+    // Position and direction for this run; bounceStep updates them each frame.
+    const s = { x, y, vx, vy, armed: true };
     const step = (now) => {
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
-      const maxX = innerWidth - w, maxY = innerHeight - h;
-      x += vx * dt; y += vy * dt;
-      let hitX = false, hitY = false;
-      if (x <= 0 || x >= maxX) { vx = -vx; x = Math.max(0, Math.min(maxX, x)); hitX = true; }
-      if (y <= 0 || y >= maxY) { vy = -vy; y = Math.max(0, Math.min(maxY, y)); hitY = true; }
-      if (hitX || hitY) {
-        nextDisc();
-        // A corner = both walls at once, or the other wall within a few px.
-        const nearX = x <= CORNER_SLOP || x >= maxX - CORNER_SLOP;
-        const nearY = y <= CORNER_SLOP || y >= maxY - CORNER_SLOP;
-        if (nearX && nearY) celebrate();
-      }
-      logo.style.transform = `translate(${x}px, ${y}px)`;
+      // A corner = both walls at once, or the other wall within a few px
+      // (counted once per corner; see bounceStep above).
+      const hit = window.SR_LIB.bounceStep(s, dt, innerWidth - w, innerHeight - h, CORNER_SLOP);
+      if (hit.bounced) nextDisc();
+      if (hit.corner) celebrate();
+      logo.style.transform = `translate(${s.x}px, ${s.y}px)`;
       raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);

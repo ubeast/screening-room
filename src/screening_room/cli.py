@@ -20,7 +20,7 @@ def run_pipeline(refresh: bool = False) -> None:
     print("4/5 Building cast & crew index + portraits")
     people.main()
     print("5/5 Checking where films stream (optional)")
-    streaming.main()
+    streaming.main(refresh=refresh)
 
 
 def build() -> None:

@@ -4,9 +4,10 @@ Sources (all free, no API key):
   * Wikipedia REST summary -> poster image, synopsis, Wikidata item id.
   * Wikidata entity        -> director, cast, genres, runtime, MPA rating,
                               box office, IMDb id, official YouTube trailer id.
-  * iTunes Search API      -> fallback trailer (.m4v) when Wikidata has no
-                              YouTube id. (Its catalog search skips most
-                              big-studio films, hence fallback only.)
+  Films without a YouTube id get a YouTube search link instead. (An iTunes
+  .m4v trailer fallback was fetched until 2026-12-05, but the page never
+  played it, and its security policy wouldn't allow Apple's videos, so it
+  was removed.)
 
 Writes data/catalog.json (this step's file only), then refreshes
 site/catalog.js via site_data.publish().
@@ -19,6 +20,7 @@ after the cache, so editing a quote or genre never needs a refetch.
 """
 
 import argparse
+import functools
 import json
 import re
 import time
@@ -63,15 +65,6 @@ def is_qid(value: Any) -> bool:
 
 
 # ---------------------------------------------------------------- helpers ---
-
-def normalize(title: str) -> str:
-    """Lowercase, strip accents/punctuation/leading article for fuzzy matching."""
-    t = unicodedata.normalize("NFKD", title).encode("ascii", "ignore").decode()
-    t = re.sub(r"\(.*?\)", "", t.lower()).replace("&", "and")
-    t = re.sub(r"[^a-z0-9 ]", "", t)
-    t = re.sub(r"^(the|a|an) ", "", t.strip())
-    return re.sub(r"\s+", " ", t).strip()
-
 
 def claim_values(claims: dict[str, Any], prop: str) -> list[Any]:
     """Pull raw datavalues for a property, preferring 'preferred'-rank claims."""
@@ -152,9 +145,20 @@ def release_date(claims: dict[str, Any]) -> str | None:
     return max(d for d in dates if d.startswith(first_year))
 
 
-def wikidata_entity(client: httpx.Client, qid: str) -> dict[str, Any]:
-    data = net.get_json(client, config.WIKIDATA_ENTITY_URL.format(qid=qid))
-    entity: dict[str, Any] = data["entities"][qid]
+def wikidata_entity(client: httpx.Client, qid: str) -> dict[str, Any] | None:
+    """The Wikidata item's JSON, or None if Wikidata has no such item.
+
+    A deleted item answers 404. Before, that was retried like an outage and
+    then stopped the whole build, so one bad item blocked every rebuild.
+    A merged item redirects to the item it was merged into, and the answer
+    is then keyed by that item's id, not the one asked for.
+    """
+    try:
+        data = net.get_json(client, config.WIKIDATA_ENTITY_URL.format(qid=qid))
+    except net.NotFound:
+        return None
+    entities: dict[str, Any] = data.get("entities", {})
+    entity: dict[str, Any] | None = entities.get(qid) or next(iter(entities.values()), None)
     return entity
 
 
@@ -233,25 +237,6 @@ def wikidata_labels(client: httpx.Client, qids: list[str]) -> dict[str, str]:
     return labels
 
 
-def itunes_trailer(client: httpx.Client, title: str, year: int) -> str | None:
-    """Return an iTunes trailer preview URL for an exact title+year match."""
-    want = normalize(title)
-    try:
-        resp = net.get(client, config.ITUNES_API_URL,
-                        params={"term": title, "country": config.ITUNES_COUNTRY, "limit": 50})
-    except net.FetchError:
-        return None  # only a fallback trailer; not worth failing the film over
-    if resp.status_code != 200:
-        return None
-    for r in resp.json().get("results", []):
-        if r.get("kind") != "feature-movie":
-            continue
-        got_year = int(r.get("releaseDate", "0")[:4] or 0)
-        if normalize(r.get("trackName", "")) == want and abs(got_year - year) <= 1:
-            return r.get("previewUrl")
-    return None
-
-
 # ---------------------------------------------------------------- builder ---
 
 def build_record(client: httpx.Client, upc: str, base: dict[str, Any],
@@ -277,7 +262,11 @@ def build_record(client: httpx.Client, upc: str, base: dict[str, Any],
         movie["wikipedia"] = wk.get("content_urls", {}).get("desktop", {}).get("page")
         pending["_starring"] = wiki_starring(client, wk.get("title", title))
         if qid := wk.get("wikibase_item"):
-            claims = wikidata_entity(client, qid).get("claims", {})
+            entity = wikidata_entity(client, qid)
+            if entity is None:
+                warnings.append(f"Wikidata has no item {qid} (deleted?), so director, cast and other "
+                                "details are missing; try `dvd-build --refresh` later")
+            claims = (entity or {}).get("claims", {})
             def ids(prop: str, n: int = 99) -> list[str]:
                 return [v["id"] for v in claim_values(claims, prop)][:n]
             cast = cast_statements(claims)
@@ -304,9 +293,6 @@ def build_record(client: httpx.Client, upc: str, base: dict[str, Any],
             if box := claim_values(claims, P_BOX_OFFICE):
                 # Several figures exist (domestic/worldwide); the largest is worldwide.
                 movie["box_office"] = max(int(float(b["amount"])) for b in box)
-
-    if not movie.get("youtube"):
-        movie["trailer_mp4"] = itunes_trailer(client, title, year)
 
     if upc_hit:  # last-resort fallbacks from the barcode database
         movie.setdefault("synopsis", upc_hit.get("description"))
@@ -402,7 +388,10 @@ def main(refresh: bool = False) -> None:
                 fetched += 1
                 time.sleep(config.WIKI_REQUEST_DELAY_S)
             # Copies: the steps below add fields, and the cache must stay raw.
-            records.append((json.loads(json.dumps(movie)), pending, base))
+            movie = json.loads(json.dumps(movie))
+            # Saved by builds before 2026-12-05 (the removed iTunes fallback); unused.
+            movie.pop("trailer_mp4", None)
+            records.append((movie, pending, base))
 
         all_ids = sorted({q for _, p, _ in records for k, lst in p.items()
                           if not k.startswith("_") for q in lst if is_qid(q)})
@@ -417,7 +406,7 @@ def main(refresh: bool = False) -> None:
     for movie, pending, base in records:
         def name(q: str | None) -> str:
             # No label for a malformed id, so it drops out of directors/cast.
-            return labels.get(q, "") if is_qid(q) else ""
+            return labels.get(q, "") if q and is_qid(q) else ""
         # Structured people (stable Wikidata ids) power the people index,
         # portraits and the actor/director filters on the site.
         movie["directors"] = [{"id": q, "name": name(q)} for q in pending.get("director", []) if name(q)]
@@ -425,8 +414,10 @@ def main(refresh: bool = False) -> None:
         # Billing order: infobox "Starring" rank first, then people we at
         # least know a character for, then everyone else (stable sort).
         starring: list[str] = pending.get("_starring", [])
+        # partial, not a lambda: binds this film's values now (the loop
+        # variable trap) and keeps the types checkable.
         ordered = sorted((c for c in pending.get("_cast", []) if name(c["person"])),
-                         key=lambda c, st=starring, nm=name: billing_rank(c, st, nm))
+                         key=functools.partial(billing_rank, starring=starring, name=name))
         movie["cast"] = [
             {"id": c["person"], "name": name(c["person"]),
              "character": clean_character(name(c["role_item"]) if c["role_item"] else c["role_text"])}

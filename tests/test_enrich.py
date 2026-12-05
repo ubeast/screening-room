@@ -18,10 +18,20 @@ def date_claim(day: str, place: str | None = None, precision: int = 11) -> dict[
     return claim
 
 
-def test_normalize() -> None:
-    assert enrich.normalize("The Lord of the Rings: The Fellowship & Ring (2001)") == \
-        "lord of the rings the fellowship and ring"
-    assert enrich.normalize("Amélie") == "amelie"
+def test_deleted_wikidata_item_is_none_not_a_stopped_build(mock_client: MakeClient) -> None:
+    calls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(str(request.url))
+        return httpx.Response(404)
+
+    assert enrich.wikidata_entity(mock_client(handler), "Q1") is None
+    assert len(calls) == 1   # a 404 is final: asked once, not 25 times
+
+
+def test_merged_wikidata_item_uses_the_item_it_redirects_to(mock_client: MakeClient) -> None:
+    client = mock_client(lambda r: httpx.Response(200, json={"entities": {"Q2": {"claims": {"P1": []}}}}))
+    assert enrich.wikidata_entity(client, "Q1") == {"claims": {"P1": []}}
 
 
 def test_description_matches_year() -> None:

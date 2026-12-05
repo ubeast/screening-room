@@ -189,10 +189,10 @@ own file, so re-running one step never wipes another's results.
 | `data/overrides.json` | **You** (or the panel) | Clean title + year per barcode, plus any corrections. Always wins over fetched data. |
 | `data/upc_lookup.json` | `dvd-lookup` | Saved barcode lookups. Barcodes the database didn't know (`null`) are asked about again each run. |
 | `data/catalog.json` | `dvd-enrich` | Film metadata with your overrides applied. |
-| `data/covers.json` | `dvd-posters` | Cover image, palette, and which overrides each cover was made from. |
+| `data/covers.json` | `dvd-posters` | Cover image, palette, and which overrides and film each cover was made from (a barcode re-added as a different film gets a new cover). Keeps entries of removed discs for that reason. |
 | `data/portraits.json` | `dvd-people` | Which Commons photo each portrait came from, so a changed photo is re-downloaded. |
 | `data/enrich_cache.json` | `dvd-enrich` | *Git-ignored.* Saved Wikipedia/Wikidata results per film, so builds only fetch new films or films whose title/year changed. Safe to delete. |
-| `data/tmdb_ids.json` | `dvd-streaming` | *Git-ignored.* Barcode → TMDB id. Safe to delete. |
+| `data/tmdb_ids.json` | `dvd-streaming` | *Git-ignored.* Barcode → TMDB id and the film it was found for. Safe to delete. |
 | `site/catalog.js` | `dvd-enrich`, `dvd-posters` | What the page loads: `catalog.json` + `covers.json` merged. Don't edit it. |
 
 ## Pipeline
@@ -200,7 +200,7 @@ own file, so re-running one step never wipes another's results.
 | Step | Module | Source | Output |
 |---|---|---|---|
 | 1 | `lookup.py` | UPCitemdb free trial API (no key; ~100 lookups/day) | `data/upc_lookup.json` (cached, only new UPCs are queried) |
-| 2 | `enrich.py` | Wikipedia summary → Wikidata (director, cast, MPA rating, runtime, box office, IMDb id, trailer id, **US release date**); iTunes as trailer fallback. `edition.py` merges retailer-title hints with your `edition` override. | `data/catalog.json` (results saved in `data/enrich_cache.json`; `--refresh` ignores them) |
+| 2 | `enrich.py` | Wikipedia summary → Wikidata (director, cast, MPA rating, runtime, box office, IMDb id, trailer id, **US release date**); films without a YouTube trailer get a YouTube search link. `edition.py` merges retailer-title hints with your `edition` override. | `data/catalog.json` (results saved in `data/enrich_cache.json`; `--refresh` ignores them) |
 | 3 | `posters.py` | Retailer scans of the actual DVD case (Target/Best Buy/Walmart, via the barcode lookup), white-trimmed and normalized to the DVD keep-case ratio; Wikipedia poster as fallback. Palette extracted with Pillow. | `site/posters/*.jpg`, `data/covers.json` |
 | 4 | `people.py` | Wikidata (portrait file, birth/death dates, Wikipedia page) → Wikimedia Commons 500px thumbnails + author/license, cropped 4:5 | `site/people/<wikidata-id>.jpg`, `site/people.js` |
 | 5 | `streaming.py` | *Optional.* TMDB watch providers (data from JustWatch) for your region, bucketed into free / free with ads / free with a library card / subscription / rent / buy. Provider logos cached locally. | `site/streaming.js`, `site/providers/`, `data/tmdb_ids.json` |
@@ -216,8 +216,16 @@ build lists anything worth a look, such as a film with no Wikipedia match or a
 Wikidata year that disagrees with `overrides.json` (often a wrong film match).
 
 Step 5 can be re-run on its own (`uv run dvd-streaming`) because availability
-changes weekly. The page shows the date it was checked. Without a key it is
-skipped and the streaming features stay hidden.
+changes weekly; that checks every film. Inside a full build it only checks films
+that are new, re-matched, or last checked 7 or more days ago (`STREAMING_MAX_AGE_DAYS`),
+so adding one disc doesn't re-ask TMDB about the whole shelf; `dvd-build --refresh`
+checks all. The page shows the date of the oldest check. A film that can't be checked
+keeps its last result, and after 3 failures in a row (`STREAMING_MAX_FAILURES`) the step
+stops asking. Without a key it is skipped and the streaming features stay hidden.
+
+When UPCitemdb's free daily limit (about 100) runs out, a build stops looking up barcodes
+for that run (titles come from `overrides.json`, so it still builds), and the panel asks for
+the film's title instead of waiting a minute per barcode.
 
 All Python settings (paths, sizes, ratios, rate limits, port, region) live in
 `src/screening_room/config.py`; page settings (timings, seasons, dayparts, trivia
@@ -256,6 +264,15 @@ The built app keeps each person's films in `Documents/Screening Room` (or wherev
 there, with a `READ ME.txt` on adding discs. Every start refreshes the page's program files
 (`app.js`, styles, fonts...) from the app but never the person's `data/` or the files a
 build writes (`catalog.js`, `posters/`, `people/`...), so a newer app never touches their films.
+That also means a newer `app.js` must still work with the `catalog.js` an older version built,
+until the person rebuilds: before a release that changes what the page reads, start the new
+app on a data folder made by the previous release and check the catalog opens.
+
+Only one copy runs per data folder: while running, the app writes
+`.screening-room-running.json` (its address and a random id) there. Starting it again
+(double-clicking on Windows) opens the running copy's catalog instead of starting a second
+server and rebuilder. Quit removes the file; one left by a crash is ignored, because no server
+answers with its id.
 
 Building (PyInstaller, for the computer you're on):
 
@@ -280,7 +297,9 @@ click-through).
 
 ```
 uv run pytest            # unit tests; no network needed
-uv run ruff check src tests
+uv run ruff check src tests packaging demo
+uv run mypy              # type hints in src/screening_room
+node --test tests/js/    # page logic (the screensaver's bounce); needs Node
 ```
 
 The same checks run on GitHub Actions (`.github/workflows/ci.yml`) for every

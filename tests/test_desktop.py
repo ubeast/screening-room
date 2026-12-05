@@ -1,5 +1,6 @@
 """Desktop app: the data folder outside the app, and the launcher's server."""
 
+import json
 import queue
 import socket
 import urllib.request
@@ -110,3 +111,44 @@ def test_server_falls_back_to_a_free_port(monkeypatch: pytest.MonkeyPatch, tmp_p
         finally:
             httpd.shutdown()
             httpd.server_close()
+
+
+def test_no_running_app_without_a_lock_file_or_with_a_stale_one(tmp_path: Path) -> None:
+    lock = tmp_path / "running.json"
+    assert desktop.running_instance(lock) is None
+    lock.write_text("not json")
+    assert desktop.running_instance(lock) is None
+    with socket.socket() as s:   # a port nothing listens on any more
+        s.bind((config.SERVE_HOST, 0))
+        port = s.getsockname()[1]
+    lock.write_text(json.dumps({"url": f"http://{config.SERVE_HOST}:{port}/", "instance": "x"}))
+    assert desktop.running_instance(lock) is None
+    lock.write_text(json.dumps({"url": "http://evil.example/", "instance": "x"}))
+    assert desktop.running_instance(lock) is None
+
+
+def test_second_start_finds_the_running_app(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """Needs local binding (blocked inside the Claude Code sandbox, see AGENTS.md)."""
+    (tmp_path / "index.html").write_text("<html>ok</html>")
+    monkeypatch.setattr(config, "SITE_DIR", tmp_path)
+    monkeypatch.setattr(config, "SERVE_PORT", 0)
+    monkeypatch.setattr(server, "INSTANCE_ID", None)
+    monkeypatch.setattr("screening_room.collection.sample_codes", list)
+    monkeypatch.setattr("screening_room.collection.read_library", lambda: {"show_samples": True})
+    monkeypatch.setattr("screening_room.collection.own_discs", list)
+    lock = tmp_path / "running.json"
+    httpd, url = desktop.start_server()
+    try:
+        token = desktop.claim_instance(lock, url)
+        assert desktop.running_instance(lock) == url
+        # Another program's id on that port doesn't count.
+        monkeypatch.setattr(server, "INSTANCE_ID", "someone-else")
+        assert desktop.running_instance(lock) is None
+        # Quit removes the file only if it's still ours.
+        desktop.release_instance(lock, "not-ours")
+        assert lock.exists()
+        desktop.release_instance(lock, token)
+        assert not lock.exists()
+    finally:
+        httpd.shutdown()
+        httpd.server_close()

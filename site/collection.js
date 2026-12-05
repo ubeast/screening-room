@@ -188,7 +188,10 @@
            <p class="coll-ask">Is this <em>${esc(c.title)}</em> (${c.year})?</p>
            <p class="coll-meta">${meta(c)}</p>
            <p class="coll-hint coll-compare">Compare the picture and title with the case in your hand.</p></div></div>`
-      : `<p class="coll-ask-sm">${c ? "Which film is it?" : card.shop ? "No film found for this disc. Which film is it?" : "The barcode database doesn't know this disc. Which film is it?"}</p>`;
+      : `<p class="coll-ask-sm">${c ? "Which film is it?"
+          : card.limit ? "The free barcode database has used up today's lookups (about 100 a day). Type the film's title to add it anyway."
+          : card.shop ? "No film found for this disc. Which film is it?"
+          : "The barcode database doesn't know this disc. Which film is it?"}</p>`;
     return `${head}${ask}
       ${card.searchOpen || !c ? searchForm(card) : ""}
       ${c && !card.searchOpen ? `<div class="coll-actions">
@@ -271,7 +274,7 @@
     renderCards();
     try {
       const r = await api("/api/lookup", { upc: next.upc });
-      Object.assign(next, { state: "ready", shop: r.shop_title, guess: r.guess, candidates: r.candidates, idx: 0 });
+      Object.assign(next, { state: "ready", shop: r.shop_title, guess: r.guess, candidates: r.candidates, idx: 0, limit: !!r.limit });
     } catch (err) {
       Object.assign(next, { state: "error", error: err.message });
     }

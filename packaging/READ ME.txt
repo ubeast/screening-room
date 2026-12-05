@@ -3,7 +3,9 @@ Screening Room: your films folder
 
 This folder holds your catalog. The Screening Room app reads it and never
 changes anything here except what a rebuild writes. Replacing the app with
-a newer version leaves this folder alone.
+a newer version leaves this folder alone. While the app runs it also keeps
+a small file named .screening-room-running.json here, so starting it twice
+opens the same catalog; it goes away when you quit (delete it if it stays).
 
 It starts with a sample shelf of 17 public-domain films so you can look around.
 
@@ -28,7 +30,9 @@ By hand, if you prefer:
    no comma after it. If the rebuild reports a problem with this file, a
    missing or extra comma is the usual cause.
 
-3. In the Screening Room window, click "Rebuild catalog". New barcodes are
+3. In the Screening Room window, click "Rebuild catalog". The window starts
+   out of the way: on a Mac, click Screening Room's icon in the Dock; on
+   Windows, click it in the taskbar. New barcodes are
    looked up slowly (the free barcode service allows about 6 a minute), so
    a long list takes a while. Then reload the page in your browser.
 

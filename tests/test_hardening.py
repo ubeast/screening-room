@@ -154,3 +154,10 @@ def test_get_json_retries_html_pages_then_gives_up(mock_client: MakeClient) -> N
 ])
 def test_override_problem(base: dict[str, object], bad: bool) -> None:
     assert (enrich.override_problem(base) is not None) is bad
+
+
+def test_upc_lookup_html_reply_is_a_fetch_error(mock_client: MakeClient) -> None:
+    """An HTML page with status 200 means "ask again next run", not a crash."""
+    client = mock_client(lambda r: httpx.Response(200, text="<html>busy</html>"))
+    with pytest.raises(net.FetchError):
+        lookup.lookup_upc(client, "053939273427")

@@ -1,5 +1,6 @@
 """The "+ My Collection" panel: data files, film matching, the server API."""
 
+import http.client
 import json
 import threading
 import time
@@ -321,3 +322,19 @@ def test_hello_and_bye_through_the_api(api: tuple[str, FakeRebuilder], monkeypat
     assert post(host, "/api/bye", {"id": "../../etc"})[0] == 400
     # Another website can't close the app.
     assert post(host, "/api/hello", {"id": "x"}, Origin="http://evil.example")[0] == 403
+
+
+def test_non_numeric_content_length_is_a_400(api: tuple[str, FakeRebuilder]) -> None:
+    host = api[0]
+    conn = http.client.HTTPConnection(host, timeout=5)
+    try:
+        conn.putrequest("POST", "/api/add", skip_host=True)
+        for name, value in (("Host", host), ("Origin", f"http://{host}"),
+                            ("Content-Type", "application/json"), ("Content-Length", "abc")):
+            conn.putheader(name, value)
+        conn.endheaders()
+        resp = conn.getresponse()
+        assert resp.status == 400
+        assert "body" in json.loads(resp.read())["error"]
+    finally:
+        conn.close()

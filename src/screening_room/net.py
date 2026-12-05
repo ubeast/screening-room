@@ -4,7 +4,7 @@
 `http` package, which httpx and the dev server both import.)
 
 Every pipeline step talks to free public APIs (UPCitemdb, Wikipedia,
-Wikidata, Commons, iTunes, TMDB) that throttle bursts and occasionally time
+Wikidata, Commons, TMDB) that throttle bursts and occasionally time
 out. Before this module each step handled that differently, and some not at
 all: a single "429 Too Many Requests" from Wikipedia was treated as "no such
 page" and silently stripped a film of its data, and one network timeout
@@ -28,11 +28,28 @@ from screening_room import config
 
 
 class FetchError(RuntimeError):
-    """A request kept failing after every retry (message has secrets removed)."""
+    """A request kept failing after every retry (message has secrets removed).
+
+    `status` is the last HTTP status when retries ran out on one (e.g. 429
+    for throttling), else None: lookup.py tells the barcode database's daily
+    limit from a dropped connection with it.
+    """
+
+    def __init__(self, message: str, status: int | None = None) -> None:
+        super().__init__(message)
+        self.status = status
 
 
 class TooLarge(FetchError):
     """The response was bigger than the caller's byte limit."""
+
+
+class NotFound(FetchError):
+    """get_json: the server answered 404/410, so retrying can't help.
+
+    A FetchError, so callers that don't care stop as before; callers for
+    whom "no such thing" is normal (a deleted Wikidata item) catch it.
+    """
 
 
 def redact(url: str | httpx.URL, params: Mapping[str, Any] | None = None) -> str:
@@ -68,17 +85,19 @@ def get(
     oversized download never sits in memory.
     """
     last: str = ""
+    last_status: int | None = None
     resp: httpx.Response | None = None
     for attempt in range(retries):
         if attempt:
             time.sleep(_retry_wait(resp, attempt - 1, backoff_s))
         resp = None
+        last_status = None
         try:
             request = client.build_request("GET", url, params=params, headers=headers)
             resp = client.send(request, stream=True)
             try:
                 if resp.status_code in config.HTTP_RETRY_STATUSES:
-                    last = f"HTTP {resp.status_code}"
+                    last, last_status = f"HTTP {resp.status_code}", resp.status_code
                     continue
                 if max_bytes is None:
                     resp.read()
@@ -103,7 +122,7 @@ def get(
         except httpx.TransportError as exc:  # timeouts, DNS, dropped connections
             last = f"{type(exc).__name__}: {exc}"
     # `from None`: the chained httpx error would print the unredacted URL.
-    raise FetchError(f"Gave up on {redact(url, params)} after {retries} tries ({last})") from None
+    raise FetchError(f"Gave up on {redact(url, params)} after {retries} tries ({last})", last_status) from None
 
 
 def get_json(client: httpx.Client, url: str, params: Mapping[str, Any] | None = None) -> dict[str, Any]:
@@ -119,9 +138,13 @@ def get_json(client: httpx.Client, url: str, params: Mapping[str, Any] | None = 
         if attempt:
             time.sleep(config.HTTP_RETRY_BACKOFF_S * attempt)
         resp = get(client, url, params=params)
+        # Any other status is final: `get` has already retried the transient
+        # ones (429/5xx). Asking again would repeat each 404 five more times,
+        # each with its own retries, before giving up anyway.
+        if resp.status_code in config.HTTP_NOT_FOUND_STATUSES:
+            raise NotFound(f"{redact(url, params)} answered HTTP {resp.status_code}")
         if resp.status_code != 200:
-            last = f"HTTP {resp.status_code}"
-            continue
+            raise FetchError(f"{redact(url, params)} answered HTTP {resp.status_code}")
         try:
             data: Any = resp.json()
         except ValueError:
@@ -137,14 +160,17 @@ def get_json(client: httpx.Client, url: str, params: Mapping[str, Any] | None = 
     raise FetchError(f"Gave up on {redact(url, params)}: {last}")
 
 
-def fetch_bytes(client: httpx.Client, url: str, *, headers: Mapping[str, str] | None = None) -> bytes | None:
-    """Download a file (image) up to MAX_DOWNLOAD_BYTES; None if it can't be had.
+def fetch_bytes(
+    client: httpx.Client, url: str, *, headers: Mapping[str, str] | None = None,
+    max_bytes: int = config.MAX_DOWNLOAD_BYTES,
+) -> bytes | None:
+    """Download a file (image) up to `max_bytes`; None if it can't be had.
 
     Missing images are normal (dead retailer links), so this reports and
     moves on instead of stopping the build.
     """
     try:
-        resp = get(client, url, headers=headers, max_bytes=config.MAX_DOWNLOAD_BYTES)
+        resp = get(client, url, headers=headers, max_bytes=max_bytes)
     except FetchError as exc:
         print(f"    ! {exc}")
         return None
