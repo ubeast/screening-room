@@ -6,6 +6,15 @@ its version (standard §1, "App versions"). Never rewrite old entries.
 
 ---
 
+## 2026-12-05: notes only
+
+- CI and a build-only "Release apps" run passed after the push: all three apps built and passed
+  their self-tests.
+- Decided by the user: no new Mac or Windows release until C12 (the "new version available" note)
+  is built; it ships in 1.2. A plan is in the local ideas list, not yet approved.
+- Two open questions in `HANDOFF.md`: QR stickers printed from the desktop app can't be opened by
+  a phone, and the "your films" wording (the app keeps the list, not the films).
+
 ## 2026-12-05: pushed; CI fix for the page tests
 
 - Both reviews' fixes pushed to GitHub with the user's yes, as one commit (the 20 local commits
