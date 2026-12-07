@@ -6,6 +6,17 @@ its version (standard §1, "App versions"). Never rewrite old entries.
 
 ---
 
+## 2026-12-07: "new version available" bar, version 1.2.0 (branch `update-note`)
+
+- The downloaded app asks GitHub once a day for the latest published release and, if it's newer,
+  shows a bar on the main page with **Download** and **Not now** (`updates.py`, `site/update.js`).
+  Off when running from the code, and with `SCREENING_ROOM_UPDATE_CHECK=off`. It must ship in
+  1.2: version 1.1 can't announce anything.
+- README's privacy list now mentions the daily check; release notes say what's new.
+- Checked: 148 Python + 6 Node tests, ruff, mypy; the bar in headless Chrome (wide, narrow,
+  scrolled, "Not now", film page unchanged); the live GitHub question (answers v1.1).
+- Mac app 1.2.0 test build (Apple chip) passed its self-test; not released, no tag.
+
 ## 2026-12-05: notes only
 
 - CI and a build-only "Release apps" run passed after the push: all three apps built and passed

@@ -70,6 +70,9 @@ version never touches them. On Linux, or to run it from the code, see the
 
 - **No account, no ads, no tracking.** Your list of films lives in a folder on your computer.
 - **Online only when needed:** looking up a new film, and playing trailers. Browsing works offline.
+- **New versions:** once a day the downloaded app asks GitHub whether there's a newer one and, if so,
+  shows a download link. Nothing about you or your films is sent, and it can be switched off
+  ([how](DEVELOPMENT.md#environment-variables)).
 - **Optional:** with a free key from TMDB, each film also shows where it can be streamed in your
   country, for when the disc isn't at hand. See the developer guide.
 

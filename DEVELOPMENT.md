@@ -244,6 +244,7 @@ Put these in a git-ignored `.env` (copy `.env.example`); real environment variab
 | `SCREENING_ROOM_REGION` | `US` | Country for streaming availability. |
 | `SCREENING_ROOM_USER_AGENT` | generic | Wikimedia rejects requests without a descriptive UA containing a URL. Put your own contact URL here if you run this a lot. |
 | `SCREENING_ROOM_PORT` | `8765` | Port for `dvd-serve`. |
+| `SCREENING_ROOM_UPDATE_CHECK` | `on` | `off` stops the downloaded app asking GitHub for a newer version. |
 
 The project was called dvd-catalog until 2026-11-30. The old `DVD_CATALOG_*` names still work when the new name isn't set, so an older `.env` needs no change.
 
@@ -273,6 +274,14 @@ Only one copy runs per data folder: while running, the app writes
 (double-clicking on Windows) opens the running copy's catalog instead of starting a second
 server and rebuilder. Quit removes the file; one left by a crash is ignored, because no server
 answers with its id.
+
+**New-version bar:** at most once a day the downloaded app asks GitHub for the latest
+*published* release (`updates.py`; the answer is kept in `data/update_check.json`). If it's
+higher than the app's own version, the main page shows a bar at the top with **Download** and
+**Not now** (`site/update.js`); "Not now" hides it until a later version. Offline or with no
+answer, nothing shows. Running from the code never checks. So publishing a release is what
+tells people about it: a draft isn't announced, and the tag must be a plain number (`v1.3`).
+To see the bar without releasing, build the app with a lower version in `pyproject.toml`.
 
 Building (PyInstaller, for the computer you're on):
 
@@ -366,6 +375,7 @@ If you host the `site/` folder somewhere else, enter that URL instead.
 |---|---|
 | `index.html`, `styles.css`, `app.js` | The page, its styles, and the core app (hero, views, filters, detail, theater, roulette). |
 | `collection.js`, `collection.css` | The "+ My Collection" panel (its own file and `coll-*` classes, so the locked film page's styles are untouched). |
+| `update.js`, `update.css` | The "new version available" bar (`up-*` classes). |
 | `connections.js`, `trivia.js`, `screensaver.js` | Feature modules. Each registers on `window.SR_MODULES`; `app.js` boots them with the helpers they need. |
 | `print.html`, `print.css`, `print.js` | Catalog booklet + QR sticker layouts. |
 | `fonts/` | Fraunces, Inter, JetBrains Mono (variable woff2, Latin subset) with their SIL Open Font License files. |

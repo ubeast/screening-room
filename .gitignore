@@ -7,6 +7,8 @@ __pycache__/
 # Regenerable caches (rebuilt by `uv run dvd-build`)
 data/enrich_cache.json
 data/tmdb_ids.json
+# When the desktop app last asked for a newer version (updates.py)
+data/update_check.json
 # Your collection setting (samples shown/hidden), written by the My Collection panel
 data/library.json
 # Written while the desktop app runs (uv run screening-room); see config.INSTANCE_FILE

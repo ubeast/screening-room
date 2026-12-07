@@ -306,5 +306,16 @@ PAGE_CLOSE_GRACE_S: float = 10.0
 INSTANCE_FILE: Path = PROJECT_ROOT / ".screening-room-running.json"
 # How long a second start waits for the running app's server to answer.
 INSTANCE_CHECK_TIMEOUT_S: float = 2.0
+# Desktop app: the "a new version is available" bar (updates.py). Switch it
+# off with SCREENING_ROOM_UPDATE_CHECK=off.
+UPDATE_CHECK: bool = _setting("UPDATE_CHECK", "on").strip().lower() not in ("off", "no", "false", "0")
+# GitHub's public "latest published release" of this project, and the page a
+# person downloads from.
+UPDATE_API_URL: str = "https://api.github.com/repos/ubeast/screening-room/releases/latest"
+UPDATE_DOWNLOAD_URL: str = "https://github.com/ubeast/screening-room/releases/latest"
+UPDATE_INTERVAL_S: float = 24 * 3600.0
+UPDATE_TIMEOUT_S: float = 5.0
+# When it last asked, and the answer. Regenerable, so git-ignored.
+UPDATE_CACHE_FILE: Path = DATA_DIR / "update_check.json"
 # Largest JSON body the panel's API accepts (a title search is tiny).
 API_MAX_BODY_BYTES: int = 16 * 1024

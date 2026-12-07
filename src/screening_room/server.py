@@ -7,6 +7,7 @@ this server. The desktop app runs the same server (desktop.py).
 API (JSON):
     GET  /api/status   can this browser edit; samples; your discs; build state
     GET  /api/thumb    a film picture from Wikimedia, passed through
+    GET  /api/update   a newer version of the app, if any (updates.py)
     POST /api/lookup   {"upc"}                -> shop title + film candidates
     POST /api/search   {"title", "year"?}     -> film candidates
     POST /api/add      {"upc","title","year"} -> saved; rebuild scheduled
@@ -41,7 +42,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import httpx
 
-from screening_room import cli, collection, config, match, net
+from screening_room import cli, collection, config, match, net, updates
 
 # Host names that mean "this computer" (no port). LAN names never count.
 LOOPBACK_NAMES: frozenset[str] = frozenset({"localhost", "127.0.0.1", "::1"})
@@ -259,6 +260,10 @@ class SiteHandler(http.server.SimpleHTTPRequestHandler):
             self.send_error(403, "Unknown host")
         elif path == "/api/status":
             self.send_json(status_payload(self.from_this_computer()))
+        elif path == "/api/update" and self.from_this_computer():
+            # May wait a few seconds for GitHub (once a day); each request
+            # has its own thread, so nothing else waits with it.
+            self.send_json(updates.available())
         elif path == "/api/thumb" and self.from_this_computer():
             self.send_thumb(parse_qs(urlsplit(self.path).query).get("url", [""])[0])
         else:

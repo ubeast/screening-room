@@ -2,6 +2,8 @@
 
 *The film collection catalog that feels like going to the movies.*
 
+**New in 1.2:** the app now tells you when a newer version is available. Updating from an earlier version: close the catalog, then replace the old app with this one; your films stay as they are.
+
 ## Download
 
 | Your computer | File |

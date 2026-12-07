@@ -1,0 +1,19 @@
+/* The "new version available" bar (update.js). Its own up-* classes, in its
+   own file, so the locked film page's styles stay untouched. */
+
+body.has-update { --update-h: 38px; }
+/* The top bar grows by the bar's height and the page starts that much lower. */
+body.has-update .topbar { padding-top: calc(14px + var(--update-h)); }
+body.has-update .topbar.scrolled { padding-top: calc(10px + var(--update-h)); }
+body.has-update main { padding-top: var(--update-h); }
+
+.up-bar {
+  position: absolute; inset: 0 0 auto 0; height: var(--update-h);
+  display: flex; align-items: center; justify-content: center; gap: 18px; padding: 0 12px;
+  background: var(--deep); border-bottom: 1px solid color-mix(in oklab, var(--accent) 45%, transparent);
+  font: 500 13px/1.2 var(--sans); color: var(--ink); white-space: nowrap;
+}
+.up-bar p { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.up-bar a { color: var(--accent); font-weight: 700; }
+.up-bar button { border: 0; background: none; padding: 4px 2px; font: inherit; color: var(--ink-2); text-decoration: underline; cursor: pointer; }
+.up-bar button:hover { color: var(--ink); }
