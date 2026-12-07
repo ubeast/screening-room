@@ -1,5 +1,8 @@
 /* ==========================================================================
-   The "a new version is available" bar at the top of the main page.
+   The bar at the top of the main page: "a new version is available" in the
+   app, or "this is a test drive" on the GitHub Pages copy (pages.yml marks
+   <html data-testdrive="download address">).
+
 
    Asks the catalog's own server (GET /api/update; updates.py does the
    asking of GitHub, and only in the downloaded app). Nothing shows unless
@@ -19,33 +22,46 @@
   const dismissed = () => { try { return localStorage.getItem(DISMISSED_KEY); } catch { return null; } };
   const dismiss = (v) => { try { localStorage.setItem(DISMISSED_KEY, v); } catch { /* see above */ } };
 
-  function show({ version, url }) {
+  // "Not now" is offered only when there is something to put off (onLater).
+  function show(message, linkText, url, onLater) {
     const bar = document.createElement("aside");
     bar.className = "up-bar";
-    bar.setAttribute("aria-label", "App update");
+    bar.setAttribute("aria-label", onLater ? "App update" : "Test drive");
     const text = document.createElement("p");
-    text.textContent = `Screening Room ${version} is available`;
+    text.textContent = message;
     // A new tab: leaving the catalog's own tab would close the app.
     const link = document.createElement("a");
     link.href = url;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
-    link.textContent = "Download ↗";
-    const later = document.createElement("button");
-    later.type = "button";
-    later.textContent = "Not now";
-    later.addEventListener("click", () => {
-      dismiss(version);
-      bar.remove();
-      document.body.classList.remove("has-update");
-    });
-    bar.append(text, link, later);
+    link.textContent = linkText;
+    bar.append(text, link);
+    if (onLater) {
+      const later = document.createElement("button");
+      later.type = "button";
+      later.textContent = "Not now";
+      later.addEventListener("click", () => {
+        onLater();
+        bar.remove();
+        document.body.classList.remove("has-update");
+      });
+      bar.append(later);
+    }
     document.getElementById("topbar").prepend(bar);
     document.body.classList.add("has-update");
   }
 
+  const testDrive = document.documentElement.dataset.testdrive;
+  if (testDrive) {
+    show("Test drive with sample films", "Get the app ↗", testDrive);
+    return;
+  }
+
   fetch("/api/update")
     .then((r) => (r.ok ? r.json() : null))
-    .then((u) => { if (u?.version && u.url && u.version !== dismissed()) show(u); })
+    .then((u) => {
+      if (!u?.version || !u.url || u.version === dismissed()) return;
+      show(`Screening Room ${u.version} is available`, "Download ↗", u.url, () => dismiss(u.version));
+    })
     .catch(() => { /* no server, or it has closed: nothing to say */ });
 })();

@@ -6,6 +6,14 @@ its version (standard §1, "App versions"). Never rewrite old entries.
 
 ---
 
+## 2026-12-07: test drive on GitHub Pages (branch `test-drive`)
+
+- Visitors can try the catalog before downloading: `.github/workflows/pages.yml` publishes the
+  sample shelf; the published copy shows a "Test drive" bar, My Collection points to
+  the download, and nothing looks for the app's server. README gains "Try it in your browser".
+- Checked: 150 Python + 6 Node tests, ruff, mypy; headless Chrome on a marked copy under a
+  subfolder (main page, My Collection, trailer, print page, narrow window). Not published.
+
 ## 2026-12-07: "new version available" bar, version 1.2.0 (branch `update-note`)
 
 - The downloaded app asks GitHub once a day for the latest published release and, if it's newer,

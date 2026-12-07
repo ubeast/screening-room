@@ -8,7 +8,8 @@
 </p>
 
 <p align="center">
-  <b><a href="https://github.com/ubeast/screening-room/releases/latest">Download for Mac or Windows</a></b>
+  <b><a href="https://ubeast.github.io/screening-room/">Try it in your browser</a></b>
+  &nbsp;·&nbsp; <b><a href="https://github.com/ubeast/screening-room/releases/latest">Download for Mac or Windows</a></b>
   &nbsp;·&nbsp; free &nbsp;·&nbsp; no account &nbsp;·&nbsp; your films stay on your computer
 </p>
 

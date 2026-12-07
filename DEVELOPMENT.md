@@ -302,6 +302,15 @@ There are two Mac downloads because Pillow has no single wheel for both chips. T
 unsigned for now, so Mac and Windows warn on first open (the release notes explain the
 click-through).
 
+## Test drive (GitHub Pages)
+
+`.github/workflows/pages.yml` publishes `site/`, with the sample shelf as committed, to
+<https://ubeast.github.io/screening-room/> on every push to `main` that changes it. It adds
+`data-testdrive` to `<html>`, which shows the "Test drive" bar, makes My Collection point to the
+download instead of looking for a server, and stops the open/close messages. Everything in
+`site/` becomes public there, so commit only the sample shelf. One-time setup: repository
+Settings → Pages → Source: **GitHub Actions**.
+
 ## Development
 
 ```
@@ -375,7 +384,7 @@ If you host the `site/` folder somewhere else, enter that URL instead.
 |---|---|
 | `index.html`, `styles.css`, `app.js` | The page, its styles, and the core app (hero, views, filters, detail, theater, roulette). |
 | `collection.js`, `collection.css` | The "+ My Collection" panel (its own file and `coll-*` classes, so the locked film page's styles are untouched). |
-| `update.js`, `update.css` | The "new version available" bar (`up-*` classes). |
+| `update.js`, `update.css` | The bar at the top: "new version available", or "test drive" (`up-*` classes). |
 | `connections.js`, `trivia.js`, `screensaver.js` | Feature modules. Each registers on `window.SR_MODULES`; `app.js` boots them with the helpers they need. |
 | `print.html`, `print.css`, `print.js` | Catalog booklet + QR sticker layouts. |
 | `fonts/` | Fraunces, Inter, JetBrains Mono (variable woff2, Latin subset) with their SIL Open Font License files. |

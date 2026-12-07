@@ -9,7 +9,8 @@
    ========================================================================== */
 (() => {
   "use strict";
-  if (location.protocol === "file:") return;
+  // Neither has a server to tell: a file, or the GitHub Pages test drive.
+  if (location.protocol === "file:" || document.documentElement.dataset.testdrive) return;
   const id = crypto.randomUUID ? crypto.randomUUID() : `p${Date.now()}${Math.random().toString(36).slice(2)}`;
   // keepalive: the goodbye must still go out while the page is closing.
   const send = (path) => fetch(path, {

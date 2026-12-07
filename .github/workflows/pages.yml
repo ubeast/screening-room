@@ -1,0 +1,48 @@
+# The test drive: publishes site/ (the 17-film public-domain sample shelf) to
+# GitHub Pages, so people can try the catalog before downloading the app.
+# It is the same page as in the app, with one mark added to <html> that makes
+# it say it's a test drive (site/update.js, collection.js, presence.js).
+#
+# Needs Pages switched on once: Settings -> Pages -> Source: GitHub Actions.
+name: Test drive
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Only one publish at a time; a newer push waits for the running one.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write     # deploy-pages proves to Pages which run this is
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      # The value is where "Get the app" leads; a fork gets its own releases.
+      # Both pages that talk to the app's server are marked. grep fails the run
+      # if an <html> tag changed and the mark didn't go in.
+      - name: Mark the page as a test drive
+        run: |
+          sed -i "s|<html lang=\"en\">|<html lang=\"en\" data-testdrive=\"$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/latest\">|" site/index.html site/print.html
+          for page in site/index.html site/print.html; do grep -q 'data-testdrive=' "$page"; done
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9  # v5.0.0
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346  # v5.0.1

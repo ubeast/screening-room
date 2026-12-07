@@ -243,6 +243,13 @@
 
   // ------------------------------------------------------------- flows ---
   async function refresh() {
+    // The GitHub Pages copy has no server behind it (see pages.yml).
+    const testDrive = document.documentElement.dataset.testdrive;
+    if (testDrive) {
+      showNote(`<b>This is a test drive.</b> To catalog your own discs, get the free Screening Room app.
+        <a href="${esc(testDrive)}" target="_blank" rel="noopener noreferrer">Get the app ↗</a>`);
+      return;
+    }
     if (isFile) {
       showNote(`<b>Adding discs needs the catalog running.</b> Open the Screening Room app, or run
         <code>uv run dvd-serve</code>, then add discs there. (This page was opened straight from disk.)`);
