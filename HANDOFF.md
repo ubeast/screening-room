@@ -1,6 +1,6 @@
 # Handoff: screening-room
 
-_Last updated: 2026-12-08 (finishing touches built on branch `finish-1.2`, not merged; the 1.2 draft is held). Rewritten at the end of each work session; history goes in git and `CHANGELOG.md`, not here._
+_Last updated: 2026-12-08 (finishing touches merged into `main`; the 1.2 draft is held). Rewritten at the end of each work session; history goes in git and `CHANGELOG.md`, not here._
 
 ## What this is
 
@@ -55,14 +55,13 @@ _Last updated: 2026-12-08 (finishing touches built on branch `finish-1.2`, not m
    opened by a person; the user plans to have someone try Windows later. If an issue comes in, start there.
 2. **Issues are on:** new GitHub issues may arrive; read them with the user before acting.
 3. **Do not publish the 1.2 draft yet** (user, 2026-12-08: not until everything else is done).
-   - **Built on branch `finish-1.2`, not merged or pushed; the user hasn't seen it:** "Search by
-     title instead" after a failed lookup, the narrow-window top bar, "your catalog" wording
-     (`CHANGELOG.md`). Checked: 151 Python + 6 Node tests, ruff, mypy; headless Chrome.
-   - Next: the user looks, then (with their yes) merge and push, and rebuild the draft: it is from
-     tag `v1.2`, without these changes (ask before moving the tag). The app window's new wording
-     has not been seen on screen. Then the user publishes at
-     https://github.com/ubeast/screening-room/releases.
-   - Local branches `test-drive` and `update-note` are merged; deleting them needs the user's yes.
+   - **Built, on `main`, not released:** "Search by title instead" after a failed lookup, the
+     narrow-window top bar, "your catalog" wording (`CHANGELOG.md`). Pushed 2026-12-08 with the
+     user's yes ("don't publish yet"). Checked: 151 Python + 6 Node tests, ruff, mypy; headless
+     Chrome. The app window's new wording has not been seen on screen.
+   - Next: rebuild the draft, which is from tag `v1.2` and lacks these changes (ask before moving
+     the tag). Publish only when the user says, at https://github.com/ubeast/screening-room/releases.
+   - Local branches `test-drive`, `update-note` and `finish-1.2` are merged; deleting them needs the user's yes.
 4. **Still open after both reviews:**
    - Most page code still has no tests (only the screensaver's bounce).
    - The two-copies guard can still be beaten by two starts in the same instant (no OS-level lock); fine for double-clicks.
