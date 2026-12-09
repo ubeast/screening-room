@@ -6,6 +6,13 @@ its version (standard §1, "App versions"). Never rewrite old entries.
 
 ---
 
+## 2026-12-08: version shown in the app window (branch `test-drive`)
+
+- The app window lists "Version: 1.2.0" under the catalog address and films folder, so someone
+  reporting a problem can say which app they have. Nothing changes on the catalog pages.
+- Checked: 151 Python + 6 Node tests, ruff, mypy. Apple-chip app 1.2.0 built and self-tested
+  (a test build in `output/`, not released); the window not yet seen on screen.
+
 ## 2026-12-07: test drive on GitHub Pages (branch `test-drive`)
 
 - Visitors can try the catalog before downloading: `.github/workflows/pages.yml` publishes the

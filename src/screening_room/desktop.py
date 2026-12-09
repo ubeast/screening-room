@@ -245,6 +245,15 @@ def _find_tcl_tk() -> None:
             os.environ[var] = str(found[-1])
 
 
+def window_info(url: str) -> str:
+    """The window's facts, one per line.
+
+    The version is here so someone reporting a problem can say which app they
+    have; the update bar only names the newer one.
+    """
+    return f"Catalog: {url}\nYour films: {config.PROJECT_ROOT}\nVersion: {config.VERSION}"
+
+
 class ControlWindow:
     """The app's window: where the catalog is, and its buttons."""
 
@@ -273,7 +282,7 @@ class ControlWindow:
         frame = tk.Frame(self.root, padx=14, pady=12)
         frame.pack(fill="both", expand=True)
         tk.Label(frame, text=f"{config.APP_NAME} is running", font=("TkDefaultFont", 15, "bold")).pack(anchor="w")
-        tk.Label(frame, text=f"Catalog: {url}\nYour films: {config.PROJECT_ROOT}", justify="left").pack(
+        tk.Label(frame, text=window_info(url), justify="left").pack(
             anchor="w", pady=(2, 10))
 
         buttons = tk.Frame(frame)

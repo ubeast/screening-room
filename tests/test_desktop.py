@@ -152,3 +152,8 @@ def test_second_start_finds_the_running_app(monkeypatch: pytest.MonkeyPatch, tmp
     finally:
         httpd.shutdown()
         httpd.server_close()
+
+
+def test_window_says_which_version_is_running() -> None:
+    assert config.VERSION != "dev"
+    assert f"Version: {config.VERSION}" in desktop.window_info("http://127.0.0.1:1/").splitlines()
