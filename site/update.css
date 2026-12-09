@@ -21,5 +21,5 @@ body.has-update main { padding-top: var(--update-h); }
 /* The running version, under the name in the top bar. Positioned so the bar
    doesn't grow. */
 .brand-word { position: relative; }
-.up-version { position: absolute; top: calc(100% + 6px); left: 0; white-space: nowrap; font: 500 11px/1 var(--mono); letter-spacing: .04em; color: var(--ink-3); }
+.up-version { position: absolute; top: calc(100% + 6px); left: 0; white-space: nowrap; font: 600 14px/1 var(--mono); letter-spacing: .04em; color: var(--ink); }
 .up-version[hidden] { display: none; }

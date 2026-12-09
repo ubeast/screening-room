@@ -61,6 +61,7 @@ _Last updated: 2026-12-08 (version line added to the main page and app window on
    data folder made by 1.1; tag `v1.2`; the user publishes the draft release. No new Mac or Windows
    release without the update bar (the user, 2026-12-05). Fixes on `main` reach people only through 1.2.
 4. **Still open after both reviews:**
+   - Narrow window (700 px, seen 2026-12-08 in headless Chrome, same on `main`): the top bar pushes the name, and so the version, off the left edge. Discuss with the user before changing.
    - Most page code still has no tests (only the screensaver's bounce).
    - The two-copies guard can still be beaten by two starts in the same instant (no OS-level lock); fine for double-clicks.
    - `output/preview/README.html` is out of date (moving it to the Trash was offered, never decided).
