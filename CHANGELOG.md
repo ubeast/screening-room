@@ -6,6 +6,11 @@ its version (standard §1, "App versions"). Never rewrite old entries.
 
 ---
 
+## 2026-12-08: birthdays & anniversaries open by default (branch `almanac-open`)
+
+- The user asked for the cards to show without a click. The section above the filters now opens on
+  every load; clicking its line still closes it. Film page untouched. Mac app 1.2.0 rebuilt locally.
+
 ## 2026-12-08: finishing touches before 1.2 is published (branch `finish-1.2`)
 
 - A failed barcode lookup now offers **Search by title instead** beside Try again and Skip, so adding

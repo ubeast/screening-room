@@ -40,7 +40,7 @@ fixes that.
 |---|---|
 | **Full screen** | **Full screen** button in the top bar, or **F**. Browsers don't let a page start full screen by itself, so it takes that one click. **Esc** leaves. |
 | **Now Showing hero** | Rotates through the collection; the film's disc (with its own cover art printed on it) spins out of a 3D keep-case. **Programmed for the moment**: films that suit today lead the rotation, and the kicker says why ("Holiday pick", "Late show", "Released 31 years ago today"). |
-| **Birthdays & anniversaries this week** | One line above the filters, in every view (click it to open the cards): birthdays of the actors and directors in your films, and release anniversaries of the films themselves, in the next 7 days. Each card says which of your films the person is in and their role (a candle burns on today's birthdays). If the week is empty, it shows the next one coming up. |
+| **Birthdays & anniversaries this week** | Above the filters, in every view, open when the page loads (click the line to close the cards): birthdays of the actors and directors in your films, and release anniversaries of the films themselves, in the next 7 days. Each card says which of your films the person is in and their role (a candle burns on today's birthdays). If the week is empty, it shows the next one coming up. |
 | **Ambient re-lighting** | Each film has a palette extracted at build time; hovering or featuring a film smoothly re-tints the whole page. |
 | **Wall view** | Cover grid with pointer-tracked 3D tilt and glare. |
 | **Shelf view** | DVD spines on a lit shelf. Spine thickness encodes runtime. Hover/focus pulls a case out and turns it to show the cover. |
@@ -58,7 +58,7 @@ fixes that.
 | **Free to stream** | With a TMDB key (below): badges on covers, a dot on spines, a "Free to stream" filter, and a full where-to-watch list per film. |
 | **Print** | From the **⋯** menu (top right), or `print.html`: a catalog booklet (cover, index, an entry per film with a QR code) and a sheet of cut-out **shelf QR stickers**. Scanning a sticker opens that film's page on your phone. |
 | **Keyboard** | `/` search · `R` surprise · `G` trivia · `1`–`6` views · `← →` browse · `T` trailer (in detail) · `Esc` close · `?` lists them all. Each button shows its key in a small badge (hidden on touch screens). |
-| **Layout** | Switching views scrolls to the collection. The filter/sort toolbar stays pinned under the top bar while you scroll (not on phones). Wall covers come in three sizes (**Size S/M/L**, remembered per device). The top of the page is kept short, so on a laptop the covers start on the first screen; birthdays & anniversaries are one closed line above the filters. |
+| **Layout** | Switching views scrolls to the collection. The filter/sort toolbar stays pinned under the top bar while you scroll (not on phones). Wall covers come in three sizes (**Size S/M/L**, remembered per device). The top of the page is kept short, so on a laptop the covers start on the first screen; birthdays & anniversaries sit open above the filters (one click closes them). |
 
 Views are bookmarkable (`?view=shelf`). Animations respect *prefers-reduced-motion*
 (the graph lays out instantly, the screensaver doesn't bounce).

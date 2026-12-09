@@ -439,9 +439,9 @@
         <span class="alm-when">🎂 Birthday · ${esc(when)}</span><b>${esc(e.p.name)}</b><span class="alm-line">${line}</span>
         <span class="alm-films">${films.map((f) => `In <i>${esc(f.title)}</i>${role(f) ? ` (${esc(role(f))})` : ""}`).join("<br>")}</span></button>`;
     };
-    // One closed line above the filters, the same in every view: at the
-    // bottom of the page it was out of sight in long views (List, Cast, a
-    // big Wall). The line names the first event; opening it shows the cards.
+    // Above the filters, the same in every view: at the bottom of the page it
+    // was out of sight in long views (List, Cast, a big Wall). Open on every
+    // load; clicking the line (it names the first event) folds the cards away.
     const first = list[0];
     const firstFilm = first.kind === "person" ? filmsOf(first.p.id).map(byDisc).find(Boolean) : null;
     const headline = first.kind === "film"
@@ -450,7 +450,7 @@
     const more = list.length - 1;
     const el = $("#almanac");
     el.innerHTML = `
-      <details class="alm-fold">
+      <details class="alm-fold" open>
         <summary class="alm-line-sum">
           <span class="alm-ico" aria-hidden="true">${first.kind === "film" ? "🎬" : "🎂"}</span>
           <span class="alm-sum-text"><b>${esc(whenLabel(first.days, first.date))}:</b> ${headline}</span>
