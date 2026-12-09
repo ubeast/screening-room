@@ -12,6 +12,7 @@ its version (standard §1, "App versions"). Never rewrite old entries.
   with three example barcodes: two are recognised, one is not (add it by title). Nothing is looked up
   or saved. The downloaded app behaves as before.
 - The test drive now shows the version under the name, stamped from `pyproject.toml` when published.
+- The test drive's bar has **← Back to GitHub**: there was no obvious way back to the project page.
 
 ## 2026-12-08: birthdays & anniversaries open by default (branch `almanac-open`)
 

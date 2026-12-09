@@ -67,7 +67,7 @@ _Last updated: 2026-12-08 (birthdays open by default, pushed; 1.2 draft rebuilt,
    - The draft now holds everything built so far. Publish only when the user says, at
      https://github.com/ubeast/screening-room/releases.
    - **Built, on branch `testdrive-adding`, not merged or pushed:** My Collection in the test drive
-     can be practised with example barcodes (`site/testdrive.js`), and the demo shows its version. Checked: 151 Python + 10 Node
+     can be practised with example barcodes (`site/testdrive.js`), the demo shows its version, and its bar has "← Back to GitHub". Checked: 151 Python + 10 Node
      tests, headless Chrome. Not seen by the user yet; try the local copy
      `output/testdrive-preview/index.html`. The 1.2 draft needs no rebuild for it.
    - **Asked, not answered (2026-12-08):** move the README's demo link above the clip and add it to
