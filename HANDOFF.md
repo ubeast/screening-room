@@ -1,6 +1,6 @@
 # Handoff: screening-room
 
-_Last updated: 2026-12-08 (birthdays open by default, merged into `main`, not pushed; the 1.2 draft is held). Rewritten at the end of each work session; history goes in git and `CHANGELOG.md`, not here._
+_Last updated: 2026-12-08 (birthdays open by default, pushed; 1.2 draft rebuilt, still unpublished). Rewritten at the end of each work session; history goes in git and `CHANGELOG.md`, not here._
 
 ## What this is
 
@@ -8,7 +8,7 @@ _Last updated: 2026-12-08 (birthdays open by default, merged into `main`, not pu
 
 ## Where things stand (checked 2026-12-08)
 
-- **Version 1.2: tagged `v1.2` (commit `d0356af`), draft release, NOT published** (2026-12-08). The draft has the three downloads, each built and self-tested on GitHub. Also checked: the new app on a data folder made by 1.1 (self-test, main page and film page in headless Chrome). Until the user presses "Publish release", people still get 1.1. Where this says "not released" below, it means until then.
+- **Version 1.2: tagged `v1.2` (moved to commit `fba6217` with the user's yes), draft release rebuilt, NOT published** (2026-12-08). Checked after the rebuild: CI, Test drive and Release apps passed; the draft has three new downloads and the updated text. The draft has the three downloads, each built and self-tested on GitHub. Also checked: the new app on a data folder made by 1.1 (self-test, main page and film page in headless Chrome). Until the user presses "Publish release", people still get 1.1. Where this says "not released" below, it means until then.
 - **Version line: Built, on `main`** (pushed 2026-12-08, not released): under the name at the top left of the catalog, and in the app window. Seen and approved by the user in the Mac app. Not shown in the test drive or when the page is opened from disk.
 - **Test drive: Built, live** since 2026-12-08 at https://ubeast.github.io/screening-room/ (Pages on, Source: GitHub Actions). Checked after the push: CI and the Pages run passed; the link loads with its "Test drive" bar (headless Chrome). `DEVELOPMENT.md` "Test drive".
 - **Update bar: Built, on `main`** (pushed 2026-12-08, **not released**). Version 1.2.0. The downloaded app checks GitHub's latest published release once a day and shows a bar with Download / Not now. `DEVELOPMENT.md` "Desktop app" has the details. Not seen by the user yet. The README's line about the daily check is public, but 1.1 downloads don't do it, so release 1.2 soon.
@@ -61,11 +61,11 @@ _Last updated: 2026-12-08 (birthdays open by default, merged into `main`, not pu
      Chrome. The app window's new wording has not been seen on screen.
    - The user tried a local Mac build of `main` on 2026-12-08: "it works". The update bar was not
      part of it (a 1.2 build has nothing newer to announce).
-   - **Built, on `main`, not pushed:** birthdays & anniversaries open by
+   - **Built, on `main`, pushed:** birthdays & anniversaries open by
      default (user's request). Checked: 151 Python + 6 Node tests, app self-test, headless Chrome.
      The user saw it in the local Mac build ("perfect"). At 1440×900 the covers now start below the first screen.
-   - Next: rebuild the draft, which is from tag `v1.2` and lacks these changes (ask before moving
-     the tag). Publish only when the user says, at https://github.com/ubeast/screening-room/releases.
+   - The draft now holds everything built so far. Publish only when the user says, at
+     https://github.com/ubeast/screening-room/releases.
    - Local branches `test-drive`, `update-note`, `finish-1.2` and `almanac-open` are merged; deleting them needs the user's yes.
 4. **Still open after both reviews:**
    - Most page code still has no tests (only the screensaver's bounce).
