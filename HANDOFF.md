@@ -1,6 +1,6 @@
 # Handoff: screening-room
 
-_Last updated: 2026-12-08 (version line, update bar and test drive merged and pushed; next: release 1.2). Rewritten at the end of each work session; history goes in git and `CHANGELOG.md`, not here._
+_Last updated: 2026-12-08 (`v1.2` tagged; its draft release waits for the user to publish it). Rewritten at the end of each work session; history goes in git and `CHANGELOG.md`, not here._
 
 ## What this is
 
@@ -8,6 +8,7 @@ _Last updated: 2026-12-08 (version line, update bar and test drive merged and pu
 
 ## Where things stand (checked 2026-12-08)
 
+- **Version 1.2: tagged `v1.2` (commit `d0356af`), draft release, NOT published** (2026-12-08). The draft has the three downloads, each built and self-tested on GitHub. Also checked: the new app on a data folder made by 1.1 (self-test, main page and film page in headless Chrome). Until the user presses "Publish release", people still get 1.1. Where this says "not released" below, it means until then.
 - **Version line: Built, on `main`** (pushed 2026-12-08, not released): under the name at the top left of the catalog, and in the app window. Seen and approved by the user in the Mac app. Not shown in the test drive or when the page is opened from disk.
 - **Test drive: Built, live** since 2026-12-08 at https://ubeast.github.io/screening-room/ (Pages on, Source: GitHub Actions). Checked after the push: CI and the Pages run passed; the link loads with its "Test drive" bar (headless Chrome). `DEVELOPMENT.md` "Test drive".
 - **Update bar: Built, on `main`** (pushed 2026-12-08, **not released**). Version 1.2.0. The downloaded app checks GitHub's latest published release once a day and shows a bar with Download / Not now. `DEVELOPMENT.md` "Desktop app" has the details. Not seen by the user yet. The README's line about the daily check is public, but 1.1 downloads don't do it, so release 1.2 soon.
@@ -53,11 +54,8 @@ _Last updated: 2026-12-08 (version line, update bar and test drive merged and pu
 1. **Windows and Intel Mac downloads** have been checked only by their self-test on GitHub, never
    opened by a person; the user plans to have someone try Windows later. If an issue comes in, start there.
 2. **Issues are on:** new GitHub issues may arrive; read them with the user before acting.
-3. **Next: discuss releasing 1.2** with the user: show them the update bar first if they want to see it
-   (a preview is needed: there is no newer release for it to find); run "Release apps" build-only for
-   Windows and Intel; start the 1.2 app on a data folder made by 1.1; tag `v1.2`; the user publishes
-   the draft release. No new Mac or Windows release without the update bar (the user, 2026-12-05).
-   Fixes on `main` reach people only through 1.2.
+3. **Next: the user publishes the 1.2 draft** on https://github.com/ubeast/screening-room/releases.
+   Then check it is "Latest" with three downloads.
    - Local branches `test-drive` and `update-note` are merged; deleting them needs the user's yes.
 4. **Still open after both reviews:**
    - Narrow window (700 px, seen 2026-12-08 in headless Chrome, same on `main`): the top bar pushes the name, and so the version, off the left edge. Discuss with the user before changing.

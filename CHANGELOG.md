@@ -6,6 +6,12 @@ its version (standard §1, "App versions"). Never rewrite old entries.
 
 ---
 
+## 2026-12-08: version 1.2.0 tagged `v1.2`
+
+- Test drive, update bar and version number merged into `main` and pushed; GitHub Pages switched
+  on. Release notes list what's new. Tagged `v1.2`; draft release with Apple-chip Mac, Intel Mac
+  and Windows downloads, all self-tested. Not yet published.
+
 ## 2026-12-08: version bigger and white (branch `test-drive`)
 
 - Small grey text was too easy to miss; it is now larger and white.
