@@ -1,6 +1,6 @@
 # Handoff: screening-room
 
-_Last updated: 2026-12-08 (birthdays open by default, on branch `almanac-open`; the 1.2 draft is held). Rewritten at the end of each work session; history goes in git and `CHANGELOG.md`, not here._
+_Last updated: 2026-12-08 (birthdays open by default, merged into `main`, not pushed; the 1.2 draft is held). Rewritten at the end of each work session; history goes in git and `CHANGELOG.md`, not here._
 
 ## What this is
 
@@ -40,7 +40,7 @@ _Last updated: 2026-12-08 (birthdays open by default, on branch `almanac-open`; 
 
 | Inspiration picture (not the app; files deleted 2026-11-28) | What came of it in the app |
 |---|---|
-| 1. Hero | **Partly:** the shorter top of the main page; birthdays & anniversaries sit above the filters in every view (at the bottom, long views hid them), open by default on branch `almanac-open` |
+| 1. Hero | **Partly:** the shorter top of the main page; birthdays & anniversaries sit above the filters in every view (at the bottom, long views hid them), open by default |
 | 2. Film detail (compact) | **Done:** the built film page came from it; the user locked it as it is (2026-11-28). Nothing more to do |
 | 3. Links | **Not built**, no change wanted. The app already had a Links view |
 | 4. Theater, trivia, stickers | **Done:** the features already exist (Trivia button, Print); no picture tiles wanted. Nothing more to do |
@@ -61,12 +61,12 @@ _Last updated: 2026-12-08 (birthdays open by default, on branch `almanac-open`; 
      Chrome. The app window's new wording has not been seen on screen.
    - The user tried a local Mac build of `main` on 2026-12-08: "it works". The update bar was not
      part of it (a 1.2 build has nothing newer to announce).
-   - **Built, on branch `almanac-open`, not merged or pushed:** birthdays & anniversaries open by
+   - **Built, on `main`, not pushed:** birthdays & anniversaries open by
      default (user's request). Checked: 151 Python + 6 Node tests, app self-test, headless Chrome.
-     The user hasn't seen it yet. At 1440×900 the covers now start below the first screen.
+     The user saw it in the local Mac build ("perfect"). At 1440×900 the covers now start below the first screen.
    - Next: rebuild the draft, which is from tag `v1.2` and lacks these changes (ask before moving
      the tag). Publish only when the user says, at https://github.com/ubeast/screening-room/releases.
-   - Local branches `test-drive`, `update-note` and `finish-1.2` are merged; deleting them needs the user's yes.
+   - Local branches `test-drive`, `update-note`, `finish-1.2` and `almanac-open` are merged; deleting them needs the user's yes.
 4. **Still open after both reviews:**
    - Most page code still has no tests (only the screensaver's bounce).
    - The two-copies guard can still be beaten by two starts in the same instant (no OS-level lock); fine for double-clicks.
