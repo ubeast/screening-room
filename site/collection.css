@@ -32,6 +32,14 @@
 .coll-note { padding: 18px 20px; border-radius: 16px; border: 1px solid var(--line); background: rgba(255, 255, 255, .03); color: var(--ink-2); line-height: 1.6; }
 .coll-note b { color: var(--ink); }
 .coll-note a { color: var(--accent); font-weight: 700; }
+/* The demo's instructions: they must be seen before the empty paste box. */
+.coll-note.coll-demo { border: 2px solid var(--demo-bg); color: var(--ink); font-size: 16px; }
+.coll-demo-head { margin: 0 0 14px; font-size: 20px; font-weight: 700; }
+.coll-demo-head strong { margin-right: 10px; padding: 4px 10px; border-radius: 6px; background: var(--demo-bg); color: var(--demo-ink); font: 800 16px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; }
+.coll-demo .coll-demo-btn { padding: 14px 28px; border-color: var(--demo-bg); background: var(--demo-bg); color: var(--demo-ink); font-size: 17px; font-weight: 800; }
+.coll-demo .coll-demo-btn:hover { filter: brightness(1.1); }
+.coll-demo ol { margin: 14px 0; padding-left: 22px; }
+.coll-demo p:last-child { margin-bottom: 0; }
 /* In the test drive the note sits above the working columns. */
 .coll-note + .coll-cols { margin-top: 24px; }
 

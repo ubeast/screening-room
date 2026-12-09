@@ -71,7 +71,8 @@ _Last updated: 2026-12-08 (test drive improvements live; 1.2 draft rebuilt, stil
      tests, headless Chrome. Live page checked after the push (version, back link); the user
      hasn't seen it yet. The 1.2 draft needs no rebuild for it.
    - **Built, on branch `demo-bar`, not merged or pushed:** the test drive's bar starts with a DEMO
-     badge on solid amber (user: it wasn't evident). Checked in headless Chrome, wide and narrow.
+     badge on solid amber (user: it wasn't evident), and My Collection's
+     demo box has a large sample-barcodes button and numbered steps. Checked in headless Chrome, wide and narrow.
    - **Asked, not answered (2026-12-08):** move the README's demo link above the clip and add it to
      the 1.2 release text.
    - **User's decision (2026-12-08):** once 1.2 is published, it should be the only release: remove

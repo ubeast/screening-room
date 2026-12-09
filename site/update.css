@@ -20,8 +20,10 @@ body.has-update main { padding-top: var(--update-h); }
 
 /* The demo's version of the bar: it has to be noticed. A fixed colour, not
    --accent, which changes with the film on screen and can be dim. */
+/* Shared with My Collection's demo box (collection.css). */
+:root { --demo-bg: #ffc64d; --demo-ink: #17120a; }
 body.has-update.has-demo { --update-h: 52px; }
-.up-bar.up-demo { --demo-bg: #ffc64d; --demo-ink: #17120a; background: var(--demo-bg); border-bottom: 0; color: var(--demo-ink); font-size: 16px; }
+.up-bar.up-demo { background: var(--demo-bg); border-bottom: 0; color: var(--demo-ink); font-size: 16px; }
 .up-demo strong { padding: 6px 12px; border-radius: 6px; background: var(--demo-ink); color: var(--demo-bg); font: 800 17px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; }
 .up-demo p { font-weight: 700; }
 .up-bar.up-demo a { color: var(--demo-ink); }

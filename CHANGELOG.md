@@ -14,6 +14,8 @@ its version (standard §1, "App versions"). Never rewrite old entries.
 - The test drive now shows the version under the name, stamped from `pyproject.toml` when published.
 - The test drive's bar has **← Back to GitHub**: there was no obvious way back to the project page.
 - The bar now starts with a **DEMO** badge on a solid amber background: it wasn't evident enough.
+- My Collection's demo box got the same badge and colour, a large "Click to fill in sample barcodes"
+  button and three numbered steps.
 
 ## 2026-12-08: birthdays & anniversaries open by default (branch `almanac-open`)
 

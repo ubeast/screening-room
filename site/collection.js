@@ -253,11 +253,15 @@
   // ------------------------------------------------------------- flows ---
   async function refresh() {
     if (testDrive) {
-      showNote(`<p><b>This is a test drive: practise adding discs. Nothing is saved.</b>
-          To catalog your own, get the free Screening Room app.
-          <a href="${esc(testDrive)}" target="_blank" rel="noopener noreferrer">Get the app ↗</a></p>
-        <p>The lookup won't know the third example disc: type <b>${esc(window.SR_PRACTICE.titleHint)}</b> as its title.</p>
-        <p><button class="coll-btn" type="button" data-examples>Fill in three example barcodes</button></p>`);
+      showNote(`<p class="coll-demo-head"><strong>Demo</strong> Try adding discs here. Nothing is saved.</p>
+        <button class="coll-btn coll-demo-btn" type="button" data-examples>Click to fill in sample barcodes</button>
+        <ol>
+          <li>Click the yellow button.</li>
+          <li>Click <b>Look up &amp; match</b>, then confirm each film.</li>
+          <li>The third disc isn't recognised: type <b>${esc(window.SR_PRACTICE.titleHint)}</b> as its title.</li>
+        </ol>
+        <p>Want your own films? <a href="${esc(testDrive)}" target="_blank" rel="noopener noreferrer">Get the free app ↗</a></p>`);
+      $("#collNote").classList.add("coll-demo");
       status = await api("/api/status");
       $("#collCols").hidden = false;
       renderAll();
