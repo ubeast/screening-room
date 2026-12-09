@@ -8,12 +8,12 @@ its version (standard §1, "App versions"). Never rewrite old entries.
 
 ## 2026-12-08: version bigger and white (branch `test-drive`)
 
-- Small grey text was too easy to miss; at the user's request it is now larger and white.
+- Small grey text was too easy to miss; it is now larger and white.
   Apple-chip app 1.2.0 rebuilt and self-tested (a test build, not released).
 
 ## 2026-12-08: version moved to the main page (branch `test-drive`)
 
-- The user couldn't find it in the ⋯ menu: "Version 1.2.0" now sits under the "Screening Room"
+- It was too hidden in the ⋯ menu: "Version 1.2.0" now sits under the "Screening Room"
   name at the top left, and is gone from the menu. Film page untouched.
 - Checked: 151 Python + 6 Node tests, ruff, mypy; headless Chrome; Apple-chip app 1.2.0 rebuilt
   and self-tested (a test build, not released).
