@@ -70,7 +70,7 @@ _Last updated: 2026-12-08 (test drive improvements live; 1.2 draft rebuilt, stil
      can be practised with example barcodes (`site/testdrive.js`), the demo shows its version, and its bar has "← Back to GitHub". Checked: 151 Python + 10 Node
      tests, headless Chrome. Live page checked after the push (version, back link); the user
      hasn't seen it yet. The 1.2 draft needs no rebuild for it.
-   - **Built, on branch `demo-bar`, not merged or pushed:** the test drive's bar starts with a DEMO
+   - **Built, pushed and live:** the test drive's bar starts with a DEMO
      badge on solid amber (user: it wasn't evident), and My Collection's
      demo box has a large sample-barcodes button and numbered steps. Checked in headless Chrome, wide and narrow.
    - **Asked, not answered (2026-12-08):** move the README's demo link above the clip and add it to
@@ -78,7 +78,7 @@ _Last updated: 2026-12-08 (test drive improvements live; 1.2 draft rebuilt, stil
    - **User's decision (2026-12-08):** once 1.2 is published, it should be the only release: remove
      the 1.1 release and tags `v1.0` and `v1.1` (confirm at the time; publish first). Before removing
      `v1.0`, point the locked-film-page rule in `AGENTS.md` at commit `575207f` instead.
-   - Local branches `test-drive`, `update-note`, `finish-1.2`, `almanac-open` and `testdrive-adding` are merged; deleting them needs the user's yes.
+   - Local branches `test-drive`, `update-note`, `finish-1.2`, `almanac-open`, `testdrive-adding` and `demo-bar` are merged; deleting them needs the user's yes.
 4. **Still open after both reviews:**
    - Most page code still has no tests (only the screensaver's bounce).
    - The two-copies guard can still be beaten by two starts in the same instant (no OS-level lock); fine for double-clicks.
