@@ -30,4 +30,6 @@ The app opens the catalog in your browser; that's all you see. When you close th
 
 To add your discs, click **+ My Collection** in the catalog, paste their barcodes and confirm each film. The catalog updates by itself. **Hide the 17 sample films** there leaves only your own discs.
 
+The free barcode database allows about 100 lookups a day, so a large collection takes a few days by barcode. Adding by title still works after that.
+
 Your catalog lives in **Documents/Screening Room**, outside the app, so installing a newer version never touches it. It starts with a sample shelf of 17 public-domain classics.

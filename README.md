@@ -53,6 +53,8 @@ About a minute later the film appears in your catalog with its cover, cast and t
 you're ready, **Hide the 17 sample films** leaves only your own. No scanner or phone needed, and
 no AI: the films are looked up in free public sources (a barcode database, Wikipedia and Wikidata).
 
+The free barcode database allows about 100 lookups a day, so a large collection takes a few days by barcode. Adding by title still works after that.
+
 ## Getting it
 
 1. **[Download](https://github.com/ubeast/screening-room/releases/latest)** the file for your
