@@ -12,7 +12,7 @@ behalf; you paste its answer into `data/overrides.json` yourself.
 
 > **Most people don't need this any more.** The "+ My Collection" panel in the
 > catalog finds the film for each barcode and writes `title` and `year` for you;
-> its **Copy prompt for your AI** button copies a short version of this prompt
+> its **Ask an AI (copies a question for you)** link copies a short version of this prompt
 > for one disc it can't identify. Use the full prompt below for curating many
 > discs at once, or for the optional extras (genres, quote, holiday tags).
 

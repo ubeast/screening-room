@@ -58,7 +58,7 @@ fixes that.
 | **Free to stream** | With a TMDB key (below): badges on covers, a dot on spines, a "Free to stream" filter, and a full where-to-watch list per film. |
 | **Print** | From the **⋯** menu (top right), or `print.html`: a catalog booklet (cover, index, an entry per film with a QR code) and a sheet of cut-out **shelf QR stickers**. Scanning a sticker opens that film's page on your phone. |
 | **Keyboard** | `/` search · `R` surprise · `G` trivia · `1`–`6` views · `← →` browse · `T` trailer (in detail) · `Esc` close · `?` lists them all. Each button shows its key in a small badge (hidden on touch screens). |
-| **Layout** | Switching views scrolls to the collection. The filter/sort toolbar stays pinned under the top bar while you scroll (not on phones). Wall covers come in three sizes (**Size S/M/L**, remembered per device). The top of the page is kept short, so on a laptop the covers start on the first screen; birthdays & anniversaries sit open above the filters (one click closes them). |
+| **Layout** | Switching views scrolls to the collection. The filter/sort toolbar stays pinned under the top bar while you scroll (not on phones). Wall covers come in three sizes (**Size S/M/L**, remembered per device). Birthdays & anniversaries sit open above the filters (one click closes them), so on a laptop the covers start below the first screen until you scroll or close them. |
 
 Views are bookmarkable (`?view=shelf`). Animations respect *prefers-reduced-motion*
 (the graph lays out instantly, the screensaver doesn't bounce).
@@ -195,6 +195,7 @@ own file, so re-running one step never wipes another's results.
 | `data/portraits.json` | `dvd-people` | Which Commons photo each portrait came from, so a changed photo is re-downloaded. |
 | `data/enrich_cache.json` | `dvd-enrich` | *Git-ignored.* Saved Wikipedia/Wikidata results per film, so builds only fetch new films or films whose title/year changed. Safe to delete. |
 | `data/tmdb_ids.json` | `dvd-streaming` | *Git-ignored.* Barcode → TMDB id and the film it was found for. Safe to delete. |
+| `data/update_check.json` | The desktop app | The last answer to "is there a newer version?" (at most one question a day). Safe to delete. |
 | `site/catalog.js` | `dvd-enrich`, `dvd-posters` | What the page loads: `catalog.json` + `covers.json` merged. Don't edit it. |
 
 ## Pipeline
@@ -253,11 +254,11 @@ The project was called dvd-catalog until 2026-11-30. The old `DVD_CATALOG_*` nam
 ## Desktop app
 
 `src/screening_room/desktop.py` is a small launcher window, hidden at start (Mac: click the
-Dock icon to show it; Windows and Linux: minimised to the taskbar), (tkinter, part of Python) that starts
+Dock icon to show it; Windows and Linux: minimised to the taskbar; tkinter, part of Python) that starts
 the same server as `dvd-serve`, opens the browser, and has **Open catalog**, **Rebuild
 catalog** (runs the `dvd-build` pipeline and shows its progress), **Open my catalog folder**
 and **Quit**. It also shows the running version (from `pyproject.toml`), as does the catalog's top bar, under the name
-(`/api/update`; absent when opened from disk and in the test drive). Closing the catalog in the browser closes the app too: each page tells the
+(`/api/update`; absent when opened from disk; the test drive gets it from `pages.yml`). Closing the catalog in the browser closes the app too: each page tells the
 server when it opens and closes (`site/presence.js`), and the app quits once no page has been
 open for 10 seconds (`PAGE_CLOSE_GRACE_S`, long enough for a reload), never mid-rebuild. Try it
 from the repository with `uv run screening-room`; there it uses the repository's own `data/`
@@ -308,13 +309,20 @@ click-through).
 ## Test drive (GitHub Pages)
 
 `.github/workflows/pages.yml` publishes `site/`, with the sample shelf as committed, to
-<https://ubeast.github.io/screening-room/> on every push to `main` that changes it. It adds
-`data-testdrive` (and `data-version`, shown under the name) to `<html>`. The first shows the
-"Test drive" bar, lets My Collection be tried with example
-barcodes (`testdrive.js` answers for the server, in memory; nothing is saved), and stops the
-open/close messages. Everything in
-`site/` becomes public there, so commit only the sample shelf. One-time setup: repository
-Settings → Pages → Source: **GitHub Actions**.
+<https://ubeast.github.io/screening-room/> on every push to `main` that changes `site/`,
+`pyproject.toml` or the workflow. It adds two attributes to `<html>`:
+
+- `data-testdrive` (the download address) turns the page into the demo: an amber **DEMO** bar with
+  **← Back to GitHub** and **Get the app**; My Collection can be tried with sample barcodes
+  (`testdrive.js` answers in place of the server, in memory, so nothing is saved); and the page
+  stops sending open/close messages.
+- `data-version` (from `pyproject.toml`) is shown under the name. It is the version on `main`,
+  which can be ahead of the latest published download.
+
+To try the demo on your computer, add both attributes to a copy of `site/` and serve that copy
+(`python3 -m http.server`); opened straight from disk the top bar doesn't lay out properly.
+Everything in `site/` becomes public there, so commit only the sample shelf. One-time setup:
+repository Settings → Pages → Source: **GitHub Actions**.
 
 ## Development
 
@@ -322,7 +330,7 @@ Settings → Pages → Source: **GitHub Actions**.
 uv run pytest            # unit tests; no network needed
 uv run ruff check src tests packaging demo
 uv run mypy              # type hints in src/screening_room
-node --test "tests/js/*.test.mjs"    # page logic (the screensaver's bounce); needs Node
+node --test "tests/js/*.test.mjs"    # page logic (screensaver bounce, demo answers); needs Node
 ```
 
 The same checks run on GitHub Actions (`.github/workflows/ci.yml`) for every
@@ -389,7 +397,9 @@ If you host the `site/` folder somewhere else, enter that URL instead.
 |---|---|
 | `index.html`, `styles.css`, `app.js` | The page, its styles, and the core app (hero, views, filters, detail, theater, roulette). |
 | `collection.js`, `collection.css` | The "+ My Collection" panel (its own file and `coll-*` classes, so the locked film page's styles are untouched). |
-| `update.js`, `update.css` | The bar at the top: "new version available", or "test drive" (`up-*` classes). |
+| `update.js`, `update.css` | The bar at the top ("new version available", or the demo bar) and the version under the name (`up-*` classes). |
+| `testdrive.js` | Stands in for the server in the demo; does nothing elsewhere. |
+| `presence.js` | Tells the desktop app when a page opens and closes, so it can quit by itself. |
 | `connections.js`, `trivia.js`, `screensaver.js` | Feature modules. Each registers on `window.SR_MODULES`; `app.js` boots them with the helpers they need. |
 | `print.html`, `print.css`, `print.js` | Catalog booklet + QR sticker layouts. |
 | `fonts/` | Fraunces, Inter, JetBrains Mono (variable woff2, Latin subset) with their SIL Open Font License files. |

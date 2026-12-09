@@ -1,9 +1,9 @@
 Screening Room: your catalog folder
 ====================================
 
-This folder holds your catalog. The Screening Room app reads it and never
-changes anything here except what a rebuild writes. Replacing the app with
-a newer version leaves this folder alone. While the app runs it also keeps
+This folder holds your catalog. The Screening Room app writes here when you
+add or remove discs or rebuild. Replacing the app with a newer version never
+touches your list of films or what a rebuild made. While the app runs it also keeps
 a small file named .screening-room-running.json here, so starting it twice
 opens the same catalog; it goes away when you quit (delete it if it stays).
 

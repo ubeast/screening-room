@@ -258,7 +258,7 @@
         <ol>
           <li>Click the yellow button.</li>
           <li>Click <b>Look up &amp; match</b>, then confirm each film.</li>
-          <li>The third disc isn't recognised: type <b>${esc(window.SR_PRACTICE.titleHint)}</b> as its title.</li>
+          <li>The third disc isn't recognized: type <b>${esc(window.SR_PRACTICE.titleHint)}</b> as its title.</li>
         </ol>
         <p>Want your own films? <a href="${esc(testDrive)}" target="_blank" rel="noopener noreferrer">Get the free app ↗</a></p>`);
       $("#collNote").classList.add("coll-demo");
