@@ -1,6 +1,6 @@
 # Handoff: screening-room
 
-_Last updated: 2026-12-08 (version line added to the main page and app window on `test-drive`; approved by the user; next: show the update bar, then discuss publishing and release 1.2). Rewritten at the end of each work session; history goes in git and `CHANGELOG.md`, not here._
+_Last updated: 2026-12-08 (version line, update bar and test drive merged and pushed; next: release 1.2). Rewritten at the end of each work session; history goes in git and `CHANGELOG.md`, not here._
 
 ## What this is
 
@@ -8,9 +8,9 @@ _Last updated: 2026-12-08 (version line added to the main page and app window on
 
 ## Where things stand (checked 2026-12-08)
 
-- **Version line: Built, on branch `test-drive`** (2026-12-08; not pushed, not released), on the main page under the name at the top left, and in the app window. Checked: 151 Python + 6 Node tests, ruff, mypy, headless Chrome, Apple-chip app build + self-test. Bigger and white at the user's request; seen and approved by the user on 2026-12-08.
-- **Test drive on GitHub Pages: Built, on branch `test-drive`** (2026-12-07; stacked on `update-note`, so merging it brings the update bar too). Not pushed; Pages not switched on, so the README's "Try it in your browser" link doesn't work yet. To publish (with the user's yes): merge into `main`, switch Pages on (Source: GitHub Actions) **before** the push, push, then open the link. `DEVELOPMENT.md` "Test drive".
-- **Update bar: Built, on branches `update-note` and `test-drive`** (2026-12-07; not merged, not pushed, not released). Version 1.2.0. The downloaded app checks GitHub's latest published release once a day and shows a bar with Download / Not now. `DEVELOPMENT.md` "Desktop app" has the details. Checked: 148 Python + 6 Node tests, ruff, mypy, headless Chrome, Apple-chip app build + self-test. Not seen by the user yet. The README gained a privacy line: show the user before pushing.
+- **Version line: Built, on `main`** (pushed 2026-12-08, not released): under the name at the top left of the catalog, and in the app window. Seen and approved by the user in the Mac app. Not shown in the test drive or when the page is opened from disk.
+- **Test drive: Built, live** since 2026-12-08 at https://ubeast.github.io/screening-room/ (Pages on, Source: GitHub Actions). Checked after the push: CI and the Pages run passed; the link loads with its "Test drive" bar (headless Chrome). `DEVELOPMENT.md` "Test drive".
+- **Update bar: Built, on `main`** (pushed 2026-12-08, **not released**). Version 1.2.0. The downloaded app checks GitHub's latest published release once a day and shows a bar with Download / Not now. `DEVELOPMENT.md` "Desktop app" has the details. Not seen by the user yet. The README's line about the daily check is public, but 1.1 downloads don't do it, so release 1.2 soon.
 - **Second review's fixes (2026-12-05, merged into `main` and pushed with the user's yes):** fixes from a second full review: streaming step survives a gone TMDB id or an outage and only rechecks old results inside a build; a re-matched disc gets a new cover and TMDB id; the barcode database's daily limit fails fast and the panel asks for the title; plainer opened-from-file messages; `READ ME.txt`; mypy in CI. Details in `CHANGELOG.md`. Checked on `main` after the merge: 121 Python + 6 Node tests, ruff, mypy; Apple-chip app build + self-test (on the branch). The two review branches were deleted with the user's yes (both merged).
 
 - **Review fixes (2026-12-05, merged into `main` and pushed with the user's yes):** fixes from a full review the user asked for: screensaver corner double count, unused iTunes fallback removed, a deleted Wikidata item no longer stops rebuilds, desktop app runs one copy per data folder, small crash fixes, CI lints more and runs new Node tests. Details in `CHANGELOG.md`. Checked on `main` after the merge: 108 Python + 6 Node tests, ruff; Apple-chip app build + self-test (on the branch). This is real code, so the 15 note commits ride along with its push: before pushing, reword the private lines (see Git below) and show the user. Before a release, run "Release apps" (build only) to check Windows and Intel.
@@ -53,13 +53,12 @@ _Last updated: 2026-12-08 (version line added to the main page and app window on
 1. **Windows and Intel Mac downloads** have been checked only by their self-test on GitHub, never
    opened by a person; the user plans to have someone try Windows later. If an issue comes in, start there.
 2. **Issues are on:** new GitHub issues may arrive; read them with the user before acting.
-3. **Next:** show the user the update bar (a preview is needed: there is no newer release for it to find).
-   **Then discuss publishing the test drive** (steps in the first bullet of "Where things stand"). Asked on
-   2026-12-07, not answered. It also makes the README's daily-check line public before 1.2 can be
-   downloaded.
-   **Then release 1.2:** run "Release apps" build-only for Windows and Intel; start the 1.2 app on a
-   data folder made by 1.1; tag `v1.2`; the user publishes the draft release. No new Mac or Windows
-   release without the update bar (the user, 2026-12-05). Fixes on `main` reach people only through 1.2.
+3. **Next: discuss releasing 1.2** with the user: show them the update bar first if they want to see it
+   (a preview is needed: there is no newer release for it to find); run "Release apps" build-only for
+   Windows and Intel; start the 1.2 app on a data folder made by 1.1; tag `v1.2`; the user publishes
+   the draft release. No new Mac or Windows release without the update bar (the user, 2026-12-05).
+   Fixes on `main` reach people only through 1.2.
+   - Local branches `test-drive` and `update-note` are merged; deleting them needs the user's yes.
 4. **Still open after both reviews:**
    - Narrow window (700 px, seen 2026-12-08 in headless Chrome, same on `main`): the top bar pushes the name, and so the version, off the left edge. Discuss with the user before changing.
    - Most page code still has no tests (only the screensaver's bounce).
