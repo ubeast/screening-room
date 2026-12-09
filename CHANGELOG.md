@@ -11,6 +11,7 @@ its version (standard §1, "App versions"). Never rewrite old entries.
 - My Collection in the online test drive only said "get the app". It now shows the real add screens
   with three example barcodes: two are recognised, one is not (add it by title). Nothing is looked up
   or saved. The downloaded app behaves as before.
+- The test drive now shows the version under the name, stamped from `pyproject.toml` when published.
 
 ## 2026-12-08: birthdays & anniversaries open by default (branch `almanac-open`)
 

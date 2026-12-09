@@ -18,7 +18,6 @@
    ========================================================================== */
 (() => {
   "use strict";
-  if (location.protocol === "file:") return;
   const DISMISSED_KEY = "sr-update-dismissed";
   // Private browsing can refuse storage: then "Not now" lasts for this visit.
   const dismissed = () => { try { return localStorage.getItem(DISMISSED_KEY); } catch { return null; } };
@@ -53,21 +52,26 @@
     document.body.classList.add("has-update");
   }
 
-  const testDrive = document.documentElement.dataset.testdrive;
+  // The running version, for under the name at the top left.
+  function showVersion(version) {
+    const line = document.getElementById("appVersion");
+    if (!version || !line) return;
+    line.textContent = `Version ${version}`;
+    line.hidden = false;
+  }
+
+  const { testdrive: testDrive, version } = document.documentElement.dataset;
   if (testDrive) {
     show("Test drive with sample films", "Get the app ↗", testDrive);
+    showVersion(version);   // stamped by pages.yml
     return;
   }
+  if (location.protocol === "file:") return;
 
   fetch("/api/update")
     .then((r) => (r.ok ? r.json() : null))
     .then((u) => {
-      // The running version, for under the name at the top left.
-      const line = document.getElementById("appVersion");
-      if (u?.current && line) {
-        line.textContent = `Version ${u.current}`;
-        line.hidden = false;
-      }
+      showVersion(u?.current);
       if (!u?.version || !u.url || u.version === dismissed()) return;
       show(`Screening Room ${u.version} is available`, "Download ↗", u.url, () => dismiss(u.version));
     })

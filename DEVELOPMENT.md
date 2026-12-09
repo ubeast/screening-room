@@ -309,7 +309,8 @@ click-through).
 
 `.github/workflows/pages.yml` publishes `site/`, with the sample shelf as committed, to
 <https://ubeast.github.io/screening-room/> on every push to `main` that changes it. It adds
-`data-testdrive` to `<html>`, which shows the "Test drive" bar, lets My Collection be tried with example
+`data-testdrive` (and `data-version`, shown under the name) to `<html>`. The first shows the
+"Test drive" bar, lets My Collection be tried with example
 barcodes (`testdrive.js` answers for the server, in memory; nothing is saved), and stops the
 open/close messages. Everything in
 `site/` becomes public there, so commit only the sample shelf. One-time setup: repository
