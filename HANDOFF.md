@@ -66,6 +66,9 @@ _Last updated: 2026-12-08 (birthdays open by default, pushed; 1.2 draft rebuilt,
      The user saw it in the local Mac build ("perfect"). At 1440×900 the covers now start below the first screen.
    - The draft now holds everything built so far. Publish only when the user says, at
      https://github.com/ubeast/screening-room/releases.
+   - **User's decision (2026-12-08):** once 1.2 is published, it should be the only release: remove
+     the 1.1 release and tags `v1.0` and `v1.1` (confirm at the time; publish first). Before removing
+     `v1.0`, point the locked-film-page rule in `AGENTS.md` at commit `575207f` instead.
    - Local branches `test-drive`, `update-note`, `finish-1.2` and `almanac-open` are merged; deleting them needs the user's yes.
 4. **Still open after both reviews:**
    - Most page code still has no tests (only the screensaver's bounce).
