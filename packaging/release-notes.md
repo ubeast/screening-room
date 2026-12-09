@@ -2,16 +2,9 @@
 
 *The film collection catalog that feels like going to the movies.*
 
-**New in 1.2**
+Screening Room turns the DVDs and Blu-rays on your shelf into a catalog. Type the number under the barcode on each case, confirm the film, and it fills in the cover, the story, the cast and the trailer. Then browse your collection, play trivia made from your own films, or print a catalog booklet.
 
-- The app tells you when a newer version is available.
-- If a barcode lookup fails, you can search by title instead.
-- Narrow windows no longer push the name and search box off the screen.
-- The version number is shown at the top left of the catalog.
-- Birthdays and anniversaries are open when the catalog loads.
-- Fixes: one film's missing or odd data no longer stops a rebuild, opening the app twice no longer starts a second copy, and correcting a wrong match now updates its cover.
-
-Updating from an earlier version: close the catalog, then replace the old app with this one; your catalog stays as it is.
+Free, no account, and your catalog stays on your computer. **[Try it in your browser](https://ubeast.github.io/screening-room/)** first, with sample films.
 
 ## Download
 
