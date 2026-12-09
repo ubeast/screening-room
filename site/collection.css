@@ -32,6 +32,8 @@
 .coll-note { padding: 18px 20px; border-radius: 16px; border: 1px solid var(--line); background: rgba(255, 255, 255, .03); color: var(--ink-2); line-height: 1.6; }
 .coll-note b { color: var(--ink); }
 .coll-note a { color: var(--accent); font-weight: 700; }
+/* In the test drive the note sits above the working columns. */
+.coll-note + .coll-cols { margin-top: 24px; }
 
 .coll-cols { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(18px, 3vw, 36px); }
 @media (max-width: 860px) { .coll-cols { grid-template-columns: 1fr; } }

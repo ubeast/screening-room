@@ -66,6 +66,12 @@ _Last updated: 2026-12-08 (birthdays open by default, pushed; 1.2 draft rebuilt,
      The user saw it in the local Mac build ("perfect"). At 1440×900 the covers now start below the first screen.
    - The draft now holds everything built so far. Publish only when the user says, at
      https://github.com/ubeast/screening-room/releases.
+   - **Built, on branch `testdrive-adding`, not merged or pushed:** My Collection in the test drive
+     can be practised with example barcodes (`site/testdrive.js`). Checked: 151 Python + 10 Node
+     tests, headless Chrome. Not seen by the user yet; try the local copy
+     `output/testdrive-preview/index.html`. The 1.2 draft needs no rebuild for it.
+   - **Asked, not answered (2026-12-08):** move the README's demo link above the clip and add it to
+     the 1.2 release text.
    - **User's decision (2026-12-08):** once 1.2 is published, it should be the only release: remove
      the 1.1 release and tags `v1.0` and `v1.1` (confirm at the time; publish first). Before removing
      `v1.0`, point the locked-film-page rule in `AGENTS.md` at commit `575207f` instead.

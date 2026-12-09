@@ -25,6 +25,10 @@
   };
   const HASH = "#collection";
   const isFile = location.protocol === "file:";
+  // The GitHub Pages copy has no server behind it (see pages.yml): the page is
+  // marked with the download address, and testdrive.js answers for the server.
+  const testDrive = document.documentElement.dataset.testdrive;
+  let practice = null;        // the stand-in server, made on first use
   const el = $("#collection");
 
   let status = null;          // last /api/status reply
@@ -58,6 +62,7 @@
 
   // --------------------------------------------------------------- api ---
   async function api(path, body) {
+    if (testDrive) return (practice ||= window.SR_PRACTICE.server(sr.FILMS))(path, body);
     const opts = body === undefined ? {} : {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
     };
@@ -145,8 +150,8 @@
     $("#collLookup").disabled = !codes.some((c) => !inCards.has(c) && ["upc", "ean"].includes(classify(c, have)));
   }
 
-  const thumb = (c) => c.thumb
-    ? `<img class="coll-thumb" src="/api/thumb?url=${encodeURIComponent(c.thumb)}" alt="" loading="lazy">`
+  const thumb = (c) => c.thumb || c.poster
+    ? `<img class="coll-thumb" src="${c.poster ? esc(c.poster) : `/api/thumb?url=${encodeURIComponent(c.thumb)}`}" alt="" loading="lazy">`
     : `<span class="coll-thumb coll-thumb-none" aria-hidden="true"></span>`;
   const meta = (c) => [c.director?.join(" & "), c.runtime && `${c.runtime} min`, c.genres?.join(", ")]
     .filter(Boolean).map(esc).join(" · ");
@@ -175,7 +180,9 @@
       case "queued": return `${head}<p class="coll-hint">Waiting to look up…</p>`;
       case "looking": return `${head}<p class="coll-hint">Looking up…</p>`;
       case "added": return `${head}<p class="coll-done">✓ Added <b>${esc(card.film.title)}</b> (${card.film.year})</p>
-        <p class="coll-hint">It appears in your catalog in about a minute, while its poster and cast are fetched. This page reloads by itself.</p>`;
+        <p class="coll-hint">${testDrive
+          ? "That's it. In the app it appears in your catalog in about a minute, with its poster and cast."
+          : "It appears in your catalog in about a minute, while its poster and cast are fetched. This page reloads by itself."}</p>`;
       case "skipped": return `${head}<p class="coll-dim">Skipped: not added.
         <button class="coll-link" type="button" data-act="unskip" data-upc="${card.upc}">Look at it again</button></p>`;
       case "error": return `${head}<p class="coll-err">${esc(card.error)}</p>
@@ -245,11 +252,15 @@
 
   // ------------------------------------------------------------- flows ---
   async function refresh() {
-    // The GitHub Pages copy has no server behind it (see pages.yml).
-    const testDrive = document.documentElement.dataset.testdrive;
     if (testDrive) {
-      showNote(`<b>This is a test drive.</b> To catalog your own discs, get the free Screening Room app.
-        <a href="${esc(testDrive)}" target="_blank" rel="noopener noreferrer">Get the app ↗</a>`);
+      showNote(`<p><b>This is a test drive: practise adding discs. Nothing is saved.</b>
+          To catalog your own, get the free Screening Room app.
+          <a href="${esc(testDrive)}" target="_blank" rel="noopener noreferrer">Get the app ↗</a></p>
+        <p>The lookup won't know the third example disc: type <b>${esc(window.SR_PRACTICE.titleHint)}</b> as its title.</p>
+        <p><button class="coll-btn" type="button" data-examples>Fill in three example barcodes</button></p>`);
+      status = await api("/api/status");
+      $("#collCols").hidden = false;
+      renderAll();
       return;
     }
     if (isFile) {
@@ -353,6 +364,7 @@
   // new films appear. Not while matches are still waiting for an answer:
   // reloading would lose them, so offer a button instead.
   function watchRebuild() {
+    if (testDrive) return;   // nothing is saved, so there is nothing to rebuild
     if (!watching) watching = { from: status?.build?.generation ?? 0 };
     clearTimeout(watchRebuild.t);
     const tick = async () => {
@@ -419,6 +431,11 @@
     if (t.matches("[data-coll-close]")) return close();
     if (t.id === "collLookup") return startLookups();
     if (t.matches("[data-reload]")) return location.reload();
+    if (t.matches("[data-examples]")) {
+      $("#collInput").value = window.SR_PRACTICE.codes.join("\n");
+      renderChecks();
+      return $("#collLookup").focus();
+    }
     if (t.dataset.samples) {
       t.disabled = true;
       const showing = t.dataset.samples === "1";
