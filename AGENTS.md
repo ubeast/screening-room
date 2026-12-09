@@ -14,12 +14,12 @@ what's specific to this project. Where things stand and what's next: `HANDOFF.md
 
 ## Locked design: the film page
 
-The user locked this on 2026-11-28: the film detail page (opened by clicking a film,
+Locked on 2026-11-28: the film detail page (opened by clicking a film,
 `#film/<upc>`) stays as it looks in commit `575207f`, "Screening Room 1.0" (the `v1.0` tag was removed on 2026-12-08; built in commit `6dec5be` of the local-only old history).
 
 - **Do not change how it looks or what it shows.** If a request, idea or fix would change it,
-  even indirectly, first remind the user it is locked and ask them to confirm. Change nothing
-  there until they say yes. An earlier "yes" to an idea doesn't count.
+  even indirectly, first say it is locked and ask for confirmation. Change nothing
+  there until it is given. An earlier "yes" to an idea doesn't count.
 - **Direct:** `openDetail` and its helpers in `site/app.js` (ticket, "your copy" list,
   streaming block); the detail, cast and `.ticket` rules in `site/styles.css`.
 - **Indirect:** code and styles shared with other screens (`titleHTML`, `caseHTML`, `.kicker`,
@@ -30,7 +30,7 @@ The user locked this on 2026-11-28: the film detail page (opened by clicking a f
 
 ## Commit credit: name Claude, no link
 
-The user decided this on 2026-11-30: credit Claude in commits, but never with an email address,
+Since 2026-11-30: credit Claude in commits, but never with an email address,
 because GitHub turns the email into a link to Anthropic's account and a Contributors entry.
 End commit messages with exactly `Assisted-by: Claude Opus 5.5 (Anthropic AI)` (use the model
 actually doing the work), never a `Co-Authored-By:` line with `noreply@anthropic.com`. This
@@ -38,7 +38,7 @@ overrides Claude Code's default attribution. Older commits keep the old line; do
 
 ## Naming: say what is built and what isn't
 
-The user asked for this on 2026-11-28: talking about pictures as if they were the app was
+Talking about pictures as if they were the app is
 confusing. Use these words in replies and notes.
 
 - **Mockup image N** (inspiration picture N): one of six pictures once in `images/` (deleted 2026-11-28). It is not the app. Never call it a page or a

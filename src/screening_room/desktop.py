@@ -317,8 +317,8 @@ class ControlWindow:
         # panel started), so it can't be clicked twice.
         idle = server.REBUILDER.status()["state"] == "idle"
         self.rebuild_btn.configure(state="normal" if idle else "disabled")
-        # Closing the catalog in the browser closes the app (the user's choice,
-        # 2026-11-28), but never in the middle of a rebuild.
+        # Closing the catalog in the browser closes the app,
+        # but never in the middle of a rebuild.
         # Say what the app sees, so the self-closing is never a mystery.
         pages = server.PRESENCE.open_pages()
         if pages != self.pages_shown:
@@ -361,7 +361,7 @@ class ControlWindow:
     def hide(self) -> None:
         """Start out of the way: the browser is where people look.
 
-        The user's choice (2026-11-28): no window at all. On a Mac the app
+        No window at all. On a Mac the app
         stays in the Dock, and clicking it shows the window again. Windows
         and Linux have no such way back to a hidden window, so there it
         starts minimised to the taskbar instead.

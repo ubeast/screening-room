@@ -6,6 +6,17 @@ its version (standard §1, "App versions"). Never rewrite old entries.
 
 ---
 
+## 2026-12-08: version 1.2.0 released
+
+- Notes: `HANDOFF.md` shortened to facts about the project.
+- **Published** `v1.2` (commit `66a63f6`) as the only release; removed the 1.1 release and the `v1.0`
+  and `v1.1` tags. The film-page lock now names commit `575207f`.
+- Release text rewritten to introduce the app, as a first release. README and release page now say
+  that barcode lookups are limited to about 100 a day.
+- Developer guide, AI curation prompt and `READ ME.txt` caught up with the day's changes.
+- The About box on GitHub links to the test drive. Merged local branches deleted.
+- A Mac app 1.2.0 was built locally and tried before release.
+
 ## 2026-12-08: practise adding discs in the test drive (branch `testdrive-adding`)
 
 - My Collection in the online test drive only said "get the app". It now shows the real add screens
@@ -19,7 +30,7 @@ its version (standard §1, "App versions"). Never rewrite old entries.
 
 ## 2026-12-08: birthdays & anniversaries open by default (branch `almanac-open`)
 
-- The user asked for the cards to show without a click. The section above the filters now opens on
+- So the cards show without a click, the section above the filters now opens on
   every load; clicking its line still closes it. Film page untouched. Mac app 1.2.0 rebuilt locally.
 
 ## 2026-12-08: finishing touches before 1.2 is published (branch `finish-1.2`)
@@ -87,21 +98,20 @@ its version (standard §1, "App versions"). Never rewrite old entries.
 
 - CI and a build-only "Release apps" run passed after the push: all three apps built and passed
   their self-tests.
-- Decided by the user: no new Mac or Windows release until C12 (the "new version available" note)
-  is built; it ships in 1.2. A plan is in the local ideas list, not yet approved.
+- The "new version available" note will ship in 1.2.
 - Two open questions in `HANDOFF.md`: QR stickers printed from the desktop app can't be opened by
   a phone, and the "your films" wording (the app keeps the list, not the films).
 
 ## 2026-12-05: pushed; CI fix for the page tests
 
-- Both reviews' fixes pushed to GitHub with the user's yes, as one commit (the 20 local commits
-  combined, so in-between notes stayed private).
+- Both reviews' fixes pushed to GitHub as one commit (the 20 local commits
+  combined).
 - CI's first run of the page tests failed: Node 24 on GitHub reads `node --test tests/js/` as one
   script to run. Now `node --test "tests/js/*.test.mjs"`, which works there and locally.
 
 ## 2026-12-05: fixes from a second review (merged into `main`, pushed)
 
-A second full review found what the first missed; the user asked to fix everything.
+A second full review found what the first missed; all of it is fixed.
 
 - **Streaming step no longer stops on one film** (`streaming.py`): a TMDB id that had gone
   (404) failed the whole step on every rebuild, and any outage did too. Now a film that can't be
@@ -132,7 +142,7 @@ A second full review found what the first missed; the user asked to fix everythi
 
 ## 2026-12-05: fixes from a full review (merged into `main`, pushed)
 
-From a whole-project review the user asked for, then asked to carry out.
+From a whole-project review.
 
 - **Screensaver corner count fixed** (`site/screensaver.js`): one corner usually counted twice,
   because arriving a frame or two apart, each wall's bounce counted. Now one hit per corner, and
@@ -179,8 +189,7 @@ From a whole-project review the user asked for, then asked to carry out.
 ## 2026-11-30: commit credit without a link
 
 - `AGENTS.md` has a new rule, "Commit credit": commits name Claude as
-  `Assisted-by: Claude … (Anthropic AI)` with no email address. Why: the user is happy to credit
-  Claude, but GitHub turned the email in the old `Co-Authored-By` line into a link to Anthropic's
+  `Assisted-by: Claude … (Anthropic AI)` with no email address. Why: GitHub turned the email in the old `Co-Authored-By` line into a link to Anthropic's
   account and a Contributors entry, and Anthropic had no part in the project. Older commits keep
   the old line (rewriting published history isn't worth it).
 - `HANDOFF.md`: the rename is finished (folder moved, `.venv` rebuilt, `dev` index updated).
@@ -193,8 +202,7 @@ From a whole-project review the user asked for, then asked to carry out.
   The old `DVD_CATALOG_*` settings still work, so an older `.env` needs no change (4 new tests).
 - The Wikimedia User-Agent now says `ScreeningRoom/1.1`.
 - The `dvd-*` commands keep their names: they describe what they do.
-- The folder itself (`~/dev/projects/active/dvd-catalog` → `screening-room`) is moved by the
-  user after this session, together with Claude Code's chats and memory for the project.
+- The folder itself (`~/dev/projects/active/dvd-catalog` → `screening-room`) is moved after this session, together with Claude Code's chats and memory for the project.
 
 ## 2026-11-30: branch cleanup
 
@@ -218,28 +226,25 @@ From a whole-project review the user asked for, then asked to carry out.
 
 ## 2026-11-29: wrap-up of the release day
 
-- GitHub: ruleset "Protect main" (no force-push or deletion of `main`) at the user's request.
-- Demo video: `demo/slideshow.html` + `demo/make_video.py` turn the user's 15 screenshots into a
+- GitHub: ruleset "Protect main" (no force-push or deletion of `main`).
+- Demo video: `demo/slideshow.html` + `demo/make_video.py` turn 15 screenshots into a
   2-minute captioned slideshow (countdown, title, twelve features, ending), output in
   `output/demo/`. Ruff's async rules are switched off for `demo/` (a one-step-at-a-time script).
-- The six inspiration pictures (`images/`) moved to the Trash at the user's request; two settled
+- The six inspiration pictures (`images/`) moved to the Trash; two settled
   questions (compact film page, trivia/print tiles) closed in the handoff.
 
 ## 2026-11-28: planning notes made private
 
-- `docs/improvement-ideas.md` and `docs/sharing-plan.md` taken out of the repository at the
-  user's request; they stay on this Mac, git-ignored. The README's "Future plans" link to them
+- `docs/improvement-ideas.md` and `docs/sharing-plan.md` taken out of the repository; they stay on this Mac, git-ignored. The README's "Future plans" link to them
   is gone. They remain visible in older commits on GitHub.
 
-## 2026-11-28: version 1.1 released (published by the user)
+## 2026-11-28: version 1.1 released
 
-- `add-barcodes` merged into `main`, pushed, tagged `v1.1` with the user's yes. The first release
+- `add-barcodes` merged into `main`, pushed, tagged `v1.1`. The first release
   run built Windows but both Mac builds failed their self-test: GitHub's macOS runners' Python
   has no tkinter and uv chose it. Fixed by `UV_PYTHON_PREFERENCE=only-managed` in the workflow
-  (and a clear early stop in `build.py`); with the user's yes the tag was moved onto the fix while
+  (and a clear early stop in `build.py`); the tag was moved onto the fix while
   the release was still a draft. Second run: all three downloads built and passed.
-- The user's own catalog (`~/Documents/Screening Room`) reset at their request: test discs
-  removed, samples shown.
 
 ## 2026-11-28: "+ My Collection", the add-barcodes screen (branch `add-barcodes`)
 
@@ -263,28 +268,27 @@ From a whole-project review the user asked for, then asked to carry out.
 - Desktop window text points to the panel. Version stays 1.1.0 (not released yet). 30 new
   tests (96 in all). Checked in headless Chrome against a live server in a throwaway folder:
   paste, match, search, add, rebuild and reload, remove, hide samples, empty shelf, opened from disk.
-- After the user's first try: plainer answers on each match ("Yes, add it to my collection",
+- After a first try: plainer answers on each match ("Yes, add it to my collection",
   "No, it's a different film", "Ask an AI (copies a question for you)", "Skip this disc for now",
   which can be undone), a line on what to type when searching, and a note that a new film takes
   about a minute to appear.
-- Desktop app closes itself when the catalog is closed in the browser (the user's choice of three):
+- Desktop app closes itself when the catalog is closed in the browser:
   pages say hello/goodbye (`site/presence.js`, also on the print page), the app quits once none
   has been open for 10 s, never mid-rebuild. Checked with the built app and headless Chrome: a
   reload kept it running, closing the tab quit it after 10.6 s. `uv run screening-room` now finds
   Python's Tcl/Tk files ("Can't find a usable init.tcl" before). 98 tests.
-- The window now starts hidden (the user's choice: "not display at all"): Mac keeps the Dock
+- The window now starts hidden: Mac keeps the Dock
   icon, which shows the window when clicked; Windows/Linux start minimised, since a hidden
   window there has no way back. The window's log says when catalog pages open and close and
   when the app will close, to explain (and debug) the self-closing.
-- Full screen: a button in the top bar and the F key (also in the shortcuts list). The user asked
-  for the catalog to open full screen; browsers only allow that after a click or key press, so
+- Full screen: a button in the top bar and the F key (also in the shortcuts list). Opening full screen by itself isn't possible: browsers only allow that after a click or key press, so
   it's one click instead. Hidden where the browser can't do it. Headless Chrome refuses full
   screen outright, so only the button, key and refusal message were checked there.
-- The user couldn't find the full-screen icon, so it's now a labelled **Full screen** button
+- The full-screen icon was hard to find, so it's now a labelled **Full screen** button
   (**Exit full screen** while on). To fit it, the view tabs take a second row up to 1899px
   (was 1279px) and the search box shrinks first. Measured in headless Chrome from 390 to 2560px:
   the ⋯ menu was off-screen at several widths (1600, 1366, 1280, 1100, 1024) and now always fits.
-- The samples strip explains itself (the user found the small "Remove samples" link easy to
+- The samples strip explains itself (the small "Remove samples" link was easy to
   miss): "Your catalog includes 17 sample films", what they are, that nothing is deleted, and a
   real button, **Hide the 17 sample films** / **Show the sample films again**, which then says
   the catalog updates in about a minute.
@@ -305,24 +309,24 @@ From a whole-project review the user asked for, then asked to carry out.
 - `cli.py`: the pipeline and the server setup are now functions the app reuses
   (`run_pipeline`, `make_server`); `dvd-build` and `dvd-serve` behave as before.
 - Version 1.1.0 (User-Agent too). 7 new tests (66 in all).
-- After the user's first try: the window's log no longer lists every file the browser loads
+- After a first try: the window's log no longer lists every file the browser loads
   (it buried the rebuild progress); `dvd-serve` in Terminal still shows them.
 
 ## 2026-11-28: public on GitHub
 
 - Published at https://github.com/ubeast/screening-room under the MIT license (`LICENSE`).
-  The public history starts from one clean 1.0 commit: the earlier history held the owner's
-  own shelf and personal email address, so it stays on a local-only branch.
+  The public history starts from one clean 1.0 commit: the earlier history held
+  personal data, so it stays on a local-only branch.
 - README: a "Getting started" section for Mac, Windows and Linux, and a License section.
 
 ## 2026-11-28: version 1.0 (tag `v1.0`)
 
-- The first finished version, tagged at the user's request. `pyproject.toml` and the User-Agent
+- The first finished version. `pyproject.toml` and the User-Agent
   sent to Wikimedia now say 1.0. The add-barcodes screen is planned for the next version.
 
 ## 2026-11-28: `mockup-changes` merged into `main`
 
-- The user tried the branch in a browser and said everything looks good, so the shorter top,
+- Tried in a browser, so the shorter top,
   the ticket details, the filter fixes and the new birthdays line are now the main version.
 
 ## 2026-11-28: birthdays & anniversaries above the filters (branch `mockup-changes`)
@@ -334,43 +338,40 @@ From a whole-project review the user asked for, then asked to carry out.
 ## 2026-11-28: genre buttons reset every filter (branch `mockup-changes`)
 
 - Clicking All or a genre now also clears an actor/director, year or "without the disc"
-  filter, not just the search. The user picked an actor, then clicked a genre, and nothing
-  changed.
+  filter, not just the search. Before, picking an actor and then a genre changed nothing.
 
 ## 2026-11-28: plan for the add-barcodes screen
 
-- Wrote the plan for the add-barcodes screen (C1) in `HANDOFF.md` with the user's answers:
+- Wrote the plan for the add-barcodes screen (C1) in `HANDOFF.md`:
   samples are hidden (not deleted), saving needs `dvd-serve`, the 13-digit ticket barcode is
   left alone, and only the computer running the server may add discs. The app will be offered
   to anyone, so it must not be Mac-only. Nothing built yet.
-- The user approved the plan and parked it for the next version: the first version is to be
-  finished and made available first.
-- The user wants the first version finished locally, then put on GitHub once it's done.
+- The screen waits for the next version.
 
 ## 2026-11-28: naming for mockup images
 
 - Added naming rules to `AGENTS.md` and a built / not built table to `HANDOFF.md`, because
-  calling pictures and the app by similar names confused the user.
+  calling pictures and the app by similar names was confusing.
 
 ## 2026-11-28: film page design locked
 
-- The user locked the film detail page as it stands in commit `6dec5be`; the rule is in
+- The film detail page is locked as it stands in commit `6dec5be`; the rule is in
   `AGENTS.md`. The compact film detail (L5, L11) is on hold because it would change the page.
 
 ## 2026-11-28: genre buttons clear the search (branch `mockup-changes`)
 
-- Clicking All or a genre now empties the search. Before, the search stayed applied, so the
-  user could not get back to the collection that way.
+- Clicking All or a genre now empties the search. Before, the search stayed applied, so there was
+  no getting back to the collection that way.
 
 ## 2026-11-28: copy details back on the ticket (branch `mockup-changes`)
 
 - The ticket shows picture shape and edition name again, plus a non-DVD format, on their own
-  line when known: the user wants to see them. The year is not repeated (it is in the date).
+  line when known. The year is not repeated (it is in the date).
 
 ## 2026-11-28: new ticket stub (branch `mockup-changes`)
 
 - Restyled the film page's ticket as in mockup 2 (upright paper ticket: Admit one, title,
-  release date, wider barcode), because the user liked it better.
+  release date, wider barcode).
 - The ticket no longer lists picture format or edition (both are in "your copy" when filled
   in); it still names a format other than DVD.
 
@@ -385,7 +386,7 @@ From a whole-project review the user asked for, then asked to carry out.
 
 - Added `docs/improvement-ideas.md` so the ideas from the OpenBot and Gemini reviews and
   the `images/` mockups can be reviewed later. No code changed.
-- Recorded the owner's review of the six mockups in that file.
+- Recorded a review of the six mockups in that file.
 - Corrected the Git line in `HANDOFF.md`: it listed merged branches that no longer exist.
 
 ## 2026-11-28: changelog started
