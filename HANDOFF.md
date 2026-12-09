@@ -1,6 +1,6 @@
 # Handoff: screening-room
 
-_Last updated: 2026-12-08 (version line added to the ⋯ menu and app window on `test-drive`; next: the user looks at it, then discuss publishing and release 1.2). Rewritten at the end of each work session; history goes in git and `CHANGELOG.md`, not here._
+_Last updated: 2026-12-08 (version line added to the main page and app window on `test-drive`; next: the user looks at it, then discuss publishing and release 1.2). Rewritten at the end of each work session; history goes in git and `CHANGELOG.md`, not here._
 
 ## What this is
 
@@ -8,7 +8,7 @@ _Last updated: 2026-12-08 (version line added to the ⋯ menu and app window on 
 
 ## Where things stand (checked 2026-12-08)
 
-- **Version line: Built, on branch `test-drive`** (2026-12-08; not pushed, not released), at the bottom of the catalog's ⋯ menu and in the app window. Checked: 151 Python + 6 Node tests, ruff, mypy, headless Chrome, Apple-chip app build + self-test. The user hasn't seen it yet.
+- **Version line: Built, on branch `test-drive`** (2026-12-08; not pushed, not released), on the main page under the name at the top left, and in the app window. Checked: 151 Python + 6 Node tests, ruff, mypy, headless Chrome, Apple-chip app build + self-test. The user hasn't seen it yet.
 - **Test drive on GitHub Pages: Built, on branch `test-drive`** (2026-12-07; stacked on `update-note`, so merging it brings the update bar too). Not pushed; Pages not switched on, so the README's "Try it in your browser" link doesn't work yet. To publish (with the user's yes): merge into `main`, switch Pages on (Source: GitHub Actions) **before** the push, push, then open the link. `DEVELOPMENT.md` "Test drive".
 - **Update bar: Built, on branches `update-note` and `test-drive`** (2026-12-07; not merged, not pushed, not released). Version 1.2.0. The downloaded app checks GitHub's latest published release once a day and shows a bar with Download / Not now. `DEVELOPMENT.md` "Desktop app" has the details. Checked: 148 Python + 6 Node tests, ruff, mypy, headless Chrome, Apple-chip app build + self-test. Not seen by the user yet. The README gained a privacy line: show the user before pushing.
 - **Second review's fixes (2026-12-05, merged into `main` and pushed with the user's yes):** fixes from a second full review: streaming step survives a gone TMDB id or an outage and only rechecks old results inside a build; a re-matched disc gets a new cover and TMDB id; the barcode database's daily limit fails fast and the panel asks for the title; plainer opened-from-file messages; `READ ME.txt`; mypy in CI. Details in `CHANGELOG.md`. Checked on `main` after the merge: 121 Python + 6 Node tests, ruff, mypy; Apple-chip app build + self-test (on the branch). The two review branches were deleted with the user's yes (both merged).

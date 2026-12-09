@@ -23,7 +23,7 @@
        it existed. A new URL forces one fresh download. -->
   <link rel="stylesheet" href="styles.css?v=17">
   <link rel="stylesheet" href="collection.css?v=4">
-  <link rel="stylesheet" href="update.css?v=2">
+  <link rel="stylesheet" href="update.css?v=3">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23d4a873'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23060608'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -32,7 +32,8 @@
   <header class="topbar" id="topbar">
     <a class="brand" href="#" aria-label="Screening Room home">
       <span class="brand-disc" aria-hidden="true"></span>
-      <span class="brand-word">Screening<em>Room</em></span>
+      <!-- up-version: filled in by update.js; stays hidden with no server to ask. -->
+      <span class="brand-word">Screening<em>Room</em><span class="up-version" id="appVersion" hidden></span></span>
     </a>
     <nav class="views" role="tablist" aria-label="Collection view">
       <!-- The small number on each tab is its keyboard shortcut. -->
@@ -85,8 +86,6 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>
             <span>Keyboard shortcuts</span><kbd>?</kbd>
           </button>
-          <!-- Filled in by update.js; stays hidden with no server to ask. -->
-          <p class="up-version" id="appVersion" role="presentation" hidden></p>
         </div>
       </div>
     </div>
@@ -261,6 +260,6 @@
   <script src="collection.js?v=5"></script>
   <script src="presence.js?v=2"></script>
   <script src="app.js?v=14"></script>
-  <script src="update.js?v=3"></script>
+  <script src="update.js?v=4"></script>
 </body>
 </html>

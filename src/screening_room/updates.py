@@ -108,7 +108,7 @@ def latest_version(client: httpx.Client | None = None, now: float | None = None)
 def available() -> dict[str, str | None]:
     """The answer for the page.
 
-    "current" is the running version, for the "More" menu. "version" and "url"
+    "current" is the running version, which the page shows. "version" and "url"
     name a newer release, and are None when there's nothing to download.
     """
     latest = latest_version() if enabled() else None

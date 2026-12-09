@@ -18,6 +18,8 @@ body.has-update main { padding-top: var(--update-h); }
 .up-bar button { border: 0; background: none; padding: 4px 2px; font: inherit; color: var(--ink-2); text-decoration: underline; cursor: pointer; }
 .up-bar button:hover { color: var(--ink); }
 
-/* The running version, at the bottom of the "More" menu. */
-.up-version { margin: 6px 10px 2px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, .08); font: 500 11px var(--mono); color: var(--ink-3); }
+/* The running version, under the name in the top bar. Positioned so the bar
+   doesn't grow. */
+.brand-word { position: relative; }
+.up-version { position: absolute; top: calc(100% + 6px); left: 0; white-space: nowrap; font: 500 11px/1 var(--mono); letter-spacing: .04em; color: var(--ink-3); }
 .up-version[hidden] { display: none; }

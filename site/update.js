@@ -4,7 +4,7 @@
    <html data-testdrive="download address">).
 
 
-   The same answer names the running version, shown in the "More" menu.
+   The same answer names the running version, shown under the name at the top left.
 
    Asks the catalog's own server (GET /api/update; updates.py does the
    asking of GitHub, and only in the downloaded app). Nothing shows unless
@@ -62,7 +62,7 @@
   fetch("/api/update")
     .then((r) => (r.ok ? r.json() : null))
     .then((u) => {
-      // The running version, for the bottom of the "More" menu.
+      // The running version, for under the name at the top left.
       const line = document.getElementById("appVersion");
       if (u?.current && line) {
         line.textContent = `Version ${u.current}`;

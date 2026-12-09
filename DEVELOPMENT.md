@@ -254,7 +254,7 @@ The project was called dvd-catalog until 2026-11-30. The old `DVD_CATALOG_*` nam
 Dock icon to show it; Windows and Linux: minimised to the taskbar), (tkinter, part of Python) that starts
 the same server as `dvd-serve`, opens the browser, and has **Open catalog**, **Rebuild
 catalog** (runs the `dvd-build` pipeline and shows its progress), **Open my films folder**
-and **Quit**. It also shows the running version (from `pyproject.toml`), as does the bottom of the catalog's ⋯ menu
+and **Quit**. It also shows the running version (from `pyproject.toml`), as does the catalog's top bar, under the name
 (`/api/update`; absent when opened from disk and in the test drive). Closing the catalog in the browser closes the app too: each page tells the
 server when it opens and closes (`site/presence.js`), and the app quits once no page has been
 open for 10 seconds (`PAGE_CLOSE_GRACE_S`, long enough for a reload), never mid-rebuild. Try it
