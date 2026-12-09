@@ -8,6 +8,7 @@
 - If a barcode lookup fails, you can search by title instead.
 - Narrow windows no longer push the name and search box off the screen.
 - The version number is shown at the top left of the catalog.
+- Birthdays and anniversaries are open when the catalog loads.
 - Fixes: one film's missing or odd data no longer stops a rebuild, opening the app twice no longer starts a second copy, and correcting a wrong match now updates its cover.
 
 Updating from an earlier version: close the catalog, then replace the old app with this one; your catalog stays as it is.
