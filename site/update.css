@@ -18,6 +18,19 @@ body.has-update main { padding-top: var(--update-h); }
 .up-bar button { border: 0; background: none; padding: 4px 2px; font: inherit; color: var(--ink-2); text-decoration: underline; cursor: pointer; }
 .up-bar button:hover { color: var(--ink); }
 
+/* The demo's version of the bar: it has to be noticed. A fixed colour, not
+   --accent, which changes with the film on screen and can be dim. */
+body.has-update.has-demo { --update-h: 52px; }
+.up-bar.up-demo { --demo-bg: #ffc64d; --demo-ink: #17120a; background: var(--demo-bg); border-bottom: 0; color: var(--demo-ink); font-size: 16px; }
+.up-demo strong { padding: 6px 12px; border-radius: 6px; background: var(--demo-ink); color: var(--demo-bg); font: 800 17px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; }
+.up-demo p { font-weight: 700; }
+.up-bar.up-demo a { color: var(--demo-ink); }
+/* Phones: the badge and the two links are what fits. */
+@media (max-width: 720px) {
+  .up-bar.up-demo { gap: 10px; font-size: 13px; }
+  .up-demo p { display: none; }
+}
+
 /* The running version, under the name in the top bar. Positioned so the bar
    doesn't grow. */
 .brand-word { position: relative; }

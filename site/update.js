@@ -62,13 +62,20 @@
 
   const { testdrive: testDrive, version } = document.documentElement.dataset;
   if (testDrive) {
-    show("Test drive with sample films", "Get the app ↗", testDrive);
+    show("You're trying Screening Room with sample films", "Get the app ↗", testDrive);
     // The way back to the project page, in this tab. The mark is the project's
     // download address, so its front page is that without the release part.
     const back = document.createElement("a");
     back.href = testDrive.replace(/\/releases\/latest$/, "");
     back.textContent = "← Back to GitHub";
-    document.querySelector(".up-bar").prepend(back);
+    // Visitors didn't notice they were in a demo (user, 2026-12-08): this bar
+    // is taller and solid-coloured, and starts with the word itself.
+    const badge = document.createElement("strong");
+    badge.textContent = "Demo";
+    const bar = document.querySelector(".up-bar");
+    bar.classList.add("up-demo");
+    document.body.classList.add("has-demo");
+    bar.prepend(back, badge);
     showVersion(version);   // stamped by pages.yml
     return;
   }
