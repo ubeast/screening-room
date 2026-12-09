@@ -2,7 +2,13 @@
 
 *The film collection catalog that feels like going to the movies.*
 
-**New in 1.2:** the app now tells you when a newer version is available. Updating from an earlier version: close the catalog, then replace the old app with this one; your films stay as they are.
+**New in 1.2**
+
+- The app tells you when a newer version is available.
+- The version number is shown at the top left of the catalog.
+- Fixes: one film's missing or odd data no longer stops a rebuild, opening the app twice no longer starts a second copy, and correcting a wrong match now updates its cover.
+
+Updating from an earlier version: close the catalog, then replace the old app with this one; your films stay as they are.
 
 ## Download
 
