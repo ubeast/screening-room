@@ -54,9 +54,10 @@ _Last updated: 2026-12-08 (`v1.2` tagged; its draft release waits for the user t
 1. **Windows and Intel Mac downloads** have been checked only by their self-test on GitHub, never
    opened by a person; the user plans to have someone try Windows later. If an issue comes in, start there.
 2. **Issues are on:** new GitHub issues may arrive; read them with the user before acting.
-3. **Next: the user publishes the 1.2 draft** on https://github.com/ubeast/screening-room/releases.
-   Then check it is "Latest" with three downloads.
-   Claude may press it only with the user's yes (offered 2026-12-08, not answered).
+3. **Do not publish the 1.2 draft yet** (user, 2026-12-08: not until everything else is done).
+   Next: agree with the user what "everything else" covers. Code changes after tag `v1.2` mean the
+   draft is out of date: it has to be rebuilt (ask before moving the tag) before publishing at
+   https://github.com/ubeast/screening-room/releases.
    - Local branches `test-drive` and `update-note` are merged; deleting them needs the user's yes.
 4. **Still open after both reviews:**
    - Narrow window (700 px, seen 2026-12-08 in headless Chrome, same on `main`): the top bar pushes the name, and so the version, off the left edge. Discuss with the user before changing.
