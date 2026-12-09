@@ -1,6 +1,6 @@
 # Handoff: screening-room
 
-_Last updated: 2026-12-08 (birthdays open by default, pushed; 1.2 draft rebuilt, still unpublished). Rewritten at the end of each work session; history goes in git and `CHANGELOG.md`, not here._
+_Last updated: 2026-12-08 (test drive improvements live; 1.2 draft rebuilt, still unpublished). Rewritten at the end of each work session; history goes in git and `CHANGELOG.md`, not here._
 
 ## What this is
 
@@ -9,7 +9,7 @@ _Last updated: 2026-12-08 (birthdays open by default, pushed; 1.2 draft rebuilt,
 ## Where things stand (checked 2026-12-08)
 
 - **Version 1.2: tagged `v1.2` (moved to commit `fba6217` with the user's yes), draft release rebuilt, NOT published** (2026-12-08). Checked after the rebuild: CI, Test drive and Release apps passed; the draft has three new downloads and the updated text. The draft has the three downloads, each built and self-tested on GitHub. Also checked: the new app on a data folder made by 1.1 (self-test, main page and film page in headless Chrome). Until the user presses "Publish release", people still get 1.1. Where this says "not released" below, it means until then.
-- **Version line: Built, on `main`** (pushed 2026-12-08, not released): under the name at the top left of the catalog, and in the app window. Seen and approved by the user in the Mac app. Not shown when the page is opened from disk; in the test drive only on branch `testdrive-adding`.
+- **Version line: Built, on `main`** (pushed 2026-12-08, not released): under the name at the top left of the catalog, and in the app window. Seen and approved by the user in the Mac app. Not shown when the page is opened from disk; shown in the test drive too.
 - **Test drive: Built, live** since 2026-12-08 at https://ubeast.github.io/screening-room/ (Pages on, Source: GitHub Actions). Checked after the push: CI and the Pages run passed; the link loads with its "Test drive" bar (headless Chrome). `DEVELOPMENT.md` "Test drive".
 - **Update bar: Built, on `main`** (pushed 2026-12-08, **not released**). Version 1.2.0. The downloaded app checks GitHub's latest published release once a day and shows a bar with Download / Not now. `DEVELOPMENT.md` "Desktop app" has the details. Not seen by the user yet. The README's line about the daily check is public, but 1.1 downloads don't do it, so release 1.2 soon.
 - **Second review's fixes (2026-12-05, merged into `main` and pushed with the user's yes):** fixes from a second full review: streaming step survives a gone TMDB id or an outage and only rechecks old results inside a build; a re-matched disc gets a new cover and TMDB id; the barcode database's daily limit fails fast and the panel asks for the title; plainer opened-from-file messages; `READ ME.txt`; mypy in CI. Details in `CHANGELOG.md`. Checked on `main` after the merge: 121 Python + 6 Node tests, ruff, mypy; Apple-chip app build + self-test (on the branch). The two review branches were deleted with the user's yes (both merged).
@@ -66,16 +66,16 @@ _Last updated: 2026-12-08 (birthdays open by default, pushed; 1.2 draft rebuilt,
      The user saw it in the local Mac build ("perfect"). At 1440×900 the covers now start below the first screen.
    - The draft now holds everything built so far. Publish only when the user says, at
      https://github.com/ubeast/screening-room/releases.
-   - **Built, on branch `testdrive-adding`, not merged or pushed:** My Collection in the test drive
+   - **Built, pushed and live on the test drive:** My Collection in the test drive
      can be practised with example barcodes (`site/testdrive.js`), the demo shows its version, and its bar has "← Back to GitHub". Checked: 151 Python + 10 Node
-     tests, headless Chrome. Not seen by the user yet; try the local copy
-     `output/testdrive-preview/index.html`. The 1.2 draft needs no rebuild for it.
+     tests, headless Chrome. Live page checked after the push (version, back link); the user
+     hasn't seen it yet. The 1.2 draft needs no rebuild for it.
    - **Asked, not answered (2026-12-08):** move the README's demo link above the clip and add it to
      the 1.2 release text.
    - **User's decision (2026-12-08):** once 1.2 is published, it should be the only release: remove
      the 1.1 release and tags `v1.0` and `v1.1` (confirm at the time; publish first). Before removing
      `v1.0`, point the locked-film-page rule in `AGENTS.md` at commit `575207f` instead.
-   - Local branches `test-drive`, `update-note`, `finish-1.2` and `almanac-open` are merged; deleting them needs the user's yes.
+   - Local branches `test-drive`, `update-note`, `finish-1.2`, `almanac-open` and `testdrive-adding` are merged; deleting them needs the user's yes.
 4. **Still open after both reviews:**
    - Most page code still has no tests (only the screensaver's bounce).
    - The two-copies guard can still be beaten by two starts in the same instant (no OS-level lock); fine for double-clicks.
