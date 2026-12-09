@@ -79,7 +79,7 @@ def test_no_question_from_the_code_or_when_switched_off(
     monkeypatch.setattr(config, "FROZEN", frozen)
     monkeypatch.setattr(config, "UPDATE_CHECK", switched_on)
     monkeypatch.setattr(updates, "latest_version", lambda: pytest.fail("asked GitHub"))
-    assert updates.available() == {"version": None, "url": None}
+    assert updates.available() == {"current": config.VERSION, "version": None, "url": None}
 
 
 @pytest.mark.parametrize(("tag", "shown"), [("v1.3", "1.3"), ("v1.2", None), (None, None)])
@@ -88,4 +88,5 @@ def test_answer_for_the_page(monkeypatch: pytest.MonkeyPatch, tag: str | None, s
     monkeypatch.setattr(config, "UPDATE_CHECK", True)
     monkeypatch.setattr(config, "VERSION", "1.2.0")
     monkeypatch.setattr(updates, "latest_version", lambda: tag)
-    assert updates.available() == {"version": shown, "url": config.UPDATE_DOWNLOAD_URL if shown else None}
+    assert updates.available() == {
+        "current": "1.2.0", "version": shown, "url": config.UPDATE_DOWNLOAD_URL if shown else None}

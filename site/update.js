@@ -4,6 +4,8 @@
    <html data-testdrive="download address">).
 
 
+   The same answer names the running version, shown in the "More" menu.
+
    Asks the catalog's own server (GET /api/update; updates.py does the
    asking of GitHub, and only in the downloaded app). Nothing shows unless
    the answer names a newer version. "Not now" hides that version for good;
@@ -60,6 +62,12 @@
   fetch("/api/update")
     .then((r) => (r.ok ? r.json() : null))
     .then((u) => {
+      // The running version, for the bottom of the "More" menu.
+      const line = document.getElementById("appVersion");
+      if (u?.current && line) {
+        line.textContent = `Version ${u.current}`;
+        line.hidden = false;
+      }
       if (!u?.version || !u.url || u.version === dismissed()) return;
       show(`Screening Room ${u.version} is available`, "Download ↗", u.url, () => dismiss(u.version));
     })

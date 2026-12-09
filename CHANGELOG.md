@@ -6,6 +6,13 @@ its version (standard §1, "App versions"). Never rewrite old entries.
 
 ---
 
+## 2026-12-08: version shown in the catalog's ⋯ menu (branch `test-drive`)
+
+- The app window starts hidden, so the version there was hard to find. The bottom of the ⋯ menu
+  now says "Version 1.2.0"; `/api/update` also reports the running version. Film page untouched.
+- Checked: 151 Python + 6 Node tests, ruff, mypy; the open menu in headless Chrome; Apple-chip
+  app 1.2.0 rebuilt and self-tested (a test build, not released).
+
 ## 2026-12-08: version shown in the app window (branch `test-drive`)
 
 - The app window lists "Version: 1.2.0" under the catalog address and films folder, so someone

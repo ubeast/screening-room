@@ -106,9 +106,13 @@ def latest_version(client: httpx.Client | None = None, now: float | None = None)
 
 
 def available() -> dict[str, str | None]:
-    """The answer for the page: {"version": "1.2", "url": ...} or {"version": None}."""
+    """The answer for the page.
+
+    "current" is the running version, for the "More" menu. "version" and "url"
+    name a newer release, and are None when there's nothing to download.
+    """
     latest = latest_version() if enabled() else None
     if latest is None or not is_newer(latest, config.VERSION):
-        return {"version": None, "url": None}
+        return {"current": config.VERSION, "version": None, "url": None}
     # Our own constant, not a link from GitHub's answer.
-    return {"version": latest.removeprefix("v"), "url": config.UPDATE_DOWNLOAD_URL}
+    return {"current": config.VERSION, "version": latest.removeprefix("v"), "url": config.UPDATE_DOWNLOAD_URL}
