@@ -251,7 +251,7 @@ def window_info(url: str) -> str:
     The version is here so someone reporting a problem can say which app they
     have; the update bar only names the newer one.
     """
-    return f"Catalog: {url}\nYour films: {config.PROJECT_ROOT}\nVersion: {config.VERSION}"
+    return f"Catalog: {url}\nCatalog folder: {config.PROJECT_ROOT}\nVersion: {config.VERSION}"
 
 
 class ControlWindow:
@@ -290,7 +290,7 @@ class ControlWindow:
         tk.Button(buttons, text="Open catalog", command=self.open_catalog).pack(side="left")
         self.rebuild_btn = tk.Button(buttons, text="Rebuild catalog", command=self.rebuild)
         self.rebuild_btn.pack(side="left", padx=6)
-        tk.Button(buttons, text="Open my films folder",
+        tk.Button(buttons, text="Open my catalog folder",
                   command=lambda: open_folder(config.PROJECT_ROOT)).pack(side="left")
         tk.Button(buttons, text="Quit", command=self.quit).pack(side="right")
 

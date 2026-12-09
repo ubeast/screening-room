@@ -180,6 +180,7 @@
         <button class="coll-link" type="button" data-act="unskip" data-upc="${card.upc}">Look at it again</button></p>`;
       case "error": return `${head}<p class="coll-err">${esc(card.error)}</p>
         <div class="coll-actions"><button class="coll-btn" type="button" data-act="retry" data-upc="${card.upc}">Try again</button>
+        ${card.lookupFailed ? `<button class="coll-btn" type="button" data-act="bytitle" data-upc="${card.upc}">Search by title instead</button>` : ""}
         <button class="coll-link" type="button" data-act="skip" data-upc="${card.upc}">Skip this disc for now</button></div>`;
     }
     const c = card.candidates[card.idx];
@@ -189,6 +190,7 @@
            <p class="coll-meta">${meta(c)}</p>
            <p class="coll-hint coll-compare">Compare the picture and title with the case in your hand.</p></div></div>`
       : `<p class="coll-ask-sm">${c ? "Which film is it?"
+          : card.lookupFailed ? "Type the film's title to add it without the barcode lookup."
           : card.limit ? "The free barcode database has used up today's lookups (about 100 a day). Type the film's title to add it anyway."
           : card.shop ? "No film found for this disc. Which film is it?"
           : "The barcode database doesn't know this disc. Which film is it?"}</p>`;
@@ -283,7 +285,7 @@
       const r = await api("/api/lookup", { upc: next.upc });
       Object.assign(next, { state: "ready", shop: r.shop_title, guess: r.guess, candidates: r.candidates, idx: 0, limit: !!r.limit });
     } catch (err) {
-      Object.assign(next, { state: "error", error: err.message });
+      Object.assign(next, { state: "error", error: err.message, lookupFailed: true });
     }
     working = false;
     renderCards();
@@ -461,7 +463,9 @@
       case "prompt": return copyPrompt(card);
       case "skip": card.state = "skipped"; return renderCards();
       case "unskip": card.state = "ready"; return renderCards();
-      case "retry": card.state = "queued"; renderCards(); return lookUpQueue();
+      // The title search asks Wikipedia only, so it works when the barcode service doesn't.
+      case "bytitle": card.state = "ready"; return renderCards();
+      case "retry": card.lookupFailed = false; card.state = "queued"; renderCards(); return lookUpQueue();
     }
   });
   document.addEventListener("click", (e) => { if (e.target.closest("[data-coll-open]")) open(); });

@@ -1,6 +1,6 @@
 # Handoff: screening-room
 
-_Last updated: 2026-12-08 (`v1.2` tagged; its draft release waits for the user to publish it). Rewritten at the end of each work session; history goes in git and `CHANGELOG.md`, not here._
+_Last updated: 2026-12-08 (finishing touches built on branch `finish-1.2`, not merged; the 1.2 draft is held). Rewritten at the end of each work session; history goes in git and `CHANGELOG.md`, not here._
 
 ## What this is
 
@@ -55,12 +55,15 @@ _Last updated: 2026-12-08 (`v1.2` tagged; its draft release waits for the user t
    opened by a person; the user plans to have someone try Windows later. If an issue comes in, start there.
 2. **Issues are on:** new GitHub issues may arrive; read them with the user before acting.
 3. **Do not publish the 1.2 draft yet** (user, 2026-12-08: not until everything else is done).
-   Next: agree with the user what "everything else" covers. Code changes after tag `v1.2` mean the
-   draft is out of date: it has to be rebuilt (ask before moving the tag) before publishing at
-   https://github.com/ubeast/screening-room/releases.
+   - **Built on branch `finish-1.2`, not merged or pushed; the user hasn't seen it:** "Search by
+     title instead" after a failed lookup, the narrow-window top bar, "your catalog" wording
+     (`CHANGELOG.md`). Checked: 151 Python + 6 Node tests, ruff, mypy; headless Chrome.
+   - Next: the user looks, then (with their yes) merge and push, and rebuild the draft: it is from
+     tag `v1.2`, without these changes (ask before moving the tag). The app window's new wording
+     has not been seen on screen. Then the user publishes at
+     https://github.com/ubeast/screening-room/releases.
    - Local branches `test-drive` and `update-note` are merged; deleting them needs the user's yes.
 4. **Still open after both reviews:**
-   - Narrow window (700 px, seen 2026-12-08 in headless Chrome, same on `main`): the top bar pushes the name, and so the version, off the left edge. Discuss with the user before changing.
    - Most page code still has no tests (only the screensaver's bounce).
    - The two-copies guard can still be beaten by two starts in the same instant (no OS-level lock); fine for double-clicks.
    - `output/preview/README.html` is out of date (moving it to the Trash was offered, never decided).
@@ -107,6 +110,5 @@ the four-part write check), CHANGELOG.
 | Item | Observed | Don't know | How to find out | Options | Who decides |
 |---|---|---|---|---|---|
 | QR stickers from the desktop app | 2026-12-05: `site/print.js` puts the page's own address in each code. In the desktop app that is `http://127.0.0.1:…`, which a phone can't open, so printed stickers only work from `dvd-serve --lan` (code users). Printing them works everywhere | Whether people using the app expect to scan them. The user (2026-12-05) sees no need to scan anything: people pick a film in the app and put the disc in the player | Print stickers from the app; scan with a phone | 1. Desktop app gets a "phone on this Wi-Fi" option (like `--lan`; needs care: anyone on the network can browse). 2. Print page says plainly that scanning needs that. 3. Leave | User |
-| "Your films" wording | 2026-12-05, the user: the app keeps the list of discs and what it looked up, not the films (unless someone rips them). The public README says "your films stay on your computer" and "Your films are kept in Documents/Screening Room"; the release notes, the app window ("Your films:", "Open my films folder") and `READ ME.txt` say similar | Which words the user wants | Ask the user | 1. Change to "your list" / "your catalog" everywhere (README is public: show the user before pushing). 2. Leave | User |
 | Ticket barcode for 13-digit codes | `upcSVG` in `site/app.js` cuts to 12 digits while printing the full code (not reproduced with a 13-digit disc). A fix touches the locked film page. The user chose 2026-11-28 to leave it until needed | Whether anyone using the app has a disc with a 13-digit barcode | Watch GitHub issues | 1. Fix once a 13-digit disc turns up, after you confirm the page change. 2. Leave | User |
 | `docs/sharing-plan.md` and `docs/improvement-ideas.md` | Unbuilt ideas, now local-only (git-ignored) at the user's request | Whether they belong in `docs/IDEAS.md` / the backlog too | Ask the user | 1. Leave in the project (they are project-specific). 2. Add a line to `IDEAS.md`/backlog pointing at them | User |

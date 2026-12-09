@@ -111,6 +111,8 @@ the desktop app):
    it's a different film** (type the title, year optional, then pick one). Below: **Ask an AI
    (copies a question for you)** for a disc you can't identify, and **Skip this disc for now**.
    The free barcode database allows about 6 lookups a minute and 100 a day, so long lists are slow.
+   If a lookup fails, the card offers **Try again** and **Search by title instead** (Wikipedia
+   only, so it works without the barcode service).
 3. The catalog rebuilds in the background a few seconds after your last change (about a
    minute per new film, for its poster and cast), then the page reloads with the new films. **Your discs** lists them, each with **Remove** (and Undo).
 4. **Hide the 17 sample films** (in the strip at the top of the panel) leaves only your own
@@ -253,7 +255,7 @@ The project was called dvd-catalog until 2026-11-30. The old `DVD_CATALOG_*` nam
 `src/screening_room/desktop.py` is a small launcher window, hidden at start (Mac: click the
 Dock icon to show it; Windows and Linux: minimised to the taskbar), (tkinter, part of Python) that starts
 the same server as `dvd-serve`, opens the browser, and has **Open catalog**, **Rebuild
-catalog** (runs the `dvd-build` pipeline and shows its progress), **Open my films folder**
+catalog** (runs the `dvd-build` pipeline and shows its progress), **Open my catalog folder**
 and **Quit**. It also shows the running version (from `pyproject.toml`), as does the catalog's top bar, under the name
 (`/api/update`; absent when opened from disk and in the test drive). Closing the catalog in the browser closes the app too: each page tells the
 server when it opens and closes (`site/presence.js`), and the app quits once no page has been

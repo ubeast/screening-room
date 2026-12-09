@@ -10,7 +10,7 @@
 <p align="center">
   <b><a href="https://ubeast.github.io/screening-room/">Try it in your browser</a></b>
   &nbsp;·&nbsp; <b><a href="https://github.com/ubeast/screening-room/releases/latest">Download for Mac or Windows</a></b>
-  &nbsp;·&nbsp; free &nbsp;·&nbsp; no account &nbsp;·&nbsp; your films stay on your computer
+  &nbsp;·&nbsp; free &nbsp;·&nbsp; no account &nbsp;·&nbsp; your catalog stays on your computer
 </p>
 
 Screening Room turns the DVDs and Blu-rays on your shelf into a beautiful catalog. Type the
@@ -40,7 +40,7 @@ Also inside:
 - **Birthdays and anniversaries:** whose birthday it is this week among the people in your films.
 - **Surprise me** picks a film for you, and **Full screen** fills the screen with your collection.
 
-## Adding your films
+## Adding your discs
 
 ![The My Collection panel: paste barcodes, then confirm each film](docs/media/my-collection.jpg)
 
@@ -63,16 +63,16 @@ no AI: the films are looked up in free public sources (a barcode database, Wikip
 3. Your catalog opens in your browser. Close the browser tab when you're done; the app closes
    itself.
 
-Your films are kept in **Documents/Screening Room**, outside the app, so installing a newer
-version never touches them. On Linux, or to run it from the code, see the
+Your catalog is kept in **Documents/Screening Room**, outside the app, so installing a newer
+version never touches it. On Linux, or to run it from the code, see the
 [developer guide](DEVELOPMENT.md).
 
-## Your films, your computer
+## Your catalog, your computer
 
 - **No account, no ads, no tracking.** Your list of films lives in a folder on your computer.
 - **Online only when needed:** looking up a new film, and playing trailers. Browsing works offline.
 - **New versions:** once a day the downloaded app asks GitHub whether there's a newer one and, if so,
-  shows a download link. Nothing about you or your films is sent, and it can be switched off
+  shows a download link. Nothing about you or your catalog is sent, and it can be switched off
   ([how](DEVELOPMENT.md#environment-variables)).
 - **Optional:** with a free key from TMDB, each film also shows where it can be streamed in your
   country, for when the disc isn't at hand. See the developer guide.

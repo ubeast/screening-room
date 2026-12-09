@@ -1,5 +1,5 @@
-Screening Room: your films folder
-==================================
+Screening Room: your catalog folder
+====================================
 
 This folder holds your catalog. The Screening Room app reads it and never
 changes anything here except what a rebuild writes. Replacing the app with

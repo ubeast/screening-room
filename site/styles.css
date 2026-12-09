@@ -1394,9 +1394,29 @@ kbd {
   .detail-nav { display: none; }
   .wt-row { grid-template-columns: 1fr; gap: 6px; }
 }
-/* Narrow windows: the disc logo stands in for the name, so the search box
-   isn't squeezed under it. */
-@media (max-width: 720px) { .brand-word { display: none; } }
+/* Narrow desktop windows: one row can't hold the name, search and buttons
+   (they overflowed to the left, over the name and off the screen). So the
+   search box sits beside the name and the buttons take a row of their own.
+   Phones (560px and down) have their own layout below. */
+@media (max-width: 1000px) and (min-width: 561px) {
+  .topbar { row-gap: 18px; }          /* clears the version under the name */
+  .brand { min-height: 40px; }        /* as tall as the search box beside it */
+  .top-actions { grid-column: 1 / -1; grid-row: 2; flex-wrap: wrap; row-gap: 10px; }
+  .views { grid-row: 3; }
+  /* Taken out of the button row; follows the update bar when there is one. */
+  .search, .search:focus-within {
+    position: absolute; top: calc(14px + var(--update-h, 0px)); right: var(--pad); width: min(300px, 44vw);
+  }
+  .topbar.scrolled .search { top: calc(10px + var(--update-h, 0px)); }
+  .hero { padding-top: 190px; }
+}
+@media (max-width: 720px) and (min-width: 561px) {
+  .top-actions { gap: 8px; }
+  .top-actions .btn-ghost:not(.icon-only) { padding: 0 12px; gap: 6px; }
+}
+@media (max-width: 640px) and (min-width: 561px) {
+  .top-actions .btn-ghost:not(.icon-only) { padding: 0 10px; font-size: 12.5px; }
+}
 @media (max-width: 560px) {
   .people-grid { grid-template-columns: repeat(2, 1fr); gap: 26px 14px; }
   .toolbar-right { width: 100%; }

@@ -6,6 +6,16 @@ its version (standard §1, "App versions"). Never rewrite old entries.
 
 ---
 
+## 2026-12-08: finishing touches before 1.2 is published (branch `finish-1.2`)
+
+- A failed barcode lookup now offers **Search by title instead** beside Try again and Skip, so adding
+  a disc never dead-ends (before, only the daily-limit case led to the title box).
+- Between 561 and about 1000 px wide, the search box and buttons overflowed to the left, over the
+  name and off the screen. The search box now sits beside the name, the buttons take their own row,
+  and the name and version show down to 561 px (before, hidden from 720 px). Film page untouched.
+- "Your films" became "your catalog" where it meant what the app stores (README, release notes,
+  app window, `READ ME.txt`): the app keeps a list of discs, not the films.
+
 ## 2026-12-08: version 1.2.0 tagged `v1.2`
 
 - Test drive, update bar and version number merged into `main` and pushed; GitHub Pages switched
